@@ -9,27 +9,40 @@
 <body>
     <h1> Formulaire de création de compte </h1>
 
+    <fieldset>
+        <legend> Informations à inscrire </legend>
     <form action="/submit_client" method="post">
         <div class="form-group">
             <label for="prenom">Prénom :</label>
-            <input type="text" id="prenom" name="prenom" required>
+            <input type="text" id="prenom" name="prenom"  placeholder="John" required>
         </div>
         <div class="form-group">
             <label for="nom">Nom :</label>
-            <input type="text" id="nom" name="nom" required>
+            <input type="text" id="nom" name="nom" placeholder="Doe" required>
         </div>
         <div class="form-group">
             <label for="email">Email :</label>
-            <input type="email" id="email" name="email" required>
+            <input type="email" id="email" name="email" placeholder="johndoe@gmail.com" required>
         </div>
         <div class="form-group">
             <label for="age">Âge :</label>
-            <input type="number" id="age" name="age" required>
+            <input type="number" id="age" name="age" placeholder="30" required>
+        </div>
+        <div class="form-group">
+            <summmary> Sexe : </summmary>
+            <input type="radio" id="homme" name="sexe" value="Homme" required>
+            <label for="homme">Homme</label>
+            <input type="radio" id="femme" name="sexe" value="Femme" required>
+            <label for="femme">Femme</label>
+            <input type="radio" id="autre" name="sexe" value="Autre" required>
+            <label for="autre">Autre</label>
         </div>
         <input type="hidden" name="action" value="formulaire">
         <input type="submit" value="Envoyer">
     </form>
 
+    <input type="button" value="Retour à l'accueil" onclick="window.location.href='/'">
+    
     <div id="flash-message" class="alert">
         {% with messages = get_flashed_messages() %}
             {% if messages %}
@@ -39,5 +52,6 @@
             {% endif %}
         {% endwith %}
     </div>
+    </fieldset>
 </body>
 </html>
