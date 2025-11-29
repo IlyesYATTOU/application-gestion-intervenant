@@ -8,31 +8,30 @@
 <body>
     <h1>Liste des clients</h1>
 
-    <table bgcolor="black" width="500" border="2" cellspacing="1" cellpadding="5" align="center">
+    <table bgcolor="black" width="800" border="2" cellspacing="1" cellpadding="5" align="center">
         <tr bgcolor="#68a4d9" align="center">
-            <th width="100">Prénom</th>
+            <th width="100">ID</th>
             <th width="100">Nom</th>
             <th width="100">Email</th>
-            <th width="100">Âge</th>
-            <th width="100">Sexe</th>
+            <th width="100">Secteur</th>
         </tr>
 
         <!-- Parcourt la liste des clients avec l'appel de la fonction clients() de app.py-->
         {% for client in clients %} 
         <tr bgcolor="#b8c6f5" align="center">
             <th scope="row">{{ client[0] }}</th>
-            <th scope="row">{{ client[1] }}</th>
+            <td>{{ client[1] }}</td>
             <td>{{ client[2] }}</td>
-            <td>{{ client[3] }}</td>
             <td>{{ client[4] }}</td>
         </tr>
-
+        {% endfor %}
+        
         <tfoot bgcolor="#b8c6f5">
             <tr>
             <th scope="row" colspan="5">Fin de la liste</th>
             </tr>
         </tfoot>
-        {% endfor %}
+
     </table>
 
     <input type="button" value="Retour à l'accueil" onclick="window.location.href='/'">

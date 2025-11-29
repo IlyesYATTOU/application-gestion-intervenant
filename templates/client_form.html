@@ -3,39 +3,40 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Formulaire client</title>
 </head>
 
 <body>
-    <h1> Formulaire de création de compte </h1>
+    <h1> Formulaire de création de compte client </h1>
 
     <fieldset>
         <legend> Informations à inscrire </legend>
     <form action="/submit_client" method="post">
+
+        <!-- Champs du formulaire -->
+
+        <!-- Nom de l'entreprise -->
         <div class="form-group">
-            <label for="prenom">Prénom :</label>
-            <input type="text" id="prenom" name="prenom"  placeholder="John" required>
+            <label for="nom">Nom de l'entreprise :</label>
+            <input type="text" id="nom" name="nom" placeholder="John DOE" required>
         </div>
-        <div class="form-group">
-            <label for="nom">Nom :</label>
-            <input type="text" id="nom" name="nom" placeholder="Doe" required>
-        </div>
+
+        <!-- Email à contacter -->
         <div class="form-group">
             <label for="email">Email :</label>
             <input type="email" id="email" name="email" placeholder="johndoe@gmail.com" required>
         </div>
+
+        <!-- Mot de passe -->
         <div class="form-group">
-            <label for="age">Âge :</label>
-            <input type="number" id="age" name="age" placeholder="30" required>
+            <label for="mdp">Mot de passe :</label>
+            <input type="password" id="mdp" name="mdp" required>
         </div>
+
+        <!-- Secteur d'activité -->
         <div class="form-group">
-            <summmary> Sexe : </summmary>
-            <input type="radio" id="homme" name="sexe" value="Homme" required>
-            <label for="homme">Homme</label>
-            <input type="radio" id="femme" name="sexe" value="Femme" required>
-            <label for="femme">Femme</label>
-            <input type="radio" id="autre" name="sexe" value="Autre" required>
-            <label for="autre">Autre</label>
+            <label for="secteur">Secteur d'activité :</label>
+            <input type="text" id="secteur" name="secteur" placeholder="Informatique" required>
         </div>
         <input type="hidden" name="action" value="formulaire">
         <input type="submit" value="Envoyer">

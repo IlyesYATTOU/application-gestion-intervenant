@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Page d'accueil</title>
 </head>
 
 <body>
@@ -15,6 +15,13 @@
     <!-- Créer un client -->
     <form action="client_form.html">
         <input type="submit" value="Créer un client" />
+    </form>
+
+    <hr>
+
+    <!-- Créer un intervenant -->
+    <form action="intervenant_form.html">
+        <input type="submit" value="Créer un intervenant" />
     </form>
 
     <hr>
@@ -33,6 +40,13 @@
 
     <hr>
 
+    <!-- Afficher la liste des intervenants -->
+    <form action="intervenants.html">
+        <input type="submit" value="Afficher la liste des intervenants" />
+    </form>
+
+    <hr>
+    
     <!-- Messages flash -->
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
