@@ -1,5 +1,9 @@
+<<<<<<< HEAD
 *__pycache__venv/
 *__pycache__
 .env
 /venv/
 venv/
+=======
+/venv
+>>>>>>> c23943b (création de dossier/fichier et modif de login.html)

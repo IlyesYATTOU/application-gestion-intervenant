@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 from flask import Flask
 from dotenv import dotenv_values
 from blueprints.home import home
@@ -29,3 +30,18 @@ app.register_blueprint(projet)
 
 if __name__ == '__main__':
     app.run(debug=True)
+=======
+from flask import Flask, render_template
+from Flask_bcrypt import Bcrypt
+
+app = Flask(__name__)
+
+
+@app.route('/login')
+def login():
+    return render_template('login.html')
+
+
+if __name__ == '__main__':
+    app.run(debug=True)
+>>>>>>> c23943b (création de dossier/fichier et modif de login.html)
