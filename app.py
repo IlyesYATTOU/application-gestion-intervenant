@@ -11,7 +11,13 @@ import os
 app = Flask(__name__)
 app.secret_key = 'A_CONFIGURER'  # Si j'ai bien compris, c'est utile quand je veux reset mes sessions. Cela répond à la partie "Authentification simple".
 
-DATABASE = os.path.join(os.path.dirname(__file__), 'static', 'BDD_PP2I.db')
+DATABASE = os.path.join(os.path.dirname(__file__), 'static', 'database', 'BDD_PP2I.db')
+
+def get_db():
+    db = getattr(g, '_database', None)
+    if db is None:
+        db = g._database = sqlite3.connect(DATABASE)
+    return db
 
 
 def ajout_client(nom, prenom, email, age):
@@ -25,8 +31,12 @@ def ajout_client(nom, prenom, email, age):
 
 
 @app.route('/')
+def main():
+    return render_template('main.html') 
+
+@app.route('/index')
 def index():
-    return render_template('main.html')
+    return render_template('index.html')
 
 @app.route('/client_form.html')
 def client_form():
@@ -83,6 +93,9 @@ def CreationDeProjet():
     return  render_template('CreationDeProjet.html', form = form)
 
 
+@app.route('/connexion', methods=['GET','POST'])
+def connexion():
+    return render_template('connexion.html')
 
 
 

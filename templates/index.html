@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCEP</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+
+
+</head>
+
+<body>
+    <nav id="NavigationBar">
+        <img src="{{ url_for('static', filename='img/logo.png') }}" alt = 'logo' width="50" >
+        <ul id= "NavigationBarListe">
+            <li class = "NavigationBarElt-Accueil">
+                <a href = "{{ url_for('main')}}"> Accueil </a> 
+            </li>
+            <li class = "NavigationBarElt-Connexion">
+                <a href = "{{ url_for('connexion')}}"> Se connecter </a> 
+            </li>
+        </ul>
+    </nav>
+</body>
+
