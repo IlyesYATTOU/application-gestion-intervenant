@@ -1,4 +1,5 @@
 from flask import Flask, render_template, request, redirect, url_for, session, flash
+import requests
 import sqlite3
 import secrets
 from flask import Flask, render_template, request, g, redirect, url_for
@@ -67,6 +68,10 @@ def submit():
 
 
 
+
+
+
+
 #Classe qui correspond au formulaire de creation de projet
 class ProjetForm(FlaskForm):
     nomP = StringField("Nom du projet", validators=[DataRequired()])
@@ -75,26 +80,42 @@ class ProjetForm(FlaskForm):
     submit = SubmitField("Ajouter le projet")
 #Classe qui correspond au formulaire de creation de projet
 
-@app.route('/pc', methods=['GET','POST']) #pour project create
-def CreationDeProjet():
+@app.route('/api/projets', methods=['POST'])
+def ApiCreationProjet():
+    data = request.get_json()
+
+    nom = data.get('nom')
+    status = int(data.get('status'))
+    start  = data.get('start_date')
+
     db = get_db()
     c = db.cursor()
-    form = ProjetForm()
+    c.execute("INSERT INTO Projet (NomProjet, Status, DateDeCreation) VALUES (?, ?, ?)",(nom, status, start))
+    db.commit()
 
+    return {'message': 'Projet ajouté avec succès'}, 201
+    #201 c'est le code html qui dit que c'est cree
+
+
+@app.route('/pc', methods=['GET','POST']) #pour project create
+def CreationDeProjet():
+    form = ProjetForm()
+    
     if form.validate_on_submit():
-        nom = form.nomP.data #data permet de recup la valeur qu'il y a dans le form 
-        status = int(form.Status.data)
-        startingdate  = form.start_date.data.strftime("%Y-%m-%d")
-        c.execute("INSERT INTO Projet (NomProjet, Status, DateDeCreation) VALUES (?, ?, ?)",(nom, status, startingdate))
-        #.execute fait la requete en question, ? c'est un champ reserve pour que ca utilise pas le mot nom mais bien la variable
-        db.commit()
-        return redirect(url_for("CreationDeProjet"))
+       donnees = { 'nom': form.nomP.data, 'status' : int(form.Status.data), 'start_date': form.start_date.data.strftime('%Y-%m-%d')}
+       requests.post(url_for("ApiCreationProjet", _external=True), json = donnees) 
     
     return  render_template('CreationDeProjet.html', form = form)
 
 
+
+
+
+
 @app.route('/connexion', methods=['GET','POST'])
 def connexion():
+    print('lol')
+    
     return render_template('connexion.html')
 
 
