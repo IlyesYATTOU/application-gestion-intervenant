@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <title>
+            {% block title %}
+            {% endblock %}
+        </title>
+        <link rel="icon" href="{{ url_for('static', filename='img/favicon.ico') }}" type="image/x-icon">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+        <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    </head>
+    {% block head %}
+    {% endblock %}
+    <body>
+        {% block nav %}
+        {% endblock %}
+
+        {% block content%}
+        {% endblock %}
+
+        {% block footer %}
+        {% endblock %}
+        
+        {% block script %}
+        {% endblock %}
+    </body>
+</html>
