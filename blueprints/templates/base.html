@@ -1,28 +1,32 @@
 <!DOCTYPE html>
 <html lang="fr">
-    <head>
-        <meta charset="UTF-8">
-        <title>
-            {% block title %}
-            {% endblock %}
-        </title>
-        <link rel="icon" href="{{ url_for('static', filename='img/favicon.ico') }}" type="image/x-icon">
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-        <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    </head>
-    {% block head %}
+
+<head>
+    <meta charset="UTF-8">
+    <title>
+        {% block title %}
+        {% endblock %}
+    </title>
+    <link rel="icon" href="{{ url_for('static', filename='img/favicon.ico') }}" type="image/x-icon">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+
+<body>
+    <div>
+        <img class="w-[100px] h-[100px] block float-left" src="static\img\logo_scep.png" alt="Logo SCEP" />
+    </div>
+
+    <b span style="vertical-align: -35px;">TNS Project Management</b>
+    <br><br><br><hr>
+    {% block content%}
     {% endblock %}
-    <body>
-        {% block nav %}
-        {% endblock %}
 
-        {% block content%}
-        {% endblock %}
+    {% block footer %}
+    {% endblock %}
 
-        {% block footer %}
-        {% endblock %}
-        
-        {% block script %}
-        {% endblock %}
-    </body>
+    {% block script %}
+    {% endblock %}
+</body>
+
 </html>

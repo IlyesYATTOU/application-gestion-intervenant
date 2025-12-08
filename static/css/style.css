@@ -1,10 +1,17 @@
-.logo { 
-    width:100px; 
-    height:100px;
-    display: block;
-    float: left;
+.cardo-regular {
+  font-family: "Cardo", serif;
+  font-weight: 400;
+  font-style: normal;
 }
 
-.space {
-    text-justify: auto;
+.cardo-bold {
+  font-family: "Cardo", serif;
+  font-weight: 700;
+  font-style: normal;
+}
+
+.cardo-regular-italic {
+  font-family: "Cardo", serif;
+  font-weight: 400;
+  font-style: italic;
 }
