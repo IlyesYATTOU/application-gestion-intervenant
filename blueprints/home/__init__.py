@@ -10,10 +10,14 @@ def home_():
 def accueil():
     return render_template('accueil.html')
 
-@home.route('/dashboard')
-def dashboard():
-    return render_template('dashboard.html')
+@home.route('/main')
+def main():
+    return render_template('main.html')
 
 @home.route('/projects')
 def projects():
     return render_template('projects.html')
+
+@home.route('/imports')
+def imports():
+    return render_template('imports.html')
