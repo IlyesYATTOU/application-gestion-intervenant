@@ -1,3 +1,3 @@
-from flask import Blueprint, render_template, url_for
+from flask import Blueprint 
 
-home = Blueprint('client', __name__, template_folder='templates')
+client = Blueprint('client', __name__, template_folder='templates')
