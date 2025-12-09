@@ -8,8 +8,8 @@ projet = Blueprint('projet', __name__, template_folder='templates')
 
 class ProjetForm(FlaskForm):
     nomP = StringField("Nom du projet", validators=[DataRequired()])
-    Status = SelectField("Donner le status du projet", choices = [('0',"en cours"), ('1',"termine")] ,validators=[DataRequired()])
-    start_date = DateField('Start Date', format='%Y-%m-%d', validators=[DataRequired()])
+    Status = SelectField("Donner le statut du projet", choices = [ ('0',"En cours"),  ('1',"Terminé")] ,validators=[DataRequired()])
+    start_date = DateField('Date de début', format='%Y-%m-%d', validators=[DataRequired()])
     submit = SubmitField("Ajouter le projet")
 #Classe qui correspond au formulaire de creation de projet
 
