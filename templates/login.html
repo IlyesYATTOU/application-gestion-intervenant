@@ -2,7 +2,20 @@
 <html lang="fr">
 
 
+
 <body>    
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="flashes-container">
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">  <!-- rajouter en css catégori sucess et error -->
+                {{ message }}
+            </div>
+        {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
   <h1>Page de connection</h1>
   <form method="POST"> 
 
@@ -31,8 +44,9 @@
 
   <p>
   <div class="container" style="background-color:#f1f1f1">
-      <button type="button" class="cancelbtn">Cancel</button>
-      <span class="psw">Forgot <a href="#">password?</a></span>
+      <a href="/" class="cancel-link">
+        <button type="button" class="cancelbtn">Cancel</button>
+      </a>
   </div>
   </p>
   
