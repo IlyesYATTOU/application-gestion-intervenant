@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 {% extends "index.html" %}
 {% block title%}
 Accueil
@@ -28,3 +29,20 @@ Accueil
     class ="absolute top-80 left-[60%] text-white rounded-lg p-2 mx-2 font-bold border-3 border-[#253da5]">Dashboard</a>
 
 {% endblock %}
+=======
+<h1>bienvenue sur TNS MANAGING APP</h1>
+
+<table>
+    <tr>
+        <th>Client</th>
+        <th>Projet</th>
+        <th>Avance</th>
+    </tr>
+    {% for elt in data %}
+    <tr>
+        <td> {{ elt[0] }}</td>
+        <td> {{ elt[1] }}</td>
+    </tr>
+    {% endfor %}
+
+>>>>>>> 68ea6fa (Debut de la fonctionnalitepage d'acceuil liste client et debut de recherche pour relier l'api au front end)
