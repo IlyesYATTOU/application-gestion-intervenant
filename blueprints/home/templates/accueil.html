@@ -1,0 +1,15 @@
+<h1>bienvenue sur TNS MANAGING APP</h1>
+
+<table>
+    <tr>
+        <th>Client</th>
+        <th>Projet</th>
+        <th>Avance</th>
+    </tr>
+    {% for elt in data %}
+    <tr>
+        <td> {{ elt[0] }}</td>
+        <td> {{ elt[1] }}</td>
+    </tr>
+    {% endfor %}
+

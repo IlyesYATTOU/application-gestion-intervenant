@@ -1,4 +1,5 @@
 from flask import Blueprint, render_template, url_for
+from blueprints.api import ApiRecuperationClient
 
 home = Blueprint('home', __name__, template_folder='templates')
 
@@ -6,9 +7,21 @@ home = Blueprint('home', __name__, template_folder='templates')
 def home_():
     return render_template('accueil.html')
 
-@home.route('/accueil')
+
+
+
+
+@home.route('/accueil', methods=['GET'])
 def accueil():
-    return render_template('accueil.html')
+    data = ApiRecuperationClient()
+    print(data)
+    return render_template('accueil.html', data = data)
+
+    #[ 
+    #    ['nom' 'prenom' 'commanditaire'],
+    #]
+
+
 
 @home.route('/dashboard')
 def dashboard():
@@ -17,3 +30,4 @@ def dashboard():
 @home.route('/projects')
 def projects():
     return render_template('projects.html')
+
