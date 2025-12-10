@@ -2,6 +2,7 @@
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 from flask import Flask
 from dotenv import dotenv_values
 from blueprints.home import home
@@ -48,6 +49,9 @@ from flask import Flask, render_template, url_for, redirect, request, g
 =======
 from flask import Flask, render_template, url_for, redirect, request, g, flash
 >>>>>>> 727b685 (correction de app.py)
+=======
+from flask import Flask, render_template, url_for, redirect, request, g, flash, session
+>>>>>>> d138433 (session et déconnexion ok)
 from flask_bcrypt import Bcrypt
 
 
@@ -102,39 +106,30 @@ def login():
         user = res.fetchone()
 
         if user: #si utilisateur existe
-
             if bcrypt.check_password_hash(user['MdpUtilisateur'], password):
-                flash("Connexion réussie", 'success')
-                ##rajouter session ici!!
-                return render_template('login.html')
-
+                session['uname'] = username
+                return redirect(url_for('accueil'))
             else:
                 flash('Mot de passe incorrect', 'error')
-                return render_template('login.html')  #ou ?? redirect(request.url)  -->page de la requête (voir diff)
-        else:
-            flash('Compte inconnu', 'error')
+                return render_template('login.html')
             return render_template('login.html')
-    
-    else:
-        return render_template('login.html')
 
-
+    return render_template('login.html')
 
 
 @app.route('/register', methods=['GET','POST'])
 
 def register():
     if request.method == 'POST':
-        donnee=request.form
-        nom = donnee.get('username')
-        mdp = donnee.get('psw')
+        nom = request.form['username']
+        mdp = request.form['psw']
         
         db = get_db()
         
         #Vérif si username existe déjà
         cur=db.cursor()
         res = cur.execute('SELECT * FROM Utilisateur WHERE EmailUtilisateur = ?', (nom,))
-        if res.fetchone():
+        if res.fetchone() is not None:
             flash("Ce nom d'utilisateur est déjà pris.", 'error')
             return render_template('register.html')
 
@@ -146,12 +141,13 @@ def register():
         flash('Compte créé hehe', 'success')
         return redirect(url_for('login'))
 
-    else:
-        return render_template('register.html')
+    return render_template('register.html')
+
 
 @app.route('/logout')
 def logout():
-    session.pop('uname', None)  #supprime clé uname
+    session.pop('uname', None)
+    flash("Déconnexion réussie", 'success')
     return redirect(url_for('login'))
 
 
