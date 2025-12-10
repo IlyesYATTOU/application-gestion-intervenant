@@ -19,7 +19,6 @@
   <form action="{{ url_for('login') }}" method="POST"> 
 
   <p> 
-  <div class="container">
   <label for="uname"><b>Username</b></label>
   <input type="text" placeholder="Enter Username" name="uname" required>
   </p>
@@ -39,14 +38,11 @@
   <button type="submit">Login</button>
   </p>
 
-</div>
 
   <p>
-  <div class="container" style="background-color:#f1f1f1">
-      <a href="/" class="cancel-link">
-        <button type="button" class="cancelbtn">Cancel</button>
-      </a>
-  </div>
+    <a href="/" class="cancel-link">
+      <button type="button" class="cancelbtn">Cancel</button>
+    </a>
   </p>
   
   </form>

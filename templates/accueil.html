@@ -5,10 +5,10 @@
     <h1>accueil</h1>
     
     {% if session['uname'] %}
+        <p> <a href="{{ url_for('logout')}}">se déconnecter</a> </p>
+    {% else %}
         <p> <a href="{{ url_for('login')}}">se connecter</a> </p>
         <p> <a href="{{ url_for('register')}}">créer un compte</a> </p>
-    {% else %}
-        <p> <a href="{{ url_for('accueil')}}">se déconnecter</a> </p>
     {% endif %}
     
 </body>
