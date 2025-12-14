@@ -20,5 +20,4 @@ def CreationDeProjet():
     if form.validate_on_submit():
        donnees = { 'nom': form.nomP.data, 'status' : int(form.Status.data), 'start_date': form.start_date.data.strftime('%Y-%m-%d')}
        requests.post(url_for("api.ApiCreationProjet", _external=True), json = donnees) 
-    
     return  render_template('CreationDeProjet.html', form = form)
