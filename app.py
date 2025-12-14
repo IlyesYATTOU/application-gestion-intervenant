@@ -35,6 +35,7 @@ from blueprints.api import api
 from blueprints.intervenant import intervenant
 from blueprints.mission import mission
 from blueprints.projet import projet
+from blueprints.jalons import jalons
 
 
 authentification.bcrypt = bcrypt
@@ -48,6 +49,7 @@ app.register_blueprint(api)
 app.register_blueprint(intervenant)
 app.register_blueprint(mission)
 app.register_blueprint(projet)
+app.register_blueprint(jalons)
 
 if __name__ == '__main__':
 <<<<<<< HEAD

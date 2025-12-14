@@ -48,8 +48,9 @@ Accueil
     </tr>
     {% for elt in data %}
     <tr class="border-1 border-[#253da5] hover:bg-[#101b4d]">
-        <td class="text-white text-2xl mt-10 text-center" > {{ elt[0] }}</td>
-        <td class="text-white text-2xl mt-10 text-center" > {{ elt[1] }}</td>
+        <td class="text-white text-2xl mt-10 text-center" > {{ elt[0]+' '+elt[1] }}</td>
+        <td class="text-white text-2xl mt-10 text-center" > {{ elt[2] }}</td>
+        <td class="text-white text-2xl mt-10 text-center" > {{ elt[3] }}</td>
     </tr>
     {% endfor %}
 

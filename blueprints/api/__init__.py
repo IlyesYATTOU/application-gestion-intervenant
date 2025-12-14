@@ -22,12 +22,13 @@ def ApiCreationProjet():
 
 
 @api.route('/api/clients', methods=['GET'])
-def ApiRecuperationClient():
+def ApiRecuperationClientProjetAvancement():
 
 
     db = get_db()
     c = db.cursor() #cf web 
-    c.execute("SELECT NomClient, PrenomClient FROM Client")
+    c.execute("SELECT c.NomClient, c.PrenomClient, p.NomProjet, SUM(k.StatusJalons)*1.0/COUNT(k.IdJalons) FROM Client AS c JOIN Projet AS p ON p.IdClient = c.IdClient JOIN KanBan AS k ON k.IdProjet = p.idProjet GROUP BY p.idProjet, c.NomClient, c.PrenomClient, p.NomProjet;")
+
     data = c.fetchall() #recupere les lignes de la commande sql dans c 
     db.commit() #commmit ca enregistre les changements dans la bdd (useless ici mais je prends l'habitude)
     return jsonify(data)  #200 c ok (jsonify fait ce que tu penses) (je dois remettre le 200 quand j'aurais deja fait marche sans) 

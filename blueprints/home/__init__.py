@@ -1,5 +1,4 @@
 from flask import Blueprint, render_template, url_for
-from blueprints.api import ApiRecuperationClient
 import requests
 
 home = Blueprint('home', __name__, template_folder='templates')
@@ -14,7 +13,7 @@ def home_():
 
 @home.route('/accueil', methods=['GET'])
 def accueil():
-    data = requests.get(url_for("api.ApiRecuperationClient", _external=True))
+    data = requests.get(url_for("api.ApiRecuperationClientProjetAvancement", _external=True))
     data = data.json()
     return render_template('accueil.html', data = data)
 
