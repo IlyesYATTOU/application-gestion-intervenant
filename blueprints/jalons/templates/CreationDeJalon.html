@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Création de Jalon</title>
+</head>
+<body>
+    <h1>Créer un nouveau jalon</h1>
+    <form method="POST">
+        {{ form.hidden_tag() }}
+        <p>
+            {{ form.nomJalon.label }}<br>
+            {{ form.nomJalon(size=32) }}
+        </p>
+        <p>
+            {{ form.idProjet.label }}<br>
+            {{ form.idProjet() }}
+        </p>
+        <p>
+            {{ form.statusJalons.label }}<br>
+            {{ form.statusJalons() }}
+        </p>
+        <p>{{ form.submit() }}</p>
+    </form>
+</body>
+</html>
