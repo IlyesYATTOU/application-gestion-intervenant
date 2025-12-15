@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulaire client</title>
+</head>
+
+<body>
+    <h1> Formulaire de création de compte </h1>
+
+    <fieldset>
+        <legend> Informations à inscrire </legend>
+    <form action="/submit_client" method="post">
+
+        <!-- Champs du formulaire -->
+
+        <!-- Nom de l'entreprise -->
+        <div class="form-group">
+            <label for="nom">Nom de l'entreprise :</label>
+            <input type="text" id="nom" name="nom" placeholder="John DOE" required>
+        </div>
+
+        <!-- Email à contacter -->
+        <div class="form-group">
+            <label for="email">Email :</label>
+            <input type="email" id="email" name="email" placeholder="johndoe@gmail.com" required>
+        </div>
+        
+        <!-- Secteur d'activité -->
+        <div class="form-group">
+            <label for="secteur">Secteur d'activité :</label>
+            <input type="text" id="secteur" name="secteur" placeholder="Informatique" required>
+        </div>
+        <input type="hidden" name="action" value="formulaire">
+        <input type="submit" value="Envoyer">
+    </form>
+
+    <input type="button" value="Retour à l'accueil" onclick="window.location.href='/'">
+    
+    <div id="flash-message" class="alert">
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+    </fieldset>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liste des clients</title>
+</head>
+<body>
+    <h1>Liste des clients</h1>
+
+    <table bgcolor="black" width="800" border="2" cellspacing="1" cellpadding="5" align="center">
+        <tr bgcolor="#68a4d9" align="center">
+            <th width="100">ID</th>
+            <th width="100">Nom</th>
+            <th width="100">Email</th>
+            <th width="100">Secteur</th>
+        </tr>
+
+        <!-- Parcourt la liste des clients avec l'appel de la fonction clients() de app.py-->
+        {% for client in clients %} 
+        <tr bgcolor="#b8c6f5" align="center">
+            <th scope="row">{{ client[0] }}</th>
+            <td>{{ client[1] }}</td>
+            <td>{{ client[2] }}</td>
+            <td>{{ client[3] }}</td>
+        </tr>
+        {% endfor %}
+        
+        <tfoot bgcolor="#b8c6f5">
+            <tr>
+            <th scope="row" colspan="5">Fin de la liste</th>
+            </tr>
+        </tfoot>
+
+    </table>
+
+    <input type="button" value="Retour à l'accueil" onclick="window.location.href='/'">
+</body>
+</html>
