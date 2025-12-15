@@ -36,7 +36,6 @@ from blueprints.intervenant import intervenant
 from blueprints.mission import mission
 from blueprints.projet import projet
 
-
 authentification.bcrypt = bcrypt
 
 app.register_blueprint(home)

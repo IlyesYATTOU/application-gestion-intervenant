@@ -10,3 +10,5 @@ https://developer.mozilla.org/fr/docs/Learn_web_development/Core/Styling_basics/
 https://codepen.io/imprakash/pen/GgNMXO => Apprendre a faire des popup sans js donc permet de faire une interface avec plusieurs boutons
 
 https://www.w3schools.com/cssref/atrule_keyframes.php => Pour apprendre a faire des transitions comme sur after effect (concept de keyframe configurable)
+
+https://www.youtube.com/watch?v=wNxzTCanVZQ&t=589s => Pour faire un message flash quand un ajout est reussi 
