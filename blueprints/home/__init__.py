@@ -9,8 +9,6 @@ def home_():
 
 
 
-
-
 @home.route('/accueil', methods=['GET'])
 def accueil():
     data = requests.get(url_for("api.ApiRecuperationClientProjetAvancement", _external=True))

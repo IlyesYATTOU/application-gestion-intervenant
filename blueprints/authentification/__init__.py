@@ -24,7 +24,7 @@ def login():
             else:
                 flash('Mot de passe incorrect', 'error')
                 return render_template('login.html')
-            return render_template('login.html')
+        return render_template('login.html')
 
     return render_template('login.html')
 
