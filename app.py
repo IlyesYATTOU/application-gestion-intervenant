@@ -9,6 +9,7 @@ from blueprints.api import api
 from blueprints.intervenant import intervenant
 from blueprints.mission import mission
 from blueprints.projet import projet
+from flask_bcrypt import Bcrypt
 
 config = dotenv_values('.env')
 app = Flask(__name__, template_folder='blueprints/templates')
@@ -16,6 +17,8 @@ app = Flask(__name__, template_folder='blueprints/templates')
 app.url_map.strict_slashes = False
 app.config['TEMPLATES_AUTO_RELOAD'] = True
 app.secret_key = config.get('SECRET_TOKEN')
+bcrypt = Bcrypt(app)
+
 
 app.register_blueprint(home)
 app.register_blueprint(authentification)
