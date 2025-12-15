@@ -1,0 +1,33 @@
+{% extends "index.html" %}
+{% block title%}
+Creation de projet
+{% endblock %}
+
+{% block content %}
+<br><br><br>
+<h1 class="text-white mt-10 text-5xl text-center font-bold bg-[#00040D] ml-170 rounded-t-lg p-2 mr-160">Créer un projet</h1>
+
+<form method="POST" class="text-white ml-170 bg-[#00040D] rounded-b-lg p-2 mr-160 text-center">
+    {{ form.hidden_tag() }}
+
+    <p >
+        {{ form.nomP.label(class="text-white text-2xl mt-10") }}<br>
+        {{ form.nomP(size=40,class="border-2 border-solid border-[#253da5] rounded-lg mt-5") }}
+    </p>
+    <br>
+    <p>
+        {{ form.Status.label(class="text-white text-2xl mt-10") }}<br>
+        {{ form.Status(size=2,class="text-white text-xl border-2 border-solid border-[#253da5] p-2 rounded-lg mt-5") }}
+    </p>
+    <br>
+    <p>
+        {{ form.start_date.label(class="text-white text-2xl mt-10") }}<br>
+        {{ form.start_date(size=40,class="text-white text-xl border-2 border-solid border-[#253da5] p-2 rounded-lg mt-5") }}
+    </p>
+
+    <p>{{ form.submit(class="text-2xl text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-2 rounded-lg mt-10" ) }}</p>
+
+
+</form>
+
+{% endblock %}

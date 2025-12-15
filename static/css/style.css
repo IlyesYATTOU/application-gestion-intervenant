@@ -1,0 +1,10 @@
+body { background-color:#01001A; margin: 0;}
+
+#NavigationBar {
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    background-color: #070707 ;
+    font-size: 1.1em;
+    color: #333;
+}
