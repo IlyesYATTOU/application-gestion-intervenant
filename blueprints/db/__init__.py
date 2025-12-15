@@ -12,9 +12,3 @@ def get_db():
     if dbase is None:
         dbase = g._database = sqlite3.connect(DATABASE)
     return dbase
-
-@db.teardown_appcontext
-def close_connection(exception): 
-    db = getattr(g, '_database', None)
-    if db is not None:
-        db.close()

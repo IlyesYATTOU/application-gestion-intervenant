@@ -1,14 +1,5 @@
 from flask import Flask
 from dotenv import dotenv_values
-from blueprints.home import home
-from blueprints.authentification import authentification
-from blueprints.client import client
-from blueprints.roles import roles
-from blueprints.db import db
-from blueprints.api import api
-from blueprints.intervenant import intervenant
-from blueprints.mission import mission
-from blueprints.projet import projet
 from flask_bcrypt import Bcrypt
 
 config = dotenv_values('.env')
@@ -19,6 +10,19 @@ app.config['TEMPLATES_AUTO_RELOAD'] = True
 app.secret_key = config.get('SECRET_TOKEN')
 bcrypt = Bcrypt(app)
 
+
+from blueprints.home import home
+from blueprints.authentification import authentification
+from blueprints.client import client
+from blueprints.roles import roles
+from blueprints.db import db
+from blueprints.api import api
+from blueprints.intervenant import intervenant
+from blueprints.mission import mission
+from blueprints.projet import projet
+
+
+authentification.bcrypt = bcrypt
 
 app.register_blueprint(home)
 app.register_blueprint(authentification)
