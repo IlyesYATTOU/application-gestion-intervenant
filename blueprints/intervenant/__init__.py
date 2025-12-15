@@ -10,51 +10,53 @@ def get_db():
     db.row_factory = sqlite3.Row
     return db
 
-def create_or_get_competence(nom_competence):
-    db = get_db()
+def create_or_get_competence(nom_competence, db=None):
+    close_db = False
+    if db is None:
+        db = get_db()
+        close_db = True
+    
     curseur = db.cursor()
-
     curseur.execute('SELECT IdCompetence FROM Competences WHERE nom = ?', (nom_competence,))
     row = curseur.fetchone()
 
     if row:
-        db.close()
+        if close_db:
+            db.close()
         return row['IdCompetence']
 
     curseur.execute('INSERT INTO Competences (nom) VALUES (?)', (nom_competence,))
     db.commit()
     competence_id = curseur.lastrowid
-    db.close()
+    
+    if close_db:
+        db.close()
     return competence_id
 
-def add_competence_to_intervenant(IdIntervenant, nom_competence, niveau):
-    db = get_db()
+def add_competence_to_intervenant(IdIntervenant, competence_id, niveau, db=None):
+    close_db = False
+    if db is None:
+        db = get_db()
+        close_db = True
+    
     curseur = db.cursor()
     
     curseur.execute("""
-    SELECT IdCompetences FROM Intervenant WHERE IdIntervenant = ?
-    """, (IdIntervenant,))
-
-    if curseur.fetchone():
-        db.close()
-        return False
-
-    curseur.execute("INSERT INTO CompetencesIntervenant DEFAULT VALUES")
+    INSERT INTO CompetencesIntervenant (IdCompetence, Competences)
+    VALUES (?, ?)
+    """, (competence_id, niveau))
+    db.commit()
     id_acquisition = curseur.lastrowid
-
-    curseur.execute("""
-    INSERT INTO Competences (IdCompetence, Nom, niveau)
-    VALUES (?, ?, ?)
-    """, (id_acquisition, nom_competence, niveau))
-
+    
     curseur.execute("""
     UPDATE Intervenant
     SET IdCompetences = ?
     WHERE IdIntervenant = ?
     """, (id_acquisition, IdIntervenant))
 
-    db.commit()
-    db.close()
+    if close_db:
+        db.commit()
+        db.close()
     return True
 
 
@@ -110,7 +112,10 @@ def intervenants():
                 'competences': []
             }
         if row['competence']:
-            intervenants_dict[id_int]['competences'].append(f"{row['competence']} ({row['niveau']}/10)")
+            intervenants_dict[id_int]['competences'].append({
+                'nom': row['competence'],
+                'niveau': row['niveau'] if row['niveau'] else 0
+            })
     intervenants_list = list(intervenants_dict.values())
 
     return render_template('intervenants.html', intervenants=intervenants_list)
@@ -120,19 +125,26 @@ def intervenants():
 def submit_intervenant():
     nom = request.form.get('nom')
     email = request.form.get('email')
-    competence_id = request.form.get('competence_id')
-    niveau = request.form.get('niveau')
-
-    ajout_intervenant(nom, email, competence_id)
+    competence_ids = request.form.getlist('competence_id')
+    niveaux = request.form.getlist('niveau')
 
     db = get_db()
     curseur = db.cursor()
-    id_intervenant = curseur.execute(
-        "SELECT MAX(IdIntervenant) FROM Intervenant"
-    ).fetchone()[0]
-    db.close()
+    curseur.execute("""
+    INSERT INTO Intervenant (NomIntervenant, EmailIntervenant)
+    VALUES (?, ?)
+    """, (nom, email))
+    db.commit()
+    id_intervenant = curseur.lastrowid
 
-    add_competence_to_intervenant(id_intervenant, competence_id, niveau)
+    for competence_id, niveau in zip(competence_ids, niveaux):
+        if competence_id and niveau:
+            add_competence_to_intervenant(id_intervenant, int(competence_id), int(niveau), db)
+
+    db.commit()
+    db.close()
+    
+    flash("Intervenant ajouté avec succès")
     return redirect(url_for('home.accueil'))
 
     
@@ -143,13 +155,19 @@ def ajout_competence():
     email = request.form.get('email')
 
     if not nom_competence:
-        flash("Nom de compétence invalide")
         return redirect(url_for('intervenant.intervenant_form'))
 
     create_or_get_competence(nom_competence)
-    flash("Compétence ajoutée avec succès")
+    
+    db = get_db()
+    curseur = db.cursor()
+    curseur.execute("SELECT IdCompetence, nom FROM Competences ORDER BY nom")
+    competences = curseur.fetchall()
+    db.close()
+    
     return render_template(
         'intervenant_form.html',
+        competences=competences,
         nom=nom,
         email=email
     )

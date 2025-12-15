@@ -21,18 +21,20 @@
         <label>Email :</label><br>
         <input type="email" name="email" value="{{ email }}" required><br><br>
 
-        <label>Compétence :</label><br>
-        <select name="competence_id" required>
-            <option value="">-- Sélectionner --</option>
-            {% for c in competences %}
-                <option value="{{ c.IdCompetence }}">
-                    {{ c.nom }}
-                </option>
-            {% endfor %}
-        </select><br><br>
-
-        <label>Niveau (0 à 10) :</label><br>
-        <input type="number" name="niveau" min="0" max="10" required><br><br>
+        <label>Compétences :</label><br>
+        <div id="competences-container">
+            <div class="competence-item">
+                <select name="competence_id" required>
+                    <option value="">-- Sélectionner --</option>
+                    {% for c in competences %}
+                        <option value="{{ c.IdCompetence }}">{{ c.nom }}</option>
+                    {% endfor %}
+                </select>
+                <input type="number" name="niveau" min="0" max="10" placeholder="Niveau (0-10)" required>
+                <button type="button" onclick="removeCompetence(this)">Supprimer</button>
+            </div>
+        </div>
+        <button type="button" onclick="addCompetence()">Ajouter une compétence</button><br><br>
 
         <input type="hidden" name="action" value="formulaire">
 
@@ -48,7 +50,7 @@
         <input type="text" name="new_competence"
                placeholder="Ex : Python, Réseaux..." required>
 
-        <!-- Conservation des données -->
+        <!-- On stocke les données pour les garder -->
         <input type="hidden" name="nom" value="{{ nom }}">
         <input type="hidden" name="email" value="{{ email }}">
 
@@ -72,6 +74,29 @@
         </ul>
     {% endif %}
 {% endwith %}
+
+<script>
+function addCompetence() {
+    const container = document.getElementById('competences-container');
+    const newItem = document.createElement('div');
+    newItem.className = 'competence-item';
+    newItem.innerHTML = `
+        <select name="competence_id" required>
+            <option value="">-- Sélectionner --</option>
+            {% for c in competences %}
+                <option value="{{ c.IdCompetence }}">{{ c.nom }}</option>
+            {% endfor %}
+        </select>
+        <input type="number" name="niveau" min="0" max="10" placeholder="Niveau (0-10)" required>
+        <button type="button" onclick="removeCompetence(this)">Supprimer</button>
+    `;
+    container.appendChild(newItem);
+}
+
+function removeCompetence(button) {
+    button.parentElement.remove();
+}
+</script>
 
 </body>
 </html>

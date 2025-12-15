@@ -6,36 +6,34 @@
     <title>Liste des intervenants</title>
 </head>
 <body>
-    <h1>Liste des intervenants</h1>
+    <h1>Liste des Intervenants</h1>
 
-    <table bgcolor="black" width="800" border="2" cellspacing="1" cellpadding="5" align="center">
+    <table bgcolor="black" width="900" border="2" cellspacing="1" cellpadding="5" align="center">
         <tr bgcolor="#68a4d9" align="center">
-            <th width="100">ID</th>
-            <th width="100">Nom</th>
-            <th width="100">Email</th>
-            <th width="100">Compétences</th>
+            <th width="150">Nom</th>
+            <th width="200">Email</th>
+            <th width="550">Compétences</th>
         </tr>
 
-        <!-- Parcourt la liste des intervenants avec l'appel de la fonction intervenants() de app.py-->
+        <!-- Parcourt la liste des intervenants -->
         {% for intervenant in intervenants %} 
         <tr bgcolor="#b8c6f5" align="center">
-            <th scope="row">{{ intervenant.id }}</th>
             <td>{{ intervenant.nom }}</td>
             <td>{{ intervenant.email }}</td>
-            <td>
-                {% if intervenant.competences %}
-                    {% for comp in intervenant.competences %}
-                        {{ comp }}<br>
-                    {% endfor %}
-                {% else %}
-                    -
-                {% endif %}
+            <td align="left">
+                {% for competence in intervenant.competences %}
+                <div>{{ competence.nom }} ({{ competence.niveau }}/10)</div>
+                {% endfor %}
             </td>
         </tr>
         {% endfor %}
-
-        </tfoot>
         
+        <tfoot bgcolor="#b8c6f5">
+            <tr>
+                <th scope="row" colspan="3">Fin de la liste</th>
+            </tr>
+        </tfoot>
+
     </table>
 
     <input type="button" value="Retour à l'accueil" onclick="window.location.href='/'">
