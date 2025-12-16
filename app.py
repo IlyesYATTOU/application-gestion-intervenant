@@ -27,7 +27,38 @@ def close_connection(exception):
 
 
 
-#routes
+"""flask-login"""
+
+#settup de base
+from flask_login import LoginManager
+
+login_manager = LoginManager()  #pour connecter le compte
+login_manager.init_app(app)
+
+login_manager.login_view = 'login' #affiche la page login si pas de @login_required
+login_manager.login_message = "Connexion requise pour accéder à cette page" #message automatique si pas connecté sur une page locked
+
+#classe pour utilisateur (pour utiliser les methodes)
+class User(UserMixin):
+    def __init__(self, id, nom, prenom, mail, mdp):
+        self.id = id 
+        self.mail = mail
+        self.nom = nom
+        self.prenom = prenom
+        self.password = mdp
+
+@login_manager.user_loader
+def load_user(id):
+    db = get_db()
+    res = db.execute('SELECT * FROM Utilisateur WHERE IDUtilisateur = ?', (user_id,)).fetchone()
+    
+    if res:
+        # On crée une instance de la classe User à partir des données de la BDD
+        return User(res['IDUtilisateur'], res['EmailUtilisateur'], res['MdpUtilisateur'])
+    return None
+
+
+"""routes"""
 
 @app.route('/')
 def accueil():
@@ -39,22 +70,26 @@ def accueil():
 def login():
     if request.method == 'POST':
         donnee = request.form
-        username = donnee.get('uname')
+        mail = donnee.get('mail')
         password = donnee.get('psw')
 
         db = get_db()
         cur=db.cursor()
-        res = cur.execute('SELECT * FROM Utilisateur WHERE EmailUtilisateur = ?', (username,))
+        res = cur.execute('SELECT * FROM Utilisateur WHERE EmailUtilisateur = ?', (mail,))
         user = res.fetchone()
 
         if user: #si utilisateur existe
             if bcrypt.check_password_hash(user['MdpUtilisateur'], password):
-                session['uname'] = username
+                session['uname'] = user['PrenomUtilisateur']
                 return redirect(url_for('accueil'))
             else:
                 flash('Mot de passe incorrect', 'error')
                 return render_template('login.html')
             return render_template('login.html')
+        else:
+            flash('ID incorrect', 'error')
+            return render_template('login.html')
+
 
     return render_template('login.html')
 
@@ -63,22 +98,24 @@ def login():
 
 def register():
     if request.method == 'POST':
-        nom = request.form['username']
+        nom = request.form['nom']
+        prenom = request.form['prenom']
+        mail = request.form['mail']
         mdp = request.form['psw']
         
         db = get_db()
         
-        #Vérif si username existe déjà
+        #Vérif si mail existe déjà (est déjà utilisé)
         cur=db.cursor()
-        res = cur.execute('SELECT * FROM Utilisateur WHERE EmailUtilisateur = ?', (nom,))
+        res = cur.execute('SELECT * FROM Utilisateur WHERE EmailUtilisateur = ?', (mail,))
         if res.fetchone() is not None:
-            flash("Ce nom d'utilisateur est déjà pris.", 'error')
+            flash("Ce mail est déjà lié à un compte", 'error')
             return render_template('register.html')
 
         mdp_hash = bcrypt.generate_password_hash(mdp).decode('utf-8')  
         
         #Ajoute le compte dans la bdd
-        db.execute('INSERT INTO Utilisateur (EmailUtilisateur, MdpUtilisateur) VALUES (?, ?)', (nom, mdp_hash))
+        db.execute('INSERT INTO Utilisateur (NomUtilisateur, PrenomUtilisateur, EmailUtilisateur, MdpUtilisateur) VALUES (?, ?, ?, ?)', (nom, prenom, mail, mdp_hash))
         db.commit()
         flash('Compte créé hehe', 'success')
         return redirect(url_for('login'))
@@ -91,6 +128,11 @@ def logout():
     session.pop('uname', None)
     flash("Déconnexion réussie", 'success')
     return redirect(url_for('login'))
+
+
+
+
+
 
 
 
