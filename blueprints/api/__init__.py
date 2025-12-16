@@ -10,12 +10,13 @@ def ApiCreationProjet():
     data = request.get_json() #recupere les donne en json 
 
     nom = data.get('nom')
+    nom_commanditaire = data.get('nomCommanditaire')
     status = int(data.get('status'))
     start  = data.get('start_date')
 
     db = get_db()
     c = db.cursor()
-    c.execute("INSERT INTO Projet (NomProjet, Status, DateDeCreation) VALUES (?, ?, ?)",(nom, status, start))
+    c.execute("INSERT INTO Projet (NomProjet, Status, DateDeCreation, Commenditaire) VALUES (?, ?, ?, ?)",(nom, status, start, nom_commanditaire))
     db.commit()
     return {'message': 'Projet ajouté avec succès'}, 201
     #201 c'est le code html qui dit que c'est cree

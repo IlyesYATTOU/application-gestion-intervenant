@@ -10,19 +10,29 @@ Creation de projet
 <form method="POST" class="text-white ml-170 bg-[#00040D] rounded-b-lg p-2 mr-160 text-center">
     {{ form.hidden_tag() }}
 
+    <p>
+        {{ form.nomCommanditaire.label(class="text-white text-2xl mt-10") }}<br>
+        {{ form.nomCommanditaire(size=40,class="border-2 border-solid border-[#253da5] rounded-lg mt-5") }}
+    </p>
+    <br>
     <p >
         {{ form.nomP.label(class="text-white text-2xl mt-10") }}<br>
         {{ form.nomP(size=40,class="border-2 border-solid border-[#253da5] rounded-lg mt-5") }}
     </p>
     <br>
     <p>
-        {{ form.Status.label(class="text-white text-2xl mt-10") }}<br>
-        {{ form.Status(size=2,class="text-white text-xl border-2 border-solid border-[#253da5] p-2 rounded-lg mt-5") }}
+        {{ form.start_date.label(class="text-white text-2xl mt-10") }}<br>
+        {{ form.start_date(size=40,class="text-white text-xl border-2 border-solid border-[#253da5] p-2 rounded-lg mt-5") }}
     </p>
     <br>
     <p>
-        {{ form.start_date.label(class="text-white text-2xl mt-10") }}<br>
-        {{ form.start_date(size=40,class="text-white text-xl border-2 border-solid border-[#253da5] p-2 rounded-lg mt-5") }}
+        {{ form.end_date.label(class="text-white text-2xl mt-10") }}<br>
+        {{ form.end_date(size=40,class="text-white text-xl border-2 border-solid border-[#253da5] p-2 rounded-lg mt-5") }}
+    </p>
+    <br>
+    <p>
+        {{ form.Status.label(class="text-white text-2xl mt-10") }}<br>
+        {{ form.Status(size=2,class="text-white text-xl border-2 border-solid border-[#253da5] p-2 rounded-lg mt-5") }}
     </p>
 
     <p>{{ form.submit(class="text-2xl text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-2 rounded-lg mt-10" ) }}</p>
