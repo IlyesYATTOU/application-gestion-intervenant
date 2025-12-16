@@ -10,7 +10,6 @@ from blueprints.intervenant import intervenant
 from blueprints.mission import mission
 from blueprints.projet import projet
 
-
 config = dotenv_values('.env')
 app = Flask(__name__, template_folder='blueprints/templates')
 
@@ -28,8 +27,5 @@ app.register_blueprint(intervenant)
 app.register_blueprint(mission)
 app.register_blueprint(projet)
 
-
-
 if __name__ == '__main__':
     app.run(debug=True)
-
