@@ -21,8 +21,9 @@
             <td>{{ intervenant.nom }}</td>
             <td>{{ intervenant.email }}</td>
             <td align="left">
-                {% for competence in intervenant.competences %}
-                <div>{{ competence.nom }} ({{ competence.niveau }}/10)</div>
+                <!-- On les affiche l'un en-dessous de l'autre -->
+                {% for competence in intervenant.competences.split(', ') %} 
+                    <div>{{ competence }}</div>
                 {% endfor %}
             </td>
         </tr>

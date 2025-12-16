@@ -16,7 +16,7 @@ def ApiCreationProjet():
 
     db = get_db()
     c = db.cursor()
-    c.execute("INSERT INTO Projet (NomProjet, Status, DateDeCreation, Commenditaire) VALUES (?, ?, ?, ?)",(nom, status, start, nom_commanditaire))
+    c.execute("INSERT INTO Projet (NomProjet, Status, DateDeCreation, Commanditaire) VALUES (?, ?, ?, ?)",(nom, status, start, nom_commanditaire))
     db.commit()
     return {'message': 'Projet ajouté avec succès'}, 201
     #201 c'est le code html qui dit que c'est cree
