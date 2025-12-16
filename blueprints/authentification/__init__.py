@@ -3,14 +3,6 @@ from blueprints.db import get_db
 
 authentification = Blueprint('authentification', __name__, template_folder='templates')
 
-<<<<<<< HEAD
-
-@authentification.route('/connexion', methods=['GET','POST'])
-def connexion():
-    print('lol')
-    
-    return render_template('connexion.html')
-=======
 
 
 @authentification.route('/login', methods=['GET','POST'])
@@ -69,4 +61,3 @@ def logout():
     session.pop('uname', None)
     flash("Déconnexion réussie", 'success')
     return redirect(url_for('authentification.login'))
->>>>>>> 64bb464 (Resolution des bugs resultant de la merge request de melanie)

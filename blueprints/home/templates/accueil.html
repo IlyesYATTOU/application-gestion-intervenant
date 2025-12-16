@@ -1,13 +1,8 @@
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> 40a9b65 (Feat : ajout du css de la page d'acceuil + ajout de lien vers les fonctions primaires du site)
+
 {% extends "index.html" %}
 {% block title%}
 Accueil
 {% endblock %}
-<<<<<<< HEAD
-
 
 {% block content %}
 <table class="w-[55%] mx-[1%] mt-[1%] bg-[#00040D] border-2 border-[#253da5] rounded-lg text-white">
@@ -33,44 +28,3 @@ Accueil
     class ="absolute top-80 left-[60%] text-white rounded-lg p-2 mx-2 font-bold border-3 border-[#253da5]">Dashboard</a>
 
 {% endblock %}
-=======
-<h1>bienvenue sur TNS MANAGING APP</h1>
-=======
->>>>>>> 40a9b65 (Feat : ajout du css de la page d'acceuil + ajout de lien vers les fonctions primaires du site)
-
-
-{% block content %}
-<table class="w-[55%] mx-[1%] mt-[1%] bg-[#00040D] border-2 border-[#253da5] rounded-lg text-white">
-    <tr>
-        <th class="text-white mt-10 text-5xl text-center font-bold bg-[#00040D] ml-170 rounded-lg p-4 mr-160">Client</th>
-        <th class="text-white mt-10 text-5xl text-center font-bold bg-[#00040D] ml-170 rounded-lg p-4 mr-160">Projet</th>
-        <th class="text-white mt-10 text-5xl text-center font-bold bg-[#00040D] ml-170 rounded-lg p-4 mr-160">Avance</th>
-    </tr>
-    {% for elt in data %}
-    <tr class="border-1 border-[#253da5] hover:bg-[#101b4d]">
-        <td class="text-white text-2xl mt-10 text-center" > {{ elt[0] }}</td>
-        <td class="text-white text-2xl mt-10 text-center" > {{ elt[1] }}</td>
-        <td class="text-white text-2xl mt-10 text-center" > {{ elt[2] }}</td>
-
-    </tr>
-    {% endfor %}
-
-<<<<<<< HEAD
->>>>>>> 68ea6fa (Debut de la fonctionnalitepage d'acceuil liste client et debut de recherche pour relier l'api au front end)
-=======
-    <a href="{{ url_for('projet.CreationDeProjet') }}"
-    class ="absolute top-40 left-[60%] text-white rounded-lg p-2 mx-2 font-bold border-3 border-[#253da5]">Creation de projet</a> 
-    <a href="{{ url_for('projet.CreationDeProjet') }}"
-    class ="absolute top-60 left-[60%] text-white rounded-lg p-2 mx-2 font-bold border-3 border-[#253da5]">Ajouter des clients</a>
-    <a href="{{ url_for('projet.CreationDeProjet') }}"
-    class ="absolute top-80 left-[60%] text-white rounded-lg p-2 mx-2 font-bold border-3 border-[#253da5]">Dashboard</a>
-
-<<<<<<< HEAD
-
-
-
-{% endblock %}
->>>>>>> 40a9b65 (Feat : ajout du css de la page d'acceuil + ajout de lien vers les fonctions primaires du site)
-=======
-{% endblock %}
->>>>>>> e707b9d (suppression des espaces inutiles)

@@ -1,0 +1,13 @@
+{% extends "index.html" %}
+{% block title%}
+File upload
+{% endblock %}
+
+{% block content%}
+<h1>File upload</h1>
+<form method="POST" action="{{ url_for('client.file_upload') }}" enctype="multipart/form-data">
+    <input type="file" name="file" accept=".csv">
+    <input type="submit" value="Upload File">
+
+</form>
+{%endblock%}
