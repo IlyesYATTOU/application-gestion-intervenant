@@ -1,11 +1,10 @@
 import os
 import sqlite3
 from flask import g, Blueprint, current_app
-from db import db_path
 
 db = Blueprint('db', __name__, template_folder='templates')
 
-DATABASE = db_path()
+DATABASE = os.path.join('static', 'database', 'BDD_PP2I.db')
 
 def get_db():
     dbase = getattr(g, '_database', None)
