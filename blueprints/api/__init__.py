@@ -12,11 +12,11 @@ def ApiCreationProjet():
     nom = data.get('nom')
     nom_commanditaire = data.get('nomCommanditaire')
     status = int(data.get('status'))
-    start  = data.get('start_date')
+    end_date  = data.get('end_date')
 
     db = get_db()
     c = db.cursor()
-    c.execute("INSERT INTO Projet (NomProjet, Status, DateDeCreation, Commanditaire) VALUES (?, ?, ?, ?)",(nom, status, start, nom_commanditaire))
+    c.execute("INSERT INTO Projet (NomProjet, Status, DateDeFin, Commanditaire) VALUES (?, ?, ?, ?)",(nom, status, end_date, nom_commanditaire))
     db.commit()
     return {'message': 'Projet ajouté avec succès'}, 201
     #201 c'est le code html qui dit que c'est cree
@@ -38,3 +38,18 @@ def ApiRecuperationClientProjetAvancement():
     #[ 
     #    ['nom' 'prenom' 'commanditaire'],
     #]
+
+
+@api.route('/api/projets', methods=['GET'])
+def ApiAfficherProjets():
+    db = get_db()
+    c = db.cursor()
+    c.execute("""
+        SELECT IdProjet, NomProjet, Status, Commanditaire, DateDeFin
+        FROM Projet 
+        ORDER BY IdProjet DESC
+    """)
+    projets = c.fetchall()
+    db.close()
+    projets_list = [dict(projet) for projet in projets]
+    return jsonify(projets_list)

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Affichage des projets</title>
+</head>
+
+<body>
+    <h1>Liste des Projets  {% if client_name %}pour {{ client_name }}{% endif %}</h1>
+
+    <table bgcolor="black" width="900" border="2" cellspacing="1" cellpadding="5" align="center">
+        <tr bgcolor="#68a4d9" align="center">
+            <th width="200">Titre</th>
+            <th width="200">Commanditaire</th>
+            <th width="200">Statut</th>
+            <th width="200">Date de fin</th>
+        </tr>
+
+        <!-- Parcourt la liste des projets -->
+        {% for projet in projets %} 
+        <tr bgcolor="#b8c6f5" align="center">
+            <td>{{ projet.NomProjet }}</td>
+            <td>{{ projet.Commanditaire }}</td>
+            <td style="background-color: {% if projet.Status == 0 %}orange{% else %}green{% endif %}; color: black">
+                {% if projet.Status == 0 %}En cours{% else %}Terminé{% endif %}
+            </td>
+            <td>{{ projet.DateDeFin }}</td>
+        </tr>
+        {% endfor %}
+        
+        <tfoot bgcolor="#b8c6f5">
+            <tr>
+                <th scope="row" colspan="4">Fin de la liste</th>
+            </tr>
+        </tfoot>
+
+    </table>
+
+    <input type="button" value="Retour à l'accueil" onclick="window.location.href='/'">
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Affichage des projets en mode Kanban</title>
+</head>
+
+<body>
+    <h1>Projets en mode Kanban  {% if client_name %}pour {{ client_name }}{% endif %}</h1>
+    
+    <table border="0" cellspacing="20" cellpadding="0" align="center">
+        <tr>
+            <td valign="top">
+                <table bgcolor="#e9ecef" border="2" cellspacing="1" cellpadding="10" width="300">
+                    <tr>
+                        <th bgcolor="#68a4d9">À faire</th>
+                    </tr>
+                </table>
+            </td>
+            <td valign="top">
+                <table bgcolor="#e9ecef" border="2" cellspacing="1" cellpadding="10" width="300">
+                    <tr>
+                        <th bgcolor="#68a4d9">En cours</th>
+                    </tr>
+                    {% for projet in projets %}
+                        {% if projet.Status == 0 %}
+                        <tr bgcolor="orange">
+                            <td>
+                                <strong>{{ projet.NomProjet }}</strong><br>
+                                Commanditaire: {{ projet.Commanditaire }}<br>
+                                Date de fin: {{ projet.DateDeFin }}
+                            </td>
+                        </tr>
+                        {% endif %}
+                    {% endfor %}
+                </table>
+            </td>
+            <td valign="top">
+                <table bgcolor="#e9ecef" border="2" cellspacing="1" cellpadding="10" width="300">
+                    <tr>
+                        <th bgcolor="#68a4d9">Terminé</th>
+                    </tr>
+                    {% for projet in projets %}
+                        {% if projet.Status == 1 %}
+                        <tr bgcolor="green">
+                            <td>
+                                <strong style="color: white;">{{ projet.NomProjet }}</strong><br>
+                                <span style="color: white;">Commanditaire: {{ projet.Commanditaire }}<br>
+                                Date de fin: {{ projet.DateDeFin }}</span>
+                            </td>
+                        </tr>
+                        {% endif %}
+                    {% endfor %}
+                </table>
+            </td>
+        </tr>
+    </table>
+
+    <br><br>
+    <input type="button" value="Retour à l'accueil" onclick="window.location.href='/'">
+</body>
+</html>
