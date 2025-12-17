@@ -1,6 +1,8 @@
 from flask import Flask, render_template, url_for, redirect, request, g, flash, session
 from flask_bcrypt import Bcrypt
 
+from flask_login import LoginManager, UserMixin, login_user, logout_user, current_user, login_required
+
 
 import sqlite3
 database ='static/database/BDD_PP2I.db'
@@ -30,8 +32,6 @@ def close_connection(exception):
 """flask-login"""
 
 #settup de base
-from flask_login import LoginManager
-
 login_manager = LoginManager()  #pour connecter le compte
 login_manager.init_app(app)
 
@@ -40,9 +40,9 @@ login_manager.login_message = "Connexion requise pour accéder à cette page" #m
 
 #classe pour utilisateur (pour utiliser les methodes)
 class User(UserMixin):
-    def __init__(self, id, nom, prenom, mail, mdp):
+    def __init__(self, id, nom, prenom, email, mdp):
         self.id = id 
-        self.mail = mail
+        self.email = email
         self.nom = nom
         self.prenom = prenom
         self.password = mdp
@@ -50,11 +50,11 @@ class User(UserMixin):
 @login_manager.user_loader
 def load_user(id):
     db = get_db()
-    res = db.execute('SELECT * FROM Utilisateur WHERE IDUtilisateur = ?', (user_id,)).fetchone()
-    
-    if res:
-        # On crée une instance de la classe User à partir des données de la BDD
-        return User(res['IDUtilisateur'], res['EmailUtilisateur'], res['MdpUtilisateur'])
+    cur=db.cursor()
+    res = cur.execute('SELECT * FROM Utilisateur WHERE IdUtilisateur = ?', (id,))
+    user = res.fetchone()  
+    if user:
+        return User(user['IdUtilisateur'],user['NomUtilisateur'],user['PrenomUtilisateur'],user['EmailUtilisateur'],user['MdpUtilisateur'])
     return None
 
 
@@ -80,8 +80,13 @@ def login():
 
         if user: #si utilisateur existe
             if bcrypt.check_password_hash(user['MdpUtilisateur'], password):
-                session['uname'] = user['PrenomUtilisateur']
+                logged_user=User(user['IdUtilisateur'],user['NomUtilisateur'],user['PrenomUtilisateur'],user['EmailUtilisateur'],user['MdpUtilisateur'])
+                login_user(logged_user) #commence session
+
+                # next_page = request.args.get('next')    #pour renvoyer vers la page initiale voulue
+                # return redirect(next_page or url_for('accueil'))
                 return redirect(url_for('accueil'))
+
             else:
                 flash('Mot de passe incorrect', 'error')
                 return render_template('login.html')
@@ -124,15 +129,17 @@ def register():
 
 
 @app.route('/logout')
+
 def logout():
-    session.pop('uname', None)
+    logout_user() 
     flash("Déconnexion réussie", 'success')
-    return redirect(url_for('login'))
+    return redirect(url_for('accueil'))
 
 
-
-
-
+@app.route('/profil')
+@login_required # à mettre pour truc restreint
+def profil():
+    return render_template('profil.html', email=current_user.email)
 
 
 
