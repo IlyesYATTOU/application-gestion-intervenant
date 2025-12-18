@@ -2,36 +2,44 @@ from flask import Blueprint, jsonify, request
 from blueprints.db import get_db
 
 
-api = Blueprint('api', __name__, template_folder='templates')
+api = Blueprint('api', __name__, template_folder='templates', url_prefix='/api')
 
 
-@api.route('/api/projets', methods=['POST'])
+@api.route('/projets', methods=['POST'])
 def ApiCreationProjet():
     data = request.get_json() #recupere les donne en json 
 
     nom = data.get('nom')
     status = int(data.get('status'))
     start  = data.get('start_date')
+    
+    try:
+        db = get_db()
+        c = db.cursor()
+        c.execute("INSERT INTO Projet (NomProjet, Status, DateDeCreation) VALUES (?, ?, ?)",(nom, status, start))
+        db.commit()
+        return {'message': 'Projet ajouté'}, 201
+    
 
-    db = get_db()
-    c = db.cursor()
-    c.execute("INSERT INTO Projet (NomProjet, Status, DateDeCreation) VALUES (?, ?, ?)",(nom, status, start))
-    db.commit()
-    return {'message': 'Projet ajouté avec succès'}, 201
-    #201 c'est le code html qui dit que c'est cree
+    except Exception as e:
+        db.rollback()
+        return {'erreur de base de donnees': str(e)}, 400
+    
+    #201 c'est le code html qui dit que c'est cree 
+    #400 c'est qu'i ly a une erreur de requete 
 
 
-@api.route('/api/clients', methods=['GET'])
+@api.route('/clients', methods=['GET'])
 def ApiRecuperationClientProjetAvancement():
 
 
     db = get_db()
     c = db.cursor() #cf web 
-    c.execute("SELECT c.NomClient, p.NomProjet, SUM(k.StatusJalons)*1.0/COUNT(k.IdJalons) FROM Client AS c JOIN Projet AS p ON p.IdClient = c.IdClient JOIN Kanban AS k ON k.IdProjet = p.IdProjet GROUP BY p.IdProjet, c.NomClient, p.NomProjet;")
+    c.execute("SELECT c.NomClient, p.NomProjet, SUM(k.StatusJalons)*1.0/COUNT(k.IdJalons) FROM Client AS c JOIN Projet AS p ON p.IdClient = c.IdClient LEFT JOIN Kanban AS k ON k.IdProjet = p.IdProjet GROUP BY p.IdProjet, c.NomClient, p.NomProjet;")
 
     data = c.fetchall() #recupere les lignes de la commande sql dans c 
     db.commit() #commmit ca enregistre les changements dans la bdd (useless ici mais je prends l'habitude)
-    return jsonify(data)  #200 c ok (jsonify fait ce que tu penses) (je dois remettre le 200 quand j'aurais deja fait marche sans) 
+    return jsonify(data), 200  #200 c ok (jsonify fait ce que tu penses) (je dois remettre le 200 quand j'aurais deja fait marche sans) 
 
     #btw ici ca me retourne une liste de liste du genre : 
     #[ 
