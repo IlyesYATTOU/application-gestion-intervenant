@@ -35,7 +35,16 @@ def ApiRecuperationClientProjetAvancement():
 
     db = get_db()
     c = db.cursor() #cf web 
-    c.execute("SELECT c.NomClient, p.NomProjet, SUM(k.StatusJalons)*1.0/COUNT(k.IdJalons) FROM Client AS c JOIN Projet AS p ON p.IdClient = c.IdClient LEFT JOIN Kanban AS k ON k.IdProjet = p.IdProjet GROUP BY p.IdProjet, c.NomClient, p.NomProjet;")
+    c.execute("""SELECT
+            c.NomClient,
+            COALESCE(p.NomProjet, 'Pas de projet'),
+            CASE 
+            WHEN COUNT(k.IdJalons) = 0 THEN 0 
+            ELSE SUM(k.StatusJalons)*100.0/COUNT(k.IdJalons) 
+            END 
+            FROM Client AS c LEFT JOIN Projet AS p ON p.IdClient = c.IdClient LEFT JOIN Kanban AS k ON k.IdProjet = p.IdProjet 
+            GROUP BY p.IdProjet, c.NomClient, p.NomProjet
+              """)
 
     data = c.fetchall() #recupere les lignes de la commande sql dans c 
     db.commit() #commmit ca enregistre les changements dans la bdd (useless ici mais je prends l'habitude)
