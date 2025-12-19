@@ -3,7 +3,10 @@
 
 
 
-Sources : https://youtu.be/uiV5PpBuZLI?si=lVu_InDFL-J6CHgT => Pour faire des modales sans utiliser js 
+Sources : https://hackersandslackers.com/your-first-flask-application/ => Pour apprendre un grands nombre de generalite sur notre application (en particulier pour les formulaires)
+
+
+https://youtu.be/uiV5PpBuZLI?si=lVu_InDFL-J6CHgT => Pour faire des modales sans utiliser js 
 
 https://developer.mozilla.org/fr/docs/Learn_web_development/Core/Styling_basics/Handling_conflicts => Utile pour comprendre le fait qu'il y a des priorites en css et que !important peut les outrepasser mais c'est vraiment pas conseille 
 
