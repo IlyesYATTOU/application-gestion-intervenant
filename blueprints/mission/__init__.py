@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, url_for, redirect, flash, request
+from flask import Blueprint, render_template, url_for, redirect, flash
 from flask_wtf import FlaskForm
 from wtforms import StringField, DateField, SubmitField, FieldList, FormField
 from wtforms.form import Form
@@ -33,7 +33,6 @@ def CreationDeMission():
        competencesBdd = requests.get(url_for("api.ApiRecuperationCompetences", _external=True)).json()
        for competence in donnees['competences']:
            if [competence['nom']] not in competencesBdd:
-               #ajout de la competence dans la bdd
                requests.post(url_for("api.ApiCreationCompetence", _external=True), json = {'nom': competence['nom']})
     
        requests.post(url_for("api.ApiCreationMission", _external=True), json = donnees)
