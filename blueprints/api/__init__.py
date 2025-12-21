@@ -67,6 +67,25 @@ def ApiRecuperationCompetences(): #Recupere les competences dispo dans la bdd
     return jsonify(data), 200
 
 
+@api.route('/competences', methods=['POST'])
+def ApiCreationCompetence():
+    data = request.get_json() 
+
+    nom = data.get('nom')
+    
+    try:
+        db = get_db()
+        c = db.cursor()
+        c.execute("INSERT INTO Competence (Nom) VALUES (?)",(nom))
+        db.commit()
+        return {'message': 'Competence ajoutée'}, 201
+    
+
+    except Exception as e:
+        db.rollback()
+        return {'erreur de base de donnees': str(e)}, 400
+
+
 
 
 @api.route('/Mission', methods=['POST'])

@@ -1,6 +1,7 @@
-from flask import Blueprint, render_template, url_for, redirect, flash
+from flask import Blueprint, render_template, url_for, redirect, flash, request
 from flask_wtf import FlaskForm
-from wtforms import StringField, SelectField, DateField, SubmitField, FieldList, Num FormField
+from wtforms import StringField, DateField, SubmitField, FieldList, FormField
+from wtforms.form import Form
 from wtforms.validators import DataRequired
 import requests
 
@@ -14,9 +15,8 @@ class CompetencesRequises(Form):
 #aussi qu'il faut que je puisse ajouter la competences si jamais elle n'existe pas deja dans la bdd
 class MissionForm(FlaskForm):
     Titre = StringField("Titre de la mission", validators=[DataRequired()])
-    CompetencesRequises = FieldList(FormField(CompetencesRequises), min_entries=1 label='Competences Requises')
+    CompetencesRequises = FieldList(FormField(CompetencesRequises), min_entries=1, label='Competences Requises')
     Deadline = DateField('Date de début', format='%Y-%m-%d', validators=[DataRequired()])
-    ChargeHoraire = ("Charge Horaire", validators=[DataRequired()])
     submit = SubmitField("Ajouter le projet")
 #Classe qui correspond au formulaire de creation de projet
 
@@ -24,7 +24,18 @@ class MissionForm(FlaskForm):
 def CreationDeMission():
     form = MissionForm()
     if form.validate_on_submit():
-       donnees = { 'Titre': form.Titre.data, 'ChargeHoraire' : int(form.ChargeHoraire.data), 'Deadline': form.Deadline.data.strftime('%Y-%m-%d')}
+       donnees = {
+           'Titre': form.Titre.data,
+           'Deadline': form.Deadline.data.strftime('%Y-%m-%d'),
+           'competences': [comp for comp in form.CompetencesRequises.data],
+        }
+       
+       competencesBdd = requests.get(url_for("api.ApiRecuperationCompetences", _external=True)).json()
+       for competence in donnees['competences']:
+           if competence['nom'] not in competencesBdd:
+               #ajout de la competence dans la bdd
+               requests.post(url_for("api.ApiCreationCompetence", _external=True), json = {'nom': competence['nom']})
+               
        requests.post(url_for("api.ApiCreationMission", _external=True), json = donnees)
        flash('Projet créé !', 'success')
        return redirect(url_for('mission.CreationDeMission'))
