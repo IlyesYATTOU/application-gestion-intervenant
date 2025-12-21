@@ -54,3 +54,37 @@ def ApiRecuperationClientProjetAvancement():
     #[ 
     #    ['nom' 'prenom' 'commanditaire'],
     #]
+    
+@api.route('/clients', methods=['GET'])
+def ApiRecuperationCompetences(): #Recupere les competences dispo dans la bdd 
+    db = get_db()
+    c = db.cursor() 
+    c.execute("""SELECT
+            Nom FROM Competence
+              """)
+    data = c.fetchall()
+    db.commit()
+    return jsonify(data), 200
+
+
+
+
+@api.route('/Mission', methods=['POST'])
+def ApiCreationMission():
+    data = request.get_json() #recupere les donne en json 
+
+    nom = data.get('nom')
+    status = int(data.get('status'))
+    start  = data.get('start_date')
+    
+    try:
+        db = get_db()
+        c = db.cursor()
+        c.execute("INSERT INTO Projet (NomProjet, Status, DateDeCreation) VALUES (?, ?, ?)",(nom, status, start))
+        db.commit()
+        return {'message': 'Projet ajouté'}, 201
+    
+
+    except Exception as e:
+        db.rollback()
+        return {'erreur de base de donnees': str(e)}, 400
