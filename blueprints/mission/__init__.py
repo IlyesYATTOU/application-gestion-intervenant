@@ -10,7 +10,7 @@ mission = Blueprint('mission', __name__, template_folder='templates')
 
 class CompetencesRequises(Form):
     nom = StringField("Competences Requises", validators=[DataRequired()])
-    note = StringField("Note /10", validators=[DataRequired()])
+    note = IntegerField("Note /10", validators=[DataRequired()])
 #je separe en deux partie pour pouvoir gerer le fait qu'il y ait plusieurs competences par projet sans savoir combien mais
 #aussi qu'il faut que je puisse ajouter la competences si jamais elle n'existe pas deja dans la bdd
 class MissionForm(FlaskForm):
@@ -32,11 +32,11 @@ def CreationDeMission():
        
        competencesBdd = requests.get(url_for("api.ApiRecuperationCompetences", _external=True)).json()
        for competence in donnees['competences']:
-           if competence['nom'] not in competencesBdd:
+           if [competence['nom']] not in competencesBdd:
                #ajout de la competence dans la bdd
                requests.post(url_for("api.ApiCreationCompetence", _external=True), json = {'nom': competence['nom']})
-               
+    
        requests.post(url_for("api.ApiCreationMission", _external=True), json = donnees)
-       flash('Projet créé !', 'success')
+       flash('Mission créé !', 'success')
        return redirect(url_for('mission.CreationDeMission'))
     return  render_template('CreationDeMission.html', form = form)
