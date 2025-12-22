@@ -18,7 +18,7 @@
 
         <!-- Parcourt la liste des projets -->
         {% for projet in projets %} 
-        <tr bgcolor="#b8c6f5" align="center">
+        <tr bgcolor="#b8c6f5" align="center" onclick="window.location.href='/kanban/{{ projet.IdProjet }}';" style="cursor: pointer;">
             <td>{{ projet.NomProjet }}</td>
             <td style="background-color: {% if projet.Status == 0 %}orange{% else %}green{% endif %}; color: black">
                 {% if projet.Status == 0 %}En cours{% else %}Terminé{% endif %}
