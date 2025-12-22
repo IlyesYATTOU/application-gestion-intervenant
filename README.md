@@ -17,3 +17,5 @@ https://www.w3schools.com/cssref/atrule_keyframes.php => Pour apprendre a faire 
 https://www.youtube.com/watch?v=wNxzTCanVZQ&t=589s => Pour faire un message flash quand un ajout est reussi 
 
 https://www.datacamp.com/fr/tutorial/coalesce-sql-function => Decouverte de la fonction COALESCE de sql qui permet d'eviter d'avoir des valeurs vides
+
+https://www.youtube.com/watch?v=FcaT3WmQAdI => permet d'apprendre a faire des forms reactif quand on a besoin d'ajouter plusieurs competences pour une mission 

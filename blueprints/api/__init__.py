@@ -55,12 +55,13 @@ def ApiRecuperationClientProjetAvancement():
     #    ['nom' 'prenom' 'commanditaire'],
     #]
     
-@api.route('/clients', methods=['GET'])
+@api.route('/competences', methods=['GET'])
 def ApiRecuperationCompetences(): #Recupere les competences dispo dans la bdd 
     db = get_db()
     c = db.cursor() 
-    c.execute("""SELECT
-            Nom FROM Competence
+    c.execute("""
+              SELECT Nom 
+              FROM Competences
               """)
     data = c.fetchall()
     db.commit()
@@ -76,7 +77,7 @@ def ApiCreationCompetence():
     try:
         db = get_db()
         c = db.cursor()
-        c.execute("INSERT INTO Competence (Nom) VALUES (?)",(nom))
+        c.execute("INSERT INTO Competence (Nom) VALUES (?)",(nom,))
         db.commit()
         return {'message': 'Competence ajoutée'}, 201
     
@@ -88,20 +89,38 @@ def ApiCreationCompetence():
 
 
 
+#       donnees = {
+#           'Titre': form.Titre.data,
+#           'Deadline': form.Deadline.data.strftime('%Y-%m-%d'),
+#           'competences': [comp for comp in form.CompetencesRequises.data],
+#        }
+
 @api.route('/Mission', methods=['POST'])
 def ApiCreationMission():
     data = request.get_json() #recupere les donne en json 
 
-    nom = data.get('nom')
-    status = int(data.get('status'))
-    start  = data.get('start_date')
+    Titre = data.get('Titre')
+    Description = data.get('Description')
+    Deadline = (data.get('Deadline'))
+    competences = data.get('competences')
+    ChargeHoraire = data.get('Charge Horaire')
     
     try:
         db = get_db()
         c = db.cursor()
-        c.execute("INSERT INTO Projet (NomProjet, Status, DateDeCreation) VALUES (?, ?, ?)",(nom, status, start))
+        
+        # 1. Insérer la mission avec la description
+        c.execute("INSERT INTO Mission (Titre, Description, Deadline, ChargeHoraire) VALUES (?, ?, ?, ?)",
+                  (Titre, Description, Deadline, ChargeHoraire))
+        
+        IdMissionPython = c.lastrowid
+        #lastrowid recup le dernier id inserer 
+        for competence in competences:
+            c.execute("INSERT INTO CompetenceRequise (IdMission, NomCompetence, Note) VALUES (?, ?, ?)",
+                      (IdMissionPython, competence['nom'], competence['note']))
+                      
         db.commit()
-        return {'message': 'Projet ajouté'}, 201
+        return {'message': 'Mission ajoutée avec succès'}, 201
     
 
     except Exception as e:
