@@ -103,7 +103,7 @@ def ApiCreationMission():
     Description = data.get('Description')
     Deadline = (data.get('Deadline'))
     competences = data.get('competences')
-    ChargeHoraire = data.get('Charge Horaire')
+    ChargeHoraire = data.get('ChargeHoraire')
     
     try:
         db = get_db()
@@ -116,8 +116,10 @@ def ApiCreationMission():
         IdMissionPython = c.lastrowid
         #lastrowid recup le dernier id inserer 
         for competence in competences:
-            c.execute("INSERT INTO CompetenceRequise (IdMission, NomCompetence, Note) VALUES (?, ?, ?)",
-                      (IdMissionPython, competence['nom'], competence['note']))
+            c.execute("SELECT IdCompetence FROM Competence WHERE Nom = ?", (competence['nom'],))
+            IdCompetencesPython = c.fetchone()[0]
+            c.execute("INSERT INTO CompetenceRequise (IdMission , IdCompetence, Note) VALUES (?, ?, ?)",
+                      (IdMissionPython, IdCompetencesPython, competence['note']))
                       
         db.commit()
         return {'message': 'Mission ajoutée avec succès'}, 201

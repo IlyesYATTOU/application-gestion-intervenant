@@ -1,6 +1,11 @@
+from click import echo
 from flask import Flask
-from dotenv import dotenv_values
+from dotenv import dotenv_values, load_dotenv
 from flask_bcrypt import Bcrypt
+import os
+
+# Load environment variables from .env file
+load_dotenv()  # charge .env depuis la racine du workspace
 
 config = dotenv_values('.env')
 app = Flask(__name__, template_folder='blueprints/templates')
@@ -10,6 +15,8 @@ app.config['TEMPLATES_AUTO_RELOAD'] = True
 app.secret_key = config.get('SECRET_TOKEN')
 bcrypt = Bcrypt(app)
 
+# Debug: Print the secret key
+print("DEBUG: SECRET_KEY =", os.getenv("SECRET_TOKEN"))
 
 from blueprints.home import home
 from blueprints.authentification import authentification
@@ -36,3 +43,4 @@ app.register_blueprint(projet)
 
 if __name__ == '__main__':
     app.run(debug=True)
+
