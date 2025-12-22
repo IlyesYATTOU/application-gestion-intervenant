@@ -1,6 +1,6 @@
 const Champ = document.getElementById("competences-requises"); //Recupere le contenue html
 const Boutton = document.getElementById("Ajouter-competence");
-index=0;
+let index=0;
 Boutton.addEventListener("click", function () {
 
     const div = document.createElement("div"); //Creer un nouveau div
