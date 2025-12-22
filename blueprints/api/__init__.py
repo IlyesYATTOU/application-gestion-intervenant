@@ -51,5 +51,14 @@ def ApiAfficherProjets():
     """)
     projets = c.fetchall()
     db.close()
-    projets_list = [dict(projet) for projet in projets]
+    projets_list = []
+    for projet in projets:
+        projets_list.append({
+            'IdProjet': projet[0],
+            'NomProjet': projet[1],
+            'Status': projet[2],
+            'Commanditaire': projet[3],
+            'DateDeFin': projet[4]
+        })
+        
     return jsonify(projets_list)
