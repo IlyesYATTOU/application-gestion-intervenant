@@ -77,7 +77,7 @@ def ApiCreationCompetence():
     try:
         db = get_db()
         c = db.cursor()
-        c.execute("INSERT INTO Competence (Nom) VALUES (?)",(nom,))
+        c.execute("INSERT INTO Competences (Nom) VALUES (?)",(nom,))
         db.commit()
         return {'message': 'Competence ajoutée'}, 201
     
@@ -110,15 +110,15 @@ def ApiCreationMission():
         c = db.cursor()
         
         # 1. Insérer la mission avec la description
-        c.execute("INSERT INTO Mission (Titre, Description, Deadline, ChargeHoraire) VALUES (?, ?, ?, ?)",
+        c.execute("INSERT INTO Mission (TitreMission, DescriptionMission, Deadline, ChargeHoraire) VALUES (?, ?, ?, ?)",
                   (Titre, Description, Deadline, ChargeHoraire))
         
         IdMissionPython = c.lastrowid
         #lastrowid recup le dernier id inserer 
         for competence in competences:
-            c.execute("SELECT IdCompetence FROM Competence WHERE Nom = ?", (competence['nom'],))
+            c.execute("SELECT IdCompetence FROM Competences WHERE Nom = ?", (competence['nom'],))
             IdCompetencesPython = c.fetchone()[0]
-            c.execute("INSERT INTO CompetenceRequise (IdMission , IdCompetence, Note) VALUES (?, ?, ?)",
+            c.execute("INSERT INTO CompetencesRequises (IdMission , IdCompetence, Note) VALUES (?, ?, ?)",
                       (IdMissionPython, IdCompetencesPython, competence['note']))
                       
         db.commit()
