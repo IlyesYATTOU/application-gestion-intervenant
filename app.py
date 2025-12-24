@@ -21,6 +21,7 @@ from blueprints.intervenant import intervenant
 from blueprints.mission import mission
 from blueprints.projet import projet
 from blueprints.profil import profil
+from blueprints.Kanban import kanban
 
 authentification.bcrypt = bcrypt
 
@@ -34,6 +35,7 @@ app.register_blueprint(intervenant)
 app.register_blueprint(mission)
 app.register_blueprint(projet)
 app.register_blueprint(profil)
+app.register_blueprint(kanban)
 
 
 #config flask-login
