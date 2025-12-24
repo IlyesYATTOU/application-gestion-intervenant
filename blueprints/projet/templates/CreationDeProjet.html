@@ -6,6 +6,7 @@ Creation de projet
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/CreationDeProjet.css') }}">
 
+
 {% with messages = get_flashed_messages(with_categories=true) %}
   {% if messages %}
     {% for category, message in messages %}
@@ -15,18 +16,10 @@ Creation de projet
     {% endfor %}
   {% endif %}
 {% endwith %}
-
-
 <button>
     <a href="#creationprojet"
     class="absolute top-40 left-[50%] text-white rounded-lg p-10 mx-2 font-bold border-3 border-[#253da5]">Creation de projet</a>
 </button>
-
-
-
-
-
-
 
 
 

@@ -10,6 +10,7 @@ def ApiCreationProjet():
     data = request.get_json() #recupere les donne en json 
 
     nom = data.get('nom')
+    nom_commanditaire = data.get('nomCommanditaire')
     status = int(data.get('status'))
     start  = data.get('start_date')
     
@@ -24,9 +25,6 @@ def ApiCreationProjet():
     except Exception as e:
         db.rollback()
         return {'erreur de base de donnees': str(e)}, 400
-    
-    #201 c'est le code html qui dit que c'est cree 
-    #400 c'est qu'i ly a une erreur de requete 
 
 
 @api.route('/clients', methods=['GET'])
@@ -54,3 +52,27 @@ def ApiRecuperationClientProjetAvancement():
     #[ 
     #    ['nom' 'prenom' 'commanditaire'],
     #]
+
+
+@api.route('/api/projets', methods=['GET'])
+def ApiAfficherProjets():
+    db = get_db()
+    c = db.cursor()
+    c.execute("""
+        SELECT IdProjet, NomProjet, Status, Commanditaire, DateDeFin
+        FROM Projet 
+        ORDER BY IdProjet DESC
+    """)
+    projets = c.fetchall()
+    db.close()
+    projets_list = []
+    for projet in projets:
+        projets_list.append({
+            'IdProjet': projet[0],
+            'NomProjet': projet[1],
+            'Status': projet[2],
+            'Commanditaire': projet[3],
+            'DateDeFin': projet[4]
+        })
+        
+    return jsonify(projets_list)
