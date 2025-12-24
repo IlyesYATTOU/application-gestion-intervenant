@@ -10,4 +10,5 @@ def get_db():
     dbase = getattr(g, '_database', None)
     if dbase is None:
         dbase = g._database = sqlite3.connect(DATABASE)
+        dbase.row_factory = sqlite3.Row  #permet d'accéder aux attributs par son nom
     return dbase

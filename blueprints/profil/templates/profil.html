@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="fr">
+
+{% block content %}
+
+    {% if current_user.is_authenticated %}
+        <p> Profil de {{ current_user.prenom }}  </p>
+    {% endif %}
+
+
+{% endblock %}

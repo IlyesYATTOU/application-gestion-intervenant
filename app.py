@@ -1,4 +1,4 @@
-from flask import Flask
+from flask import Flask, g
 from dotenv import dotenv_values
 from flask_bcrypt import Bcrypt
 
@@ -20,6 +20,7 @@ from blueprints.api import api
 from blueprints.intervenant import intervenant
 from blueprints.mission import mission
 from blueprints.projet import projet
+from blueprints.profil import profil
 
 authentification.bcrypt = bcrypt
 
@@ -32,6 +33,28 @@ app.register_blueprint(api)
 app.register_blueprint(intervenant)
 app.register_blueprint(mission)
 app.register_blueprint(projet)
+app.register_blueprint(profil)
+
+
+#config flask-login
+from flask_login import LoginManager
+
+login_manager = LoginManager()
+login_manager.init_app(app)
+login_manager.login_view = 'authentification.login'
+login_manager.login_message = "Connexion requise pour accéder à cette page"
+
+from blueprints.authentification import init_login_manager
+init_login_manager(login_manager)
+
+
+
+@app.teardown_appcontext
+def close_connection(exception): 
+    db = getattr(g, '_database', None)
+    if db is not None:
+        db.close()
+
 
 if __name__ == '__main__':
     app.run(debug=True)
