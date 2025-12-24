@@ -47,5 +47,5 @@ def CreationDeMission():
 
        requests.post(url_for("api.ApiCreationMission", _external=True), json = donnees)
        flash('Mission créé !', 'success')
-       return redirect(url_for('mission.CreationDeMission'))
+       return redirect(url_for('matching.Matching'))
     return  render_template('CreationDeMission.html', form = form)

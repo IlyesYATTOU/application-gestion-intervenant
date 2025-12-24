@@ -40,6 +40,7 @@ app.register_blueprint(api)
 app.register_blueprint(intervenant)
 app.register_blueprint(mission)
 app.register_blueprint(projet)
+app.register_blueprint(matching)
 
 if __name__ == '__main__':
     app.run(debug=True)

@@ -66,6 +66,18 @@ def ApiRecuperationClients():
     data = c.fetchall()
     db.commit()
     return jsonify(data), 200
+
+@api.route('/mission', methods=['GET'])
+def ApiRecuperationListeMission():
+    db = get_db()
+    c = db.cursor()
+    c.execute("""
+              SELECT IdMission, TitreMission
+              FROM Mission
+              """)
+    data = c.fetchall()
+    db.commit()
+    return jsonify(data), 200
     
     
 @api.route('/competences', methods=['GET'])
@@ -127,27 +139,12 @@ def ApiCreationMission():
             (Titre, Description, Deadline, ChargeHoraire, IdClient),
         )
         IdMissionPython = c.lastrowid
-        # lastrowid recup le dernier id inserer
-        for competence in competences or []:
-            nom_competence = competence.get('nom') if isinstance(competence, dict) else None
-            note = competence.get('note') if isinstance(competence, dict) else None
-            if not nom_competence:
-                db.rollback()
-                return {'erreur': 'competences[].nom manquant'}, 400
-
-            c.execute("SELECT IdCompetence FROM Competences WHERE Nom = ?", (nom_competence,))
-            row = c.fetchone()
-            if row is None:
-                # si la compétence n'existe pas, on la crée (utile pour Postman)
-                c.execute("INSERT INTO Competences (Nom) VALUES (?)", (nom_competence,))
-                IdCompetencesPython = c.lastrowid
-            else:
-                IdCompetencesPython = row[0]
-
-            c.execute(
-                "INSERT INTO CompetencesRequises (IdMission , IdCompetence, Note) VALUES (?, ?, ?)",
-                (IdMissionPython, IdCompetencesPython, note),
-            )
+        #lastrowid recup le dernier id inserer 
+        for competence in competences:
+            c.execute("SELECT IdCompetence FROM Competences WHERE Nom = ?", (competence['nom'],))
+            IdCompetencesPython = c.fetchone()[0]
+            c.execute("INSERT INTO CompetencesRequises (IdMission , IdCompetence, Note) VALUES (?, ?, ?)",
+                      (IdMissionPython, IdCompetencesPython, competence['note']))
                       
         db.commit()
         return {'message': 'Mission ajoutée avec succès'}, 201
