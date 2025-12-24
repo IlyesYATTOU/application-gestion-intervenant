@@ -52,8 +52,21 @@ def ApiRecuperationClientProjetAvancement():
 
     #btw ici ca me retourne une liste de liste du genre : 
     #[ 
-    #    ['nom' 'prenom' 'commanditaire'],
+    #    ['nom' 'prenom' 'avancee'],
     #]
+
+@api.route('/clientsliste', methods=['GET'])
+def ApiRecuperationClients():
+    db = get_db()
+    c = db.cursor()
+    c.execute("""
+              SELECT IdClient, NomClient
+              FROM Client
+              """)
+    data = c.fetchall()
+    db.commit()
+    return jsonify(data), 200
+    
     
 @api.route('/competences', methods=['GET'])
 def ApiRecuperationCompetences(): #Recupere les competences dispo dans la bdd 
@@ -71,7 +84,6 @@ def ApiRecuperationCompetences(): #Recupere les competences dispo dans la bdd
 @api.route('/competences', methods=['POST'])
 def ApiCreationCompetence():
     data = request.get_json() 
-
     nom = data.get('nom')
     
     try:
@@ -104,22 +116,38 @@ def ApiCreationMission():
     Deadline = (data.get('Deadline'))
     competences = data.get('competences')
     ChargeHoraire = data.get('ChargeHoraire')
+    IdClient = data.get('IdClient')
     
     try:
         db = get_db()
         c = db.cursor()
         
-        # 1. Insérer la mission avec la description
-        c.execute("INSERT INTO Mission (TitreMission, DescriptionMission, Deadline, ChargeHoraire) VALUES (?, ?, ?, ?)",
-                  (Titre, Description, Deadline, ChargeHoraire))
-        
+        c.execute(
+            "INSERT INTO Mission (TitreMission, DescriptionMission, Deadline, ChargeHoraire, IdClient) VALUES (?, ?, ?, ?, ?)",
+            (Titre, Description, Deadline, ChargeHoraire, IdClient),
+        )
         IdMissionPython = c.lastrowid
-        #lastrowid recup le dernier id inserer 
-        for competence in competences:
-            c.execute("SELECT IdCompetence FROM Competences WHERE Nom = ?", (competence['nom'],))
-            IdCompetencesPython = c.fetchone()[0]
-            c.execute("INSERT INTO CompetencesRequises (IdMission , IdCompetence, Note) VALUES (?, ?, ?)",
-                      (IdMissionPython, IdCompetencesPython, competence['note']))
+        # lastrowid recup le dernier id inserer
+        for competence in competences or []:
+            nom_competence = competence.get('nom') if isinstance(competence, dict) else None
+            note = competence.get('note') if isinstance(competence, dict) else None
+            if not nom_competence:
+                db.rollback()
+                return {'erreur': 'competences[].nom manquant'}, 400
+
+            c.execute("SELECT IdCompetence FROM Competences WHERE Nom = ?", (nom_competence,))
+            row = c.fetchone()
+            if row is None:
+                # si la compétence n'existe pas, on la crée (utile pour Postman)
+                c.execute("INSERT INTO Competences (Nom) VALUES (?)", (nom_competence,))
+                IdCompetencesPython = c.lastrowid
+            else:
+                IdCompetencesPython = row[0]
+
+            c.execute(
+                "INSERT INTO CompetencesRequises (IdMission , IdCompetence, Note) VALUES (?, ?, ?)",
+                (IdMissionPython, IdCompetencesPython, note),
+            )
                       
         db.commit()
         return {'message': 'Mission ajoutée avec succès'}, 201

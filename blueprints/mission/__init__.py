@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, url_for, redirect, flash
 from flask_wtf import FlaskForm
-from wtforms import StringField, DateField, SubmitField, FieldList, FormField, IntegerField
+from wtforms import StringField, DateField, SubmitField, FieldList, FormField, IntegerField, SelectField
 from wtforms.form import Form
 from wtforms.validators import DataRequired
 import requests
@@ -19,18 +19,24 @@ class MissionForm(FlaskForm):
     CompetencesRequises = FieldList(FormField(CompetencesRequises), min_entries=1, label='Competences Requises')
     Deadline = DateField('Deadline', format='%Y-%m-%d', validators=[DataRequired()])
     ChargeHoraire = IntegerField("Charge Horaire (en heures par semaine)", validators=[DataRequired()])
+    Client = SelectField("Commanditaire", choices=[], validators=[DataRequired()])
     submit = SubmitField("Ajouter la mission")
 #Classe qui correspond au formulaire de creation de projet
 
 @mission.route('/CreationMission', methods=['GET','POST']) 
 def CreationDeMission():
     form = MissionForm()
+    clients = requests.get(url_for("api.ApiRecuperationClients", _external=True)).json()
+    # value = IdClient (string), label = NomClient
+    form.Client.choices = [(str(client[0]), client[1]) for client in clients]
+    
     if form.validate_on_submit():
        donnees = {
            'Titre': form.Titre.data,
            'Description': form.Description.data,
            'Deadline': form.Deadline.data.strftime('%Y-%m-%d'),
-           'Charge Horaire': form.ChargeHoraire.data,
+              'IdClient': int(form.Client.data),
+              'ChargeHoraire': form.ChargeHoraire.data,
            'competences': [comp for comp in form.CompetencesRequises.data],
         }
 
