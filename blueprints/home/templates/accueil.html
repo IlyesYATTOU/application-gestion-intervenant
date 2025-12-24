@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+
+<body>  
+    
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="flashes-container">
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">  <!-- rajouter en css catégori success et error -->
+                {{ message }}
+            </div>
+        {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
+    <h1>accueil</h1>
+    
+    {% if current_user.is_authenticated %}
+        <p> <a href="{{ url_for('profil.profil_page')}}">profil</a> </p>
+        <p> <a href="{{ url_for('authentification.logout')}}">se déconnecter</a> </p>
+    {% else %}
+        <p> <a href="{{ url_for('authentification.login')}}">se connecter</a> </p>
+        <p> <a href="{{ url_for('authentification.register')}}">créer un compte</a> </p>
+    {% endif %}
+    
+
+
+    {% if current_user.is_authenticated %}
+        <p> Bienvenue {{ current_user.prenom }} </p>
+    {% else %}
+        <p> Bienvenue invité</p>
+
+    {% endif %}
+ 
+</body>
