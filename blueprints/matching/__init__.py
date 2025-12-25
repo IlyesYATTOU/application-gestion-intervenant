@@ -105,6 +105,6 @@ def MatchingResultats(IdMission):
     Result = Selectionne
 
 
-    return Result
+    return render_template('MatchingResultats.html', results=Result, mission=DataMission)
 
 #fact mais le navigateur peut rendre les dictionnaires dans un ordre "random"
