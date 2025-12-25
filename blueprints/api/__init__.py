@@ -199,13 +199,13 @@ def ApiRecuperationInfoSurMission(IdMission):
 def ApiRecuperationIntervenants():
     db = get_db()
     c = db.cursor()
-    # Récupère les intervenants et leurs compétences
+
     c.execute("""
         SELECT i.IdIntervenant, i.NomIntervenant, i.PrenomIntervenant, i.EmailIntervenant,
                comp.Nom, ci.Note
-        FROM Intervenant i
-        LEFT JOIN CompetencesIntervenant ci ON i.IdIntervenant = ci.IdIntervenant
-        LEFT JOIN Competences comp ON ci.IdCompetence = comp.IdCompetence
+        FROM Intervenant AS i
+        LEFT JOIN CompetencesIntervenant AS ci ON i.IdIntervenant = ci.IdIntervenant
+        LEFT JOIN Competences AS comp ON ci.IdCompetence = comp.IdCompetence
     """)
     data = c.fetchall()
     return jsonify(data), 200
