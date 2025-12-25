@@ -6,7 +6,7 @@ from flask import request, redirect, flash
 import requests
 from blueprints.db import get_db
 import datetime
-
+from itertools import combinations
 
 matching = Blueprint('matching', __name__, template_folder='templates')
 
@@ -62,49 +62,56 @@ def MatchingResultats(IdMission):
             }
         if Ligne[5]:
             Intervenants[IdIntervenant]['Competences'][Ligne[5]]=Ligne[6]
+
+    Succes = False #Afin de pouvoir gerer tout les cas
     #Il s'agit dans un premier temps de savoir est ce que cet intervenant peut faire la mission a temps 
     IntervenantsPossibles = [] #tableau contenant les id des intervenants qui sont temporellement apte a faire la mission
 
     ChargeHoraireTotale = DataMission['ChargeHoraire']
     DeadlineMission = DataMission['Deadline'] 
     NbSemainesRestantes = (datetime.datetime.strptime(DeadlineMission, '%Y-%m-%d') - datetime.datetime.now()).days // 7
+    #si je divise la charge par autre chose (comme un groupe de 2) alors il faut penser a est ce que les deux doivent travailler autant ? comment ca se passe car tout travail merite salaire non ?
     
     if NbSemainesRestantes <= 0:
         NbSemainesRestantes = 1 
-        
+    
     ChargeHoraireHebdoNecessaire = ChargeHoraireTotale / NbSemainesRestantes
     
     #Verifie que les intervenants peuvent consacrer assez de temps pour finir a temps
-    for IdIntervenant in Intervenants:
-        TempsAConsacrer = Intervenants[IdIntervenant]['DisponibiliteParSemaine']
-        if TempsAConsacrer >= ChargeHoraireHebdoNecessaire:
-            IntervenantsPossibles.append(IdIntervenant)
+    for i in range(1, 6): #On verifie pour des groupes de 1 a 5 intervenants
+        CoeeficientEfficacite = [1, 0.9, 0.8, 0.7, 0.6] #Remi bachelet l'a dit 
+        for TupleIdIntervenant in combinations(Intervenants.keys(), r=i):
+            TempsAConsacrer = 0
+            for IdIntervenant in TupleIdIntervenant:
+                TempsAConsacrer += Intervenants[IdIntervenant]['DisponibiliteParSemaine']
+            if TempsAConsacrer * CoeeficientEfficacite[i-1] >= ChargeHoraireHebdoNecessaire:
+                IntervenantsPossibles.append(TupleIdIntervenant)
 
 
-    #Algorithme de scoring (J'ai un probleme de flexibilite peut etre utiliser l'ia ici ?)
-    Selectionne = []
-    for IdIntervenant in IntervenantsPossibles:
-        ScoreCompetences = 0
-        ToutesCompetences = True 
-        for CompetenceRequise in DataMission['Competences']:
-            NomCompetenceRequise = CompetenceRequise['Nom']
-            NoteCompetenceRequise = int(CompetenceRequise['Note']) if CompetenceRequise['Note'] is not None else 0
-            if NomCompetenceRequise in Intervenants[IdIntervenant]['Competences']:
-                NoteIntervenant = int(Intervenants[IdIntervenant]['Competences'][NomCompetenceRequise]) if Intervenants[IdIntervenant]['Competences'][NomCompetenceRequise] is not None else 0
-                if NoteIntervenant >= NoteCompetenceRequise:
-                    ScoreCompetences += (NoteIntervenant - NoteCompetenceRequise) + 1 # Valorise si on a plus de competences que requises
+        #Algorithme de scoring (J'ai un probleme de flexibilite peut etre utiliser l'ia ici ?)
+        Selectionne = []
+        for IdIntervenantTuple in IntervenantsPossibles:
+            ScoreCompetences = 0
+            ToutesCompetences = True 
+            for CompetenceRequise in DataMission['Competences']:
+                NomCompetenceRequise = CompetenceRequise['Nom']
+                NoteCompetenceRequise = int(CompetenceRequise['Note']) if CompetenceRequise['Note'] is not None else 0
+                if NomCompetenceRequise in Intervenants[IdIntervenant]['Competences']:
+                    NoteIntervenant = int(Intervenants[IdIntervenant]['Competences'][NomCompetenceRequise])
+                    if NoteIntervenant >= NoteCompetenceRequise:
+                        ScoreCompetences += (NoteIntervenant - NoteCompetenceRequise) + 1 # Valorise si on a plus de competences que requises
+                    else:
+                        ToutesCompetences = False
                 else:
                     ToutesCompetences = False
-            else:
-                ToutesCompetences = False
 
-        if ToutesCompetences:
-            Selectionne.append((ScoreCompetences, Intervenants[IdIntervenant]))
+            if ToutesCompetences:
+                Selectionne.append((ScoreCompetences, Intervenants[IdIntervenant]))
 
     Selectionne.sort(reverse=True, key=lambda x: x[0]) 
     Result = Selectionne
 
 
-    return render_template('MatchingResultats.html', results=Result, mission=DataMission)
+    return render_template('MatchingResultats.html', results=Result, mission=DataMission, Succes=Succes)
 
 #fact mais le navigateur peut rendre les dictionnaires dans un ordre "random"
