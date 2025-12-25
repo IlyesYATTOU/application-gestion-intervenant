@@ -64,7 +64,8 @@ def MatchingResultats(IdMission):
     #Il s'agit dans un premier temps de savoir est ce que cet intervenant peut faire la mission a temps 
     IntervenantsPossibles = [] #tableau contenant les id des intervenants qui sont temporellement apte a faire la mission
     for IdIntervenant in Intervenants:
-
+        
+        break
 
     results = 0
     return Intervenants
