@@ -35,7 +35,7 @@ def Matching():
 def MatchingResultats(IdMission):
     InfoMission = requests.get(url_for("api.ApiRecuperationInfoSurMission", IdMission=IdMission, _external=True)).json()
 
-
+    #parsing de la mission
     DataMission = {
         'Titre': InfoMission[0][0],
         'DescriptionMission': InfoMission[0][1],
@@ -80,7 +80,7 @@ def MatchingResultats(IdMission):
     #Verifie que les intervenants peuvent consacrer assez de temps pour finir a temps
     IntervenantsPossibles = []
     CoeeficientEfficacite = [1, 0.9, 0.8, 0.7, 0.6] #Remi bachelet l'a dit 
-    CoeficientScore = [1,0.95,0.9,0.85,0.8]
+    CoeficientScore = [1,0.95,0.8,0.7,0.6] #Je voudrais diminuer le score plus il y a des membres pour favoriser les petits groupes
     
     for i in range(1, 6): #On verifie pour des groupes de 1 a 5 intervenants
         for TupleIdIntervenant in combinations(Intervenants.keys(), r=i):
@@ -89,6 +89,9 @@ def MatchingResultats(IdMission):
                 TempsAConsacrer += Intervenants[IdIntervenant]['DisponibiliteParSemaine']
             if TempsAConsacrer * CoeeficientEfficacite[i-1] >= ChargeHoraireHebdoNecessaire:
                 IntervenantsPossibles.append(TupleIdIntervenant)
+        
+
+    #Je dois exclure les tuples ou il y a un intervenant qui pourrait le faire seul, la meme logique peut s'appliquer au groupe de 2 qui sont apte a realiser la mission mais qui peuvent donc le faire avec nimporte quel groupe de 3
 
 
     #On a un probleme de flexibilite donc peut etre vaudrait utiliser l'ia ici ? 
@@ -109,15 +112,29 @@ def MatchingResultats(IdMission):
                 ScoreCompetences += (NoteMaxIntervenant - NoteCompetenceRequise) + 1 
             else:
                 ToutesCompetences = False
-
+                
         if ToutesCompetences:
             # On stocke le score et les infos de tous les intervenants du groupe
             InfosGroupe = [Intervenants[IdIntervenant] for IdIntervenant in IdIntervenantTuple]
             Selectionne.append((ScoreCompetences * CoeficientScore[len(IdIntervenantTuple)-1], InfosGroupe))
 
     Selectionne.sort(reverse=True, key=lambda x: x[0]) 
-    Result = Selectionne
+    #On verifie que ce n'est pas juste un doublons d'un autre 
+    Result = []
+    IntervenantVu = []
+    
+    for score, groupe in Selectionne:
 
+        DejaRetenu = False
+        for intervenant in groupe:
+            if intervenant['IdIntervenant'] in IntervenantVu:
+                DejaRetenu = True
+                break
+        
+        if not DejaRetenu:
+            Result.append((score, groupe))
+            for intervenant in groupe:
+                IntervenantVu.append(intervenant['IdIntervenant'])
 
     return render_template('MatchingResultats.html', results=Result, mission=DataMission)
 
