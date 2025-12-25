@@ -14,20 +14,28 @@
         <thead>
             <tr>
                 <th>Score</th>
-                <th>Nom</th>
-                <th>Prénom</th>
-                <th>Email</th>
-                <th>Disponibilité</th>
+                <th>Membres du Groupe</th>
+                <th>Disponibilité Totale</th>
             </tr>
         </thead>
         <tbody>
-            {% for score, intervenant in results %}
+            {% for score, groupe in results %}
             <tr>
                 <td>{{ score }}</td>
-                <td>{{ intervenant.NomIntervenant }}</td>
-                <td>{{ intervenant.PrenomIntervenant }}</td>
-                <td>{{ intervenant.EmailIntervenant }}</td>
-                <td>{{ intervenant.DisponibiliteParSemaine }}h/semaine</td>
+                <td>
+                    <ul>
+                    {% for intervenant in groupe %}
+                        <li>{{ intervenant.NomIntervenant }} {{ intervenant.PrenomIntervenant }} ({{ intervenant.EmailIntervenant }})</li>
+                    {% endfor %}
+                    </ul>
+                </td>
+                <td>
+                    {% set total_dispo = namespace(value=0) %}
+                    {% for intervenant in groupe %}
+                        {% set total_dispo.value = total_dispo.value + intervenant.DisponibiliteParSemaine %}
+                    {% endfor %}
+                    {{ total_dispo.value }}h/semaine
+                </td>
             </tr>
             {% endfor %}
         </tbody>

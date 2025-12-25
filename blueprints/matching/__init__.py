@@ -78,8 +78,11 @@ def MatchingResultats(IdMission):
     ChargeHoraireHebdoNecessaire = ChargeHoraireTotale / NbSemainesRestantes
     
     #Verifie que les intervenants peuvent consacrer assez de temps pour finir a temps
+    IntervenantsPossibles = []
+    CoeeficientEfficacite = [1, 0.9, 0.8, 0.7, 0.6] #Remi bachelet l'a dit 
+    CoeficientScore = [1,0.95,0.9,0.85,0.8]
+    
     for i in range(1, 6): #On verifie pour des groupes de 1 a 5 intervenants
-        CoeeficientEfficacite = [1, 0.9, 0.8, 0.7, 0.6] #Remi bachelet l'a dit 
         for TupleIdIntervenant in combinations(Intervenants.keys(), r=i):
             TempsAConsacrer = 0
             for IdIntervenant in TupleIdIntervenant:
@@ -88,30 +91,34 @@ def MatchingResultats(IdMission):
                 IntervenantsPossibles.append(TupleIdIntervenant)
 
 
-        #Algorithme de scoring (J'ai un probleme de flexibilite peut etre utiliser l'ia ici ?)
-        Selectionne = []
-        for IdIntervenantTuple in IntervenantsPossibles:
-            ScoreCompetences = 0
-            ToutesCompetences = True 
-            for CompetenceRequise in DataMission['Competences']:
-                NomCompetenceRequise = CompetenceRequise['Nom']
-                NoteCompetenceRequise = int(CompetenceRequise['Note']) if CompetenceRequise['Note'] is not None else 0
-                if NomCompetenceRequise in Intervenants[IdIntervenant]['Competences']:
-                    NoteIntervenant = int(Intervenants[IdIntervenant]['Competences'][NomCompetenceRequise])
-                    if NoteIntervenant >= NoteCompetenceRequise:
-                        ScoreCompetences += (NoteIntervenant - NoteCompetenceRequise) + 1 # Valorise si on a plus de competences que requises
-                    else:
-                        ToutesCompetences = False
-                else:
-                    ToutesCompetences = False
+    #On a un probleme de flexibilite donc peut etre vaudrait utiliser l'ia ici ? 
+    Selectionne = []
+    for IdIntervenantTuple in IntervenantsPossibles:
+        ScoreCompetences = 0
+        ToutesCompetences = True 
+        for CompetenceRequise in DataMission['Competences']:
+            NomCompetenceRequise = CompetenceRequise['Nom']
+            NoteCompetenceRequise = int(CompetenceRequise['Note'])
 
-            if ToutesCompetences:
-                Selectionne.append((ScoreCompetences, Intervenants[IdIntervenant]))
+                #get permet de recupere la valeur et si elle existe pas ca renvoie l'autre valeur donc 0 ici
+            NotesDuGroupe = [int(Intervenants[IdIntervenant]['Competences'].get(NomCompetenceRequise, 0)) for IdIntervenant in IdIntervenantTuple]
+            NoteMaxIntervenant = max(NotesDuGroupe)
+            
+                
+            if NoteMaxIntervenant >= NoteCompetenceRequise:
+                ScoreCompetences += (NoteMaxIntervenant - NoteCompetenceRequise) + 1 
+            else:
+                ToutesCompetences = False
+
+        if ToutesCompetences:
+            # On stocke le score et les infos de tous les intervenants du groupe
+            InfosGroupe = [Intervenants[IdIntervenant] for IdIntervenant in IdIntervenantTuple]
+            Selectionne.append((ScoreCompetences * CoeficientScore[len(IdIntervenantTuple)-1], InfosGroupe))
 
     Selectionne.sort(reverse=True, key=lambda x: x[0]) 
     Result = Selectionne
 
 
-    return render_template('MatchingResultats.html', results=Result, mission=DataMission, Succes=Succes)
+    return render_template('MatchingResultats.html', results=Result, mission=DataMission)
 
 #fact mais le navigateur peut rendre les dictionnaires dans un ordre "random"
