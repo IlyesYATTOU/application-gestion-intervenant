@@ -44,7 +44,7 @@ def MatchingResultats(IdMission):
         'Competences': []
     }
     for Ligne in InfoMission:
-        DataMission['Competences'].append({'IdCompetences': Ligne[4],'Nom': Ligne[5], 'Note': Ligne[6]})
+        DataMission['Competences'].append({'IdCompetences': Ligne[4],'Nom': Ligne[6], 'Note': Ligne[5]})
     
     #Parsing des intervenants
     InfoIntervenants = requests.get(url_for("api.ApiRecuperationIntervenants", _external=True)).json()
@@ -56,7 +56,7 @@ def MatchingResultats(IdMission):
                 'IdIntervenant': Ligne[0],
                 'NomIntervenant': Ligne[1],
                 'PrenomIntervenant': Ligne[2],
-                'DisponibiliteParSemaine': Ligne[3],
+                'DisponibiliteParSemaine': Ligne[3] if Ligne[3] is not None else 0,
                 'EmailIntervenant': Ligne[4],
                 'Competences': {}
             }
@@ -68,6 +68,10 @@ def MatchingResultats(IdMission):
     ChargeHoraireTotale = DataMission['ChargeHoraire']
     DeadlineMission = DataMission['Deadline'] 
     NbSemainesRestantes = (datetime.datetime.strptime(DeadlineMission, '%Y-%m-%d') - datetime.datetime.now()).days // 7
+    
+    if NbSemainesRestantes <= 0:
+        NbSemainesRestantes = 1 
+        
     ChargeHoraireHebdoNecessaire = ChargeHoraireTotale / NbSemainesRestantes
     
     #Verifie que les intervenants peuvent consacrer assez de temps pour finir a temps
@@ -84,22 +88,21 @@ def MatchingResultats(IdMission):
         ToutesCompetences = True 
         for CompetenceRequise in DataMission['Competences']:
             NomCompetenceRequise = CompetenceRequise['Nom']
-            NoteCompetenceRequise = CompetenceRequise['Note']
+            NoteCompetenceRequise = int(CompetenceRequise['Note']) if CompetenceRequise['Note'] is not None else 0
             if NomCompetenceRequise in Intervenants[IdIntervenant]['Competences']:
-                NoteIntervenant = Intervenants[IdIntervenant]['Competences'][NomCompetenceRequise]
+                NoteIntervenant = int(Intervenants[IdIntervenant]['Competences'][NomCompetenceRequise]) if Intervenants[IdIntervenant]['Competences'][NomCompetenceRequise] is not None else 0
                 if NoteIntervenant >= NoteCompetenceRequise:
-                    for i in range (NoteIntervenant, NoteCompetenceRequise): #J'aimerais valoriser si on a plus de competences que requises dans le domaine concerne (Ca suppose que le travail peut etre fait plus vite
-                        if NoteIntervenant != NoteCompetenceRequise:
-                            ScoreCompetences += 1 
-                        else:
-                            ScoreCompetences += 1 
+                    ScoreCompetences += (NoteIntervenant - NoteCompetenceRequise) + 1 # Valorise si on a plus de competences que requises
                 else:
                     ToutesCompetences = False
+            else:
+                ToutesCompetences = False
 
         if ToutesCompetences:
             Selectionne.append((ScoreCompetences, Intervenants[IdIntervenant]))
 
-    Result = Selectionne.sort(reverse=True, key=lambda x: x[0]) 
+    Selectionne.sort(reverse=True, key=lambda x: x[0]) 
+    Result = Selectionne
 
 
     return Result
