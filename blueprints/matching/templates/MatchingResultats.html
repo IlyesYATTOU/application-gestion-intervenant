@@ -1,1 +1,38 @@
-tkt
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Résultats du Matching</title>
+
+</head>
+<body>
+    <h1>Résultats du Matching pour : {{ mission.Titre }}</h1>
+    <p>{{ mission.DescriptionMission }}</p>
+    <p>Deadline : {{ mission.Deadline }} | Charge totale : {{ mission.ChargeHoraire }}h</p>
+
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Score</th>
+                <th>Nom</th>
+                <th>Prénom</th>
+                <th>Email</th>
+                <th>Disponibilité</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for score, intervenant in results %}
+            <tr>
+                <td>{{ score }}</td>
+                <td>{{ intervenant.NomIntervenant }}</td>
+                <td>{{ intervenant.PrenomIntervenant }}</td>
+                <td>{{ intervenant.EmailIntervenant }}</td>
+                <td>{{ intervenant.DisponibiliteParSemaine }}h/semaine</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <br>
+    <a href="{{ url_for('matching.Matching') }}">Retour au choix de mission</a>
+</body>
+</html>
