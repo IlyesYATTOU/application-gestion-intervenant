@@ -18,7 +18,7 @@ class MissionForm(FlaskForm):
     Description = StringField("Description de la mission", validators=[DataRequired()])
     CompetencesRequises = FieldList(FormField(CompetencesRequises), min_entries=1, label='Competences Requises')
     Deadline = DateField('Deadline', format='%Y-%m-%d', validators=[DataRequired()])
-    ChargeHoraire = IntegerField("Charge Horaire (en heures par semaine)", validators=[DataRequired()])
+    ChargeHoraire = IntegerField("Charge Horaire Totale", validators=[DataRequired()])
     Client = SelectField("Commanditaire", choices=[], validators=[DataRequired()])
     submit = SubmitField("Ajouter la mission")
 #Classe qui correspond au formulaire de creation de projet

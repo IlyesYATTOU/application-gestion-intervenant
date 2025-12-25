@@ -201,7 +201,7 @@ def ApiRecuperationIntervenants():
     c = db.cursor()
 
     c.execute("""
-        SELECT i.IdIntervenant, i.NomIntervenant, i.PrenomIntervenant, i.EmailIntervenant,
+        SELECT i.IdIntervenant, i.NomIntervenant, i.PrenomIntervenant, i.TempsAConsacrer, i.EmailIntervenant,
                comp.Nom, ci.Note
         FROM Intervenant AS i
         LEFT JOIN CompetencesIntervenant AS ci ON i.IdIntervenant = ci.IdIntervenant

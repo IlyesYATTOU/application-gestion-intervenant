@@ -5,6 +5,7 @@ from flask import Blueprint, render_template, url_for
 from flask import request, redirect, flash
 import requests
 from blueprints.db import get_db
+import datetime
 
 
 matching = Blueprint('matching', __name__, template_folder='templates')
@@ -55,19 +56,52 @@ def MatchingResultats(IdMission):
                 'IdIntervenant': Ligne[0],
                 'NomIntervenant': Ligne[1],
                 'PrenomIntervenant': Ligne[2],
-                'EmailIntervenant': Ligne[3],
+                'DisponibiliteParSemaine': Ligne[3],
+                'EmailIntervenant': Ligne[4],
                 'Competences': {}
             }
-        if Ligne[4]:
-            Intervenants[IdIntervenant]['Competences'][Ligne[4]]=Ligne[5]
-
+        if Ligne[5]:
+            Intervenants[IdIntervenant]['Competences'][Ligne[5]]=Ligne[6]
     #Il s'agit dans un premier temps de savoir est ce que cet intervenant peut faire la mission a temps 
     IntervenantsPossibles = [] #tableau contenant les id des intervenants qui sont temporellement apte a faire la mission
-    for IdIntervenant in Intervenants:
-        
-        break
 
-    results = 0
-    return Intervenants
+    ChargeHoraireTotale = DataMission['ChargeHoraire']
+    DeadlineMission = DataMission['Deadline'] 
+    NbSemainesRestantes = (datetime.datetime.strptime(DeadlineMission, '%Y-%m-%d') - datetime.datetime.now()).days // 7
+    ChargeHoraireHebdoNecessaire = ChargeHoraireTotale / NbSemainesRestantes
+    
+    #Verifie que les intervenants peuvent consacrer assez de temps pour finir a temps
+    for IdIntervenant in Intervenants:
+        TempsAConsacrer = Intervenants[IdIntervenant]['DisponibiliteParSemaine']
+        if TempsAConsacrer >= ChargeHoraireHebdoNecessaire:
+            IntervenantsPossibles.append(IdIntervenant)
+
+
+    #Algorithme de scoring (J'ai un probleme de flexibilite peut etre utiliser l'ia ici ?)
+    Selectionne = []
+    for IdIntervenant in IntervenantsPossibles:
+        ScoreCompetences = 0
+        ToutesCompetences = True 
+        for CompetenceRequise in DataMission['Competences']:
+            NomCompetenceRequise = CompetenceRequise['Nom']
+            NoteCompetenceRequise = CompetenceRequise['Note']
+            if NomCompetenceRequise in Intervenants[IdIntervenant]['Competences']:
+                NoteIntervenant = Intervenants[IdIntervenant]['Competences'][NomCompetenceRequise]
+                if NoteIntervenant >= NoteCompetenceRequise:
+                    for i in range (NoteIntervenant, NoteCompetenceRequise): #J'aimerais valoriser si on a plus de competences que requises dans le domaine concerne (Ca suppose que le travail peut etre fait plus vite
+                        if NoteIntervenant != NoteCompetenceRequise:
+                            ScoreCompetences += 1 
+                        else:
+                            ScoreCompetences += 1 
+                else:
+                    ToutesCompetences = False
+
+        if ToutesCompetences:
+            Selectionne.append((ScoreCompetences, Intervenants[IdIntervenant]))
+
+    Result = Selectionne.sort(reverse=True, key=lambda x: x[0]) 
+
+
+    return Result
 
 #fact mais le navigateur peut rendre les dictionnaires dans un ordre "random"
