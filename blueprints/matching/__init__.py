@@ -2,7 +2,7 @@ from flask_wtf import FlaskForm
 from wtforms import SelectField, SubmitField
 from wtforms.validators import DataRequired
 from flask import Blueprint, render_template, url_for
-from flask import request, redirect, flash
+from flask import redirect
 import requests
 from blueprints.db import get_db
 import datetime
@@ -131,7 +131,7 @@ def MatchingResultats(IdMission):
                 DejaRetenu = True
                 break
         
-        if not DejaRetenu:
+        if not DejaRetenu:  
             Result.append((score, groupe))
             for intervenant in groupe:
                 IntervenantVu.append(intervenant['IdIntervenant'])
