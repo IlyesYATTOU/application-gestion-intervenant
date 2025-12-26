@@ -99,6 +99,7 @@ def MatchingResultats(IdMission):
     for IdIntervenantTuple in IntervenantsPossibles:
         ScoreCompetences = 0
         ToutesCompetences = True 
+        CompetenceDetails = []
         for CompetenceRequise in DataMission['Competences']:
             NomCompetenceRequise = CompetenceRequise['Nom']
             NoteCompetenceRequise = int(CompetenceRequise['Note'])
@@ -107,7 +108,12 @@ def MatchingResultats(IdMission):
             NotesDuGroupe = [int(Intervenants[IdIntervenant]['Competences'].get(NomCompetenceRequise, 0)) for IdIntervenant in IdIntervenantTuple]
             NoteMaxIntervenant = max(NotesDuGroupe)
             
-                
+            CompetenceDetails.append({
+                'Competence': NomCompetenceRequise,
+                'NoteRequise': NoteCompetenceRequise,
+                'NoteAtteinte': NoteMaxIntervenant
+                })
+            
             if NoteMaxIntervenant >= NoteCompetenceRequise:
                 ScoreCompetences += (NoteMaxIntervenant - NoteCompetenceRequise) + 1 
             else:
@@ -116,14 +122,14 @@ def MatchingResultats(IdMission):
         if ToutesCompetences:
             # On stocke le score et les infos de tous les intervenants du groupe
             InfosGroupe = [Intervenants[IdIntervenant] for IdIntervenant in IdIntervenantTuple]
-            Selectionne.append((ScoreCompetences * CoeficientScore[len(IdIntervenantTuple)-1], InfosGroupe))
+            Selectionne.append((ScoreCompetences * CoeficientScore[len(IdIntervenantTuple)-1], InfosGroupe, CompetenceDetails))
 
     Selectionne.sort(reverse=True, key=lambda x: x[0]) 
     #On verifie que ce n'est pas juste un doublons d'un autre 
     Result = []
     IntervenantVu = []
     
-    for score, groupe in Selectionne:
+    for score, groupe, CompetenceDetails in Selectionne:
 
         DejaRetenu = False
         for intervenant in groupe:
@@ -132,7 +138,7 @@ def MatchingResultats(IdMission):
                 break
         
         if not DejaRetenu:  
-            Result.append((score, groupe))
+            Result.append((score, groupe, CompetenceDetails))
             for intervenant in groupe:
                 IntervenantVu.append(intervenant['IdIntervenant'])
 
