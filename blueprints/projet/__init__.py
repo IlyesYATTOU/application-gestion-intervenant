@@ -15,6 +15,7 @@ class ProjetForm(FlaskForm):
 
 @projet.route('/pc', methods=['GET','POST']) #pour project create
 def CreationDeProjet():
+    ListeProjet = requests.get(url_for("api.ApiRecuperationInfoProjet", _external=True)).json()
     form = ProjetForm()
     
     if form.validate_on_submit():
@@ -22,4 +23,4 @@ def CreationDeProjet():
        requests.post(url_for("api.ApiCreationProjet", _external=True), json = donnees)
        flash('Projet créé !', 'success')
        return redirect(url_for('projet.CreationDeProjet'))
-    return  render_template('CreationDeProjet.html', form = form)
+    return  render_template('CreationDeProjet.html', form = form, ListeProjet = ListeProjet)

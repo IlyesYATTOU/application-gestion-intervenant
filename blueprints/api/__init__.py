@@ -29,6 +29,37 @@ def ApiCreationProjet():
     #400 c'est qu'i ly a une erreur de requete 
 
 
+@api.route('/projet', methods=['GET'])
+def ApiRecuperationInfoProjet():
+    db = get_db()
+    c = db.cursor()
+    c.execute("""
+        SELECT 
+        p.IdProjet,
+        p.NomProjet,
+        p.Status,
+        p.DateDeCreation,
+        COALESCE(c.NomClient, 'Pas de client'),
+        CASE 
+        WHEN COUNT(k.IdJalons) = 0 THEN 0 
+        ELSE SUM(k.StatusJalons)*100.0/COUNT(k.IdJalons) 
+        END,
+        COALESCE(
+        (SELECT
+        GROUP_CONCAT(i.NomIntervenant || ' ' || i.PrenomIntervenant, ', ') 
+        FROM Intervention inv 
+        JOIN Intervenant i ON inv.IdIntervenant = i.IdIntervenant 
+        WHERE inv.IdProjet = p.IdProjet),
+        'Pas d''intervenant')
+        FROM Projet p
+        LEFT JOIN Client c ON p.IdClient = c.IdClient
+        LEFT JOIN Kanban k ON p.IdProjet = k.IdProjet
+        GROUP BY p.IdProjet
+    """)
+    data = c.fetchall()
+    return jsonify(data), 200
+
+
 @api.route('/clients', methods=['GET'])
 def ApiRecuperationClientProjetAvancement():
 
@@ -42,7 +73,8 @@ def ApiRecuperationClientProjetAvancement():
             WHEN COUNT(k.IdJalons) = 0 THEN 0 
             ELSE SUM(k.StatusJalons)*100.0/COUNT(k.IdJalons) 
             END 
-            FROM Client AS c LEFT JOIN Projet AS p ON p.IdClient = c.IdClient LEFT JOIN Kanban AS k ON k.IdProjet = p.IdProjet 
+            FROM Client AS c LEFT JOIN Projet AS p ON p.IdClient = c.IdClient 
+            LEFT JOIN Kanban AS k ON k.IdProjet = p.IdProjet 
             GROUP BY p.IdProjet, c.NomClient, p.NomProjet
               """)
 

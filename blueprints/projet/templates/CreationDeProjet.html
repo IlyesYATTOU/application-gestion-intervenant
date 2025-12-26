@@ -15,15 +15,45 @@ Creation de projet
     {% endfor %}
   {% endif %}
 {% endwith %}
+<div class="flex w-full mt-4 gap-4">
+    <!-- Tableau -->
+    <div class="w-3/4">
+        <table class="w-full bg-[#00040D] border-2 border-[#253da5] rounded-lg text-white border-separate border-spacing-0">
+            <thead>
+                <tr>
+                    <th class="p-4 text-center text-xl">Id</th>
+                    <th class="p-4 text-center text-xl">Nom</th>
+                    <th class="p-4 text-center text-xl">Status</th>
+                    <th class="p-4 text-center text-xl">Date de création</th>
+                    <th class="p-4 text-center text-xl">Client</th>
+                    <th class="p-4 text-center text-xl">Avance</th>
+                    <th class="p-4 text-center text-xl">Intervenants</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for elt in ListeProjet %}
+                <tr class="border border-[#253da5] hover:bg-[#101b4d]">
+                    <td class="p-4 text-center">{{ elt[0] }}</td>
+                    <td class="p-4 text-center">{{ elt[1] }}</td>
+                    <td class="p-4 text-center">{% if elt[2]==0 %}En cours{% else %}Terminé{% endif %}</td>
+                    <td class="p-4 text-center">{{ elt[3] }}</td>
+                    <td class="p-4 text-center">{{ elt[4] }}</td>
+                    <td class="p-4 text-center">{{ elt[5]|round(1) }}%</td>
+                    <td class="p-4 text-center">{{ elt[6] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 
-
-<button>
-    <a href="#creationprojet"
-    class="absolute top-40 left-[50%] text-white rounded-lg p-10 mx-2 font-bold border-3 border-[#253da5]">Creation de projet</a>
-</button>
-
-
-
+    <!-- Boutons -->
+    <div class="w-1/4 flex flex-col space-y-4">
+        <a href="#creationprojet" class="text-2xl text-center text-white bg-[#00040D] border-2 border-[#253da5] hover:bg-[#0a1128] p-4 rounded-lg mt-8 w-auto cursor-pointer">Création de projet</a>
+        <a href="#autresection" class="text-2xl text-center text-white bg-[#00040D] border-2 border-[#253da5] hover:bg-[#0a1128] p-4 rounded-lg mt-8 w-auto cursor-pointer">Bouton 2</a>
+        <a href="#section3" class="text-2xl text-center text-white bg-[#00040D] border-2 border-[#253da5] hover:bg-[#0a1128] p-4 rounded-lg mt-8 w-auto cursor-pointer">Bouton 3</a>
+        <a href="#section4" class="text-2xl text-center text-white bg-[#00040D] border-2 border-[#253da5] hover:bg-[#0a1128] p-4 rounded-lg mt-8 w-auto cursor-pointer">Bouton 4</a>
+    </div>
+</div>
 
 
 
