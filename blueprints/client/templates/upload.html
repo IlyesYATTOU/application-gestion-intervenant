@@ -13,4 +13,9 @@ File upload
     <input class="text-white rounded-lg p-2 ml-3 text-xl bg-[#253da5]" type="file" name="file" accept=".csv">
     <input class="text-white rounded-lg p-2 ml-5 text-xl bg-[#253da5]" type="submit" value="Upload File">
 </form>
+
+<br><br><br>
+
+<h1 class="text-white ml-2 mt-2 text-2xl" p-2>Download database</h1><br>
+<a href="{{ url_for('client.file_import')}}" class="text-white rounded-lg p-2 ml-5 text-xl bg-[#253da5]">Download</a>
 {%endblock%}
