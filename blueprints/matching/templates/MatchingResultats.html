@@ -49,7 +49,44 @@
         </div>
     </div>
     {% endfor %}
+    <!-- Gestion des erreurs -->
+    {% if results|length == 0 %}
+    <div class="bg-[#00040D] border-2 border-red-500 rounded-lg p-8 text-center max-w-3xl mx-auto">
+    <h2 class="text-3xl font-bold text-red-400 mb-4">
+        Aucun groupe possible
+    </h2>
+
+    {% if raison['Date non valide'] == True %}
+        <p class="text-xl text-white">
+            La date de la mission est déjà passée.
+        </p>
+    {% elif total_groupes_testes > 0 and (raison['Deadline trop proche'] / total_groupes_testes) > 0.9 %}
+        <p class="text-xl text-white">
+            La deadline est <span class="font-bold text-red-300">trop proche</span> :
+            aucun groupe ne peut terminer la mission à temps avec sa disponibilité actuelle.
+        </p>
+    {% elif total_groupes_testes == 0 %}
+        <p class="text-xl text-white">
+            Aucun intervenant n'est disponible pour effectuer des tests de matching.
+        </p>
+    {% else %}
+        {% set comp_list = raison['Manque de competences']|dictsort(false, 'value') %}
+        {% if comp_list %}
+            {% set comp = comp_list|last %}
+            <p class="text-xl text-white mb-2">
+                Aucun groupe apte temporellement ne possède la compétence suivante :
+            </p>
+
+            <p class="text-2xl font-bold text-blue-300">
+                {{ comp[0] }}
+            </p>
+        {% endif %}
+    {% endif %}
+{% endif %}
 </div>
+</div>
+
+
 
 <div class="mt-16 text-center">
     <a href="{{ url_for('matching.Matching') }}" class="text-2xl text-white bg-[#253da5] border-2 border-[#253da5] hover:bg-[#0a1128] p-4 rounded-lg mt-8 w-auto cursor-pointer">

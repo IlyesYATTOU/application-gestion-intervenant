@@ -35,17 +35,27 @@ def Matching():
 def MatchingResultats(IdMission):
     InfoMission = requests.get(url_for("api.ApiRecuperationInfoSurMission", IdMission=IdMission, _external=True)).json()
 
-    #parsing de la mission
-    DataMission = {
-        'Titre': InfoMission[0][0],
-        'DescriptionMission': InfoMission[0][1],
-        'Deadline': InfoMission[0][2],
-        'ChargeHoraire': InfoMission[0][3],
-        'Competences': []
+    #initialisation des raisons pour les echecs
+    RaisonEchec = {
+        'Manque de competences': {},
+        'Deadline trop proche': 0,
+        'Date non valide': False
     }
-    for Ligne in InfoMission:
-        DataMission['Competences'].append({'IdCompetences': Ligne[4],'Nom': Ligne[6], 'Note': Ligne[5]})
-    
+
+    #parsing de la mission
+    if not InfoMission:
+        return "Mission introuvable", 404
+    else:
+        DataMission = {
+            'Titre': InfoMission[0][0],
+            'DescriptionMission': InfoMission[0][1],
+            'Deadline': InfoMission[0][2],
+            'ChargeHoraire': InfoMission[0][3],
+            'Competences': []
+        }
+        for Ligne in InfoMission:
+            DataMission['Competences'].append({'IdCompetences': Ligne[4],'Nom': Ligne[6], 'Note': Ligne[5]})
+        
     #Parsing des intervenants
     InfoIntervenants = requests.get(url_for("api.ApiRecuperationIntervenants", _external=True)).json()
     Intervenants = {}
@@ -71,9 +81,15 @@ def MatchingResultats(IdMission):
     DeadlineMission = DataMission['Deadline'] 
     NbSemainesRestantes = (datetime.datetime.strptime(DeadlineMission, '%Y-%m-%d') - datetime.datetime.now()).days // 7
     #si je divise la charge par autre chose (comme un groupe de 2) alors il faut penser a est ce que les deux doivent travailler autant ? comment ca se passe car tout travail merite salaire non ?
+    #RaisonEchec = {key: [] for key in Raison}
+    
+    if (datetime.datetime.strptime(DeadlineMission, '%Y-%m-%d') - datetime.datetime.now()).days < 0:
+        RaisonEchec['Date non valide'] = True
+        return render_template('MatchingResultats.html', results=[], mission=DataMission, raison=RaisonEchec, total_groupes_testes=0)
     
     if NbSemainesRestantes <= 0:
         NbSemainesRestantes = 1 
+
     
     ChargeHoraireHebdoNecessaire = ChargeHoraireTotale / NbSemainesRestantes
     
@@ -89,6 +105,8 @@ def MatchingResultats(IdMission):
                 TempsAConsacrer += Intervenants[IdIntervenant]['DisponibiliteParSemaine']
             if TempsAConsacrer * CoeeficientEfficacite[i-1] >= ChargeHoraireHebdoNecessaire:
                 IntervenantsPossibles.append(TupleIdIntervenant)
+            else:
+                RaisonEchec['Deadline trop proche']+=1
         
 
     #Je dois exclure les tuples ou il y a un intervenant qui pourrait le faire seul, la meme logique peut s'appliquer au groupe de 2 qui sont apte a realiser la mission mais qui peuvent donc le faire avec nimporte quel groupe de 3
@@ -114,9 +132,11 @@ def MatchingResultats(IdMission):
                 'NoteAtteinte': NoteMaxIntervenant
                 })
             
-            if NoteMaxIntervenant >= NoteCompetenceRequise:
-                ScoreCompetences += (NoteMaxIntervenant - NoteCompetenceRequise) + 1 
-            else:
+            ScoreCompetences += NoteMaxIntervenant
+            
+            if NoteMaxIntervenant < NoteCompetenceRequise:
+                RaisonEchec['Manque de competences'][NomCompetenceRequise] = \
+                    RaisonEchec['Manque de competences'].get(NomCompetenceRequise, 0) + 1
                 ToutesCompetences = False
                 
         if ToutesCompetences:
@@ -141,7 +161,8 @@ def MatchingResultats(IdMission):
             Result.append((score, groupe, CompetenceDetails))
             for intervenant in groupe:
                 IntervenantVu.append(intervenant['IdIntervenant'])
+    TotalGroupesTestes = len(IntervenantsPossibles) + RaisonEchec['Deadline trop proche']
 
-    return render_template('MatchingResultats.html', results=Result, mission=DataMission)
+    return render_template('MatchingResultats.html', results=Result, mission=DataMission, raison=RaisonEchec, total_groupes_testes=TotalGroupesTestes)
 
 #fact mais le navigateur peut rendre les dictionnaires dans un ordre "random"
