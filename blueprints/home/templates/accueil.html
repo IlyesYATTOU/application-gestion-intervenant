@@ -1,37 +1,31 @@
-<!doctype html>
-<html lang="fr">
-
-<body>  
-    
-{% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-        <div class="flashes-container">
-        {% for category, message in messages %}
-            <div class="alert alert-{{ category }}">  <!-- rajouter en css catégori success et error -->
-                {{ message }}
-            </div>
-        {% endfor %}
-        </div>
-    {% endif %}
-{% endwith %}
-
-    <h1>accueil</h1>
-    
-    {% if current_user.is_authenticated %}
-        <p> <a href="{{ url_for('profil.profil_page')}}">profil</a> </p>
-        <p> <a href="{{ url_for('authentification.logout')}}">se déconnecter</a> </p>
-    {% else %}
-        <p> <a href="{{ url_for('authentification.login')}}">se connecter</a> </p>
-        <p> <a href="{{ url_for('authentification.register')}}">créer un compte</a> </p>
-    {% endif %}
-    
+{% extends "index.html" %}
+{% block title%}
+Accueil
+{% endblock %}
 
 
-    {% if current_user.is_authenticated %}
-        <p> Bienvenue {{ current_user.prenom }} </p>
-    {% else %}
-        <p> Bienvenue invité</p>
+{% block content %}
+<table class="w-[55%] mx-[1%] mt-[1%] bg-[#00040D] border-2 border-[#253da5] rounded-lg text-white">
+    <tr>
+        <th class="text-white mt-10 text-5xl text-center font-bold bg-[#00040D] ml-170 rounded-lg p-4 mr-160">Client</th>
+        <th class="text-white mt-10 text-5xl text-center font-bold bg-[#00040D] ml-170 rounded-lg p-4 mr-160">Projet</th>
+        <th class="text-white mt-10 text-5xl text-center font-bold bg-[#00040D] ml-170 rounded-lg p-4 mr-160">Avance</th>
+    </tr>
+    {% for elt in data %}
+    <tr class="border-1 border-[#253da5] hover:bg-[#101b4d]">
+        <td class="text-white text-2xl mt-10 text-center" > {{ elt[0] }}</td>
+        <td class="text-white text-2xl mt-10 text-center" > {{ elt[1] }}</td>
+        <td class="text-white text-2xl mt-10 text-center" > {{ elt[2] }}</td>
 
-    {% endif %}
- 
-</body>
+    </tr>
+    {% endfor %}
+
+    <a href="{{ url_for('projet.ListeProjets') }}"
+    class ="absolute top-40 left-[60%] text-white rounded-lg p-2 mx-2 font-bold border-3 border-[#253da5]">Gestion des projets</a> 
+    <a href="{{ url_for('matching.Matching') }}"
+    class ="absolute top-60 left-[60%] text-white rounded-lg p-2 mx-2 font-bold border-3 border-[#253da5]">Matching</a>
+    <a href="{{ url_for('projet.CreationDeProjet') }}"
+    class ="absolute top-80 left-[60%] text-white rounded-lg p-2 mx-2 font-bold border-3 border-[#253da5]">Dashboard</a>
+
+{% endblock %}
+</table>

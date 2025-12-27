@@ -109,7 +109,7 @@ def register():
 
 def logout():
     logout_user()
-    session.pop('_flashes', None)  # Efface les anciens messages flash
+    session.pop('_flashes', None)  #zfface les anciens messages flash
     flash("Déconnexion réussie", 'success')
     return redirect(url_for('home.accueil'))
 

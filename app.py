@@ -1,27 +1,46 @@
 from flask import Flask, g
-from dotenv import dotenv_values
+from dotenv import dotenv_values, load_dotenv
 from flask_bcrypt import Bcrypt
+import os
+
+# Load environment variables from .env file
+load_dotenv()  # charge .env depuis la racine du workspace
 
 config = dotenv_values('.env')
 app = Flask(__name__, template_folder='blueprints/templates')
 
 app.url_map.strict_slashes = False
 app.config['TEMPLATES_AUTO_RELOAD'] = True
-
-app.secret_key = 'A_CONFIGURER'    #ou générer avec: secrets.token_hex()
+app.secret_key = config.get('SECRET_TOKEN')
 bcrypt = Bcrypt(app)
 
-
-#blueprints
 from blueprints.home import home
 from blueprints.authentification import authentification
+from blueprints.client import client
+from blueprints.roles import roles
+from blueprints.db import db
+from blueprints.api import api
+from blueprints.intervenant import intervenant
+from blueprints.mission import mission
+from blueprints.projet import projet
 from blueprints.profil import profil
+from blueprints.Kanban import kanban
+from blueprints.matching import matching
 
 authentification.bcrypt = bcrypt
 
 app.register_blueprint(home)
 app.register_blueprint(authentification)
+app.register_blueprint(client)
+app.register_blueprint(roles)
+app.register_blueprint(db)
+app.register_blueprint(api)
+app.register_blueprint(intervenant)
+app.register_blueprint(mission)
+app.register_blueprint(projet)
 app.register_blueprint(profil)
+app.register_blueprint(kanban)
+app.register_blueprint(matching)
 
 
 #config flask-login
@@ -36,12 +55,13 @@ from blueprints.authentification import init_login_manager
 init_login_manager(login_manager)
 
 
+
 @app.teardown_appcontext
 def close_connection(exception): 
     db = getattr(g, '_database', None)
     if db is not None:
         db.close()
 
-
 if __name__ == '__main__':
     app.run(debug=True)
+

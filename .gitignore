@@ -1,4 +1,10 @@
-/venv
-*__pycache__venv/
-*__pycache__
-*BDD_PP2I.db
+__pycache__/
+*.pyc
+
+venv/
+.venv/
+
+.env
+
+BDD_PP2I.db
+Cahierdeschargesmatching.md

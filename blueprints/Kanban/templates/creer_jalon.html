@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Créer un jalon</title>
+</head>
+
+<body>
+    <h1>Créer un jalon</h1>
+    
+    {% if projet %}
+    <p><strong>Projet :</strong> {{ projet.NomProjet }}</p>
+    
+    <form method="POST">
+        <table border="0" cellpadding="10">
+            <tr>
+                <td><label for="nom"><strong>Nom du jalon :</strong></label></td>
+                <td><input type="text" id="nom" name="nom" required></td>
+            </tr>
+            
+            <tr>
+                <td><label for="status"><strong>Statut :</strong></label></td>
+                <td>
+                    <select id="status" name="status" onchange="toggleAvancement()" required>
+                        <option value="0" selected>À faire</option>
+                        <option value="en_cours">En cours</option>
+                        <option value="1">Terminé</option>
+                    </select>
+                </td>
+            </tr>
+            
+            <tr id="avancement-row" style="display: none;">
+                <td><label for="avancement"><strong>Avancement (0-100) :</strong></label></td>
+                <td>
+                    <input type="number" id="avancement" name="avancement" min="0" max="100" value="50" required>
+                </td>
+            </tr>
+            
+            <tr>
+                <td><label for="date"><strong>Date prévue :</strong></label></td>
+                <td><input type="date" id="date" name="date" value="{{ today }}" required></td>
+                <!--today est la date actuelle de l'utilisateur. Cf voir commentaire sur le fichier __init__.py -->
+            </tr>
+            
+            <tr>
+                <td colspan="2">
+                    <input type="submit" value="Créer">
+                    <input type="button" value="Annuler" onclick="window.history.back()">
+                </td>
+            </tr>
+        </table>
+    </form>
+    
+    <script>
+        function toggleAvancement() {
+            var status = document.getElementById('status').value;
+            var avancementRow = document.getElementById('avancement-row');
+            if (status == 'en_cours') {
+                avancementRow.style.display = 'table-row';
+            } else {
+                avancementRow.style.display = 'none';
+            }
+        }
+    </script>
+    {% else %}
+    <p>Projet non trouvé.</p>
+    <input type="button" value="Retour" onclick="window.history.back()">
+    {% endif %}
+</body>
+</html>
