@@ -4,6 +4,22 @@ from blueprints.db import get_db
 
 api = Blueprint('api', __name__, template_folder='templates', url_prefix='/api')
 
+@api.route('/projet/intervenant', methods=['POST'])
+def ApiAjoutIntervenantProjet():
+    data = request.get_json()
+
+    db = get_db()
+    c = db.cursor()
+    c.execute(
+        """
+        INSERT INTO Intervention (IdProjet, IdIntervenant)
+        VALUES (?, ?)
+        """,
+        (data['IdProjet'], data['IdIntervenant'])
+    )
+    db.commit()
+
+    return {'message': 'Intervenant ajouté au projet'}, 201
 
 @api.route('/projets', methods=['POST'])
 def ApiCreationProjet():
@@ -12,11 +28,20 @@ def ApiCreationProjet():
     nom = data.get('nom')
     status = int(data.get('status'))
     start  = data.get('start_date')
+    client_id = data.get('client_id')
+    intervenants = data.get('intervenants')
     
     try:
         db = get_db()
         c = db.cursor()
-        c.execute("INSERT INTO Projet (NomProjet, Status, DateDeCreation) VALUES (?, ?, ?)",(nom, status, start))
+        c.execute("INSERT INTO Projet (NomProjet, Status, DateDeCreation, IdClient) VALUES (?, ?, ?, ?)",(nom, status, start, client_id))
+        
+        projet_id = c.lastrowid
+        
+        if intervenants:
+            for intervenant_id in intervenants:
+                c.execute("INSERT INTO Intervention (IdProjet, IdIntervenant) VALUES (?, ?)", (projet_id, intervenant_id))
+        
         db.commit()
         return {'message': 'Projet ajouté'}, 201
     
@@ -58,6 +83,76 @@ def ApiRecuperationInfoProjet():
     """)
     data = c.fetchall()
     return jsonify(data), 200
+
+
+@api.route('/projet/details/<int:IdProjet>', methods=['GET'])
+def ApiRecuperationInfoProjetDetails(IdProjet):
+    db = get_db()
+    c = db.cursor()
+
+    c.execute(
+        """
+        SELECT IdProjet, NomProjet, Status, DateDeCreation, IdClient
+        FROM Projet
+        WHERE IdProjet = ?
+        """,
+        (IdProjet,),
+    )
+    projet = c.fetchone()
+    if projet is None:
+        return jsonify([]), 404
+
+    c.execute(
+        """
+        SELECT IdIntervenant
+        FROM Intervention
+        WHERE IdProjet = ?
+        """,
+        (IdProjet,),
+    )
+    intervenants = [row[0] for row in c.fetchall()]
+
+    data = [projet[0], projet[1], projet[2], projet[3], projet[4], intervenants]
+    return jsonify(data), 200
+
+
+@api.route('/projet/modifier/<int:IdProjet>', methods=['PUT'])
+def ApiModificationProjet(IdProjet):
+    data = request.get_json()
+    nom = data.get('nom')
+    status = data.get('status')
+    start = data.get('start_date')
+    client_id = data.get('client_id')
+    intervenants = data.get('intervenants')
+
+    try:
+        db = get_db()
+        c = db.cursor()
+
+        c.execute(
+            """
+            UPDATE Projet
+            SET NomProjet = ?, Status = ?, DateDeCreation = ?, IdClient = ?
+            WHERE IdProjet = ?
+            """,
+            (nom, int(status), start, int(client_id), IdProjet),
+        )
+
+        c.execute("DELETE FROM Intervention WHERE IdProjet = ?", (IdProjet,))
+        for intervenant_id in intervenants:
+            c.execute(
+                "INSERT INTO Intervention (IdProjet, IdIntervenant) VALUES (?, ?)",
+                (IdProjet, int(intervenant_id)),
+            )
+
+        db.commit()
+        return {'message': 'Projet modifié'}, 200
+
+    except Exception as e:
+        db.rollback()
+        return {'erreur bdd': str(e)}, 400
+
+
 
 
 @api.route('/clients', methods=['GET'])
@@ -241,3 +336,24 @@ def ApiRecuperationIntervenants():
     """)
     data = c.fetchall()
     return jsonify(data), 200
+
+@api.route('/intervenantsliste', methods=['GET'])
+def ApiRecuperationListeIntervenants():
+    db = get_db()
+    c = db.cursor()
+    c.execute("SELECT IdIntervenant, NomIntervenant, PrenomIntervenant FROM Intervenant")
+    data = c.fetchall()
+    return jsonify(data), 200
+
+
+@api.route('/projet/<int:IdProjet>', methods=['DELETE'])
+def ApiSuppressionProjet(IdProjet):
+    try:
+        db = get_db()
+        c = db.cursor()
+        c.execute("DELETE FROM Projet WHERE IdProjet = ?", (IdProjet,))
+        db.commit()
+        return {'message': 'Projet supprimé'}, 200
+    except Exception as e:
+        db.rollback()
+        return {'erreur': str(e)}, 400

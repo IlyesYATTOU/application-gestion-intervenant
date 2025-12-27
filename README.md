@@ -23,3 +23,5 @@ https://www.youtube.com/watch?v=FcaT3WmQAdI => permet d'apprendre a faire des fo
 
 
 https://developer.mozilla.org/fr/docs/Web/CSS/Reference/Properties/flex-direction => apprendre a faire des flex en collone ou ligne (pratique pour display les choix ici)
+
+https://www.youtube.com/watch?v=d0jR-2UB9Y0 => Faire des checkbox pour ajouter plusieurs intervenant par exemple
