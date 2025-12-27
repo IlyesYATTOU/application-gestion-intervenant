@@ -2,20 +2,12 @@
 
 ## 1. Introduction
 
-L'application **TNS Projet Manager** permet la gestion des projets de l'association TNS. Elle facilite le suivi des projets, l'avancement des tâches, la gestion des intervenants, et offre plusieurs fonctionnalités pour organiser et coordonner efficacement les projets.
+L'application **TNS Projet Manager** permet la gestion des projets de l'association TNS. Elle permet de suivre des projets, l'avancement des tâches, la gestion des intervenants, et facilite l'organisation et la coordination des projets.
 
-Les principales fonctionnalités offertes par l'application sont :  
-
-- Création de nouveaux projets  
-- Suivi de l'avancement des projets  
-- Gestion des intervenants  
-- Modification et suppression de projets existants  
-
----
 
 ## 2. Page d'accueil
 
-La page d'accueil présente un aperçu général de l'application et des projets en cours. Elle sert de point de départ pour accéder aux différentes fonctionnalités de gestion des projets. *(À compléter selon le contenu exact de votre page d'accueil)*
+La page d'accueil présente un aperçu général de l'application et des projets en cours. Elle sert de point de départ pour accéder aux différentes fonctionnalités de gestion des projets.
 
 ---
 
@@ -23,7 +15,7 @@ La page d'accueil présente un aperçu général de l'application et des projets
 
 La page **Projets** est organisée en deux espaces distincts :  
 
-- **À gauche :** un tableau qui répertorie tous les projets avec leurs informations détaillées, notamment :  
+- **À gauche :** un tableau qui répertorie tous les projets et les informations qui leurs sont associees : 
   - Id du projet  
   - Nom du projet  
   - Statut (en cours ou terminé)  
