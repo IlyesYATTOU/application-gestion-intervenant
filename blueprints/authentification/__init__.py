@@ -13,14 +13,13 @@ bcrypt = None   #bcrypt initialisé dans app.py
 """flask-login"""
 from flask_login import UserMixin, login_user, logout_user, current_user, login_required
 
-#classe pour utilisateur (pour utiliser les methodes)
+#classe pour utilisateur (pour utiliser les methodes, current_user...)
 class User(UserMixin):
-    def __init__(self, id, nom, prenom, email, mdp):
+    def __init__(self, id, nom, prenom, email):
         self.id = id 
         self.email = email
         self.nom = nom
         self.prenom = prenom
-        self.password = mdp
 
 def init_login_manager(login_manager):
     @login_manager.user_loader
@@ -30,7 +29,7 @@ def init_login_manager(login_manager):
         res = cur.execute('SELECT * FROM Utilisateur WHERE IdUtilisateur = ?', (id,))
         user = res.fetchone()  
         if user:
-            return User(user['IdUtilisateur'],user['NomUtilisateur'],user['PrenomUtilisateur'],user['EmailUtilisateur'],user['MdpUtilisateur'])
+            return User(user['IdUtilisateur'],user['NomUtilisateur'],user['PrenomUtilisateur'],user['EmailUtilisateur'])
         return None
 
 
@@ -51,7 +50,7 @@ def login():
 
         if user: #si utilisateur existe
             if authentification.bcrypt.check_password_hash(user['MdpUtilisateur'], password):
-                logged_user=User(user['IdUtilisateur'],user['NomUtilisateur'],user['PrenomUtilisateur'],user['EmailUtilisateur'],user['MdpUtilisateur'])
+                logged_user=User(user['IdUtilisateur'],user['NomUtilisateur'],user['PrenomUtilisateur'],user['EmailUtilisateur'])
                 login_user(logged_user) #commence session
                 flash('Connexion réussie', 'success')
 
@@ -64,7 +63,7 @@ def login():
                 return render_template('login.html')
             return render_template('login.html')
         else:
-            flash('ID incorrect', 'error')
+            flash('mail incorrect', 'error')
             return render_template('login.html')
 
 
