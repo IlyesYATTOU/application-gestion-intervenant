@@ -152,6 +152,27 @@ def ApiModificationProjet(IdProjet):
 
 
 
+@api.route('/clientsliste', methods=['GET'])
+def ApiRecuperationClients():
+    db = get_db()
+    c = db.cursor()
+    c.execute("""
+              SELECT IdClient, NomClient
+              FROM Client
+              """)
+    data = c.fetchall()
+    db.commit()
+    return jsonify(data), 200
+
+@api.route('/intervenantsliste', methods=['GET'])
+def ApiRecuperationListeIntervenants():
+    db = get_db()
+    c = db.cursor()
+    c.execute("SELECT IdIntervenant, NomIntervenant, PrenomIntervenant FROM Intervenant")
+    data = c.fetchall()
+    return jsonify(data), 200
+
+
 
 @api.route('/clients', methods=['GET'])
 def ApiRecuperationClientProjetAvancement():
@@ -391,6 +412,86 @@ def ApiCreerJalon(id_projet):
         return {'erreur de base de donnees': str(e)}, 400
 
 
+@api.route('/projet/<int:IdProjet>', methods=['DELETE'])
+def ApiSuppressionProjet(IdProjet):
+    try:
+        db = get_db()
+        c = db.cursor()
+        c.execute("DELETE FROM Projet WHERE IdProjet = ?", (IdProjet,))
+        db.commit()
+        return {'message': 'Projet supprimé'}, 200
+    except Exception as e:
+        db.rollback()
+        return {'erreur': str(e)}, 400
+
+
+@api.route('/Mission/<int:IdMission>', methods=['GET']) #Recupere les infos sur une mission
+def ApiRecuperationInfoSurMission(IdMission):
+    db = get_db()
+    c = db.cursor() 
+    c.execute("""
+        SELECT TitreMission, DescriptionMission, Deadline, ChargeHoraire, 
+            Competences.IdCompetence, Note, Nom
+        FROM Mission
+        JOIN CompetencesRequises ON Mission.IdMission = CompetencesRequises.IdMission
+        JOIN Competences ON CompetencesRequises.IdCompetence = Competences.IdCompetence
+        WHERE Mission.IdMission = ?
+    """, (IdMission,))
+    data = c.fetchall()
+    db.commit()
+    return jsonify(data), 200
+#FAIRE TRES ATTENTION LE FETCHALL RENVOIE PLUSIEURS FOIS LES MEME INFO QUAND IL Y A PLUSIEURS COMPETENCES
+#DONC IL FAUT FAIRE ATTENTION A CETTE API
+
+#Voici un exemple de l'output
+#[
+#    [
+#        "Développement Application Mobile",
+#        "Créer une application de suivi de projet sous React Native.",
+#        "2026-03-01",
+#        35,
+#        6,
+#        "8",
+#        "React Native"
+#    ],
+#    [
+#        "Développement Application Mobile",
+#        "Créer une application de suivi de projet sous React Native.",
+#        "2026-03-01",
+#        35,
+#        8,
+#        "7",
+#        "JavaScript"
+#    ]
+#]
+
+@api.route('/Intervenants', methods=['GET'])
+def ApiRecuperationIntervenants():
+    db = get_db()
+    c = db.cursor()
+
+    c.execute("""
+        SELECT i.IdIntervenant, i.NomIntervenant, i.PrenomIntervenant, i.TempsAConsacrer, i.EmailIntervenant,
+               comp.Nom, ci.Note
+        FROM Intervenant AS i
+        LEFT JOIN CompetencesIntervenant AS ci ON i.IdIntervenant = ci.IdIntervenant
+        LEFT JOIN Competences AS comp ON ci.IdCompetence = comp.IdCompetence
+    """)
+    data = c.fetchall()
+    return jsonify(data), 200
 
 
 
+
+
+@api.route('/mission', methods=['GET'])
+def ApiRecuperationListeMission():
+    db = get_db()
+    c = db.cursor()
+    c.execute("""
+              SELECT IdMission, TitreMission
+              FROM Mission
+              """)
+    data = c.fetchall()
+    db.commit()
+    return jsonify(data), 200
