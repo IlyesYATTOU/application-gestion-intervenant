@@ -103,7 +103,7 @@ class ModifierForm(FlaskForm):
         widget=ListWidget(prefix_label=False), 
         option_widget=CheckboxInput()
     )
-    submit = SubmitField("Ajouter le projet")
+    submit = SubmitField("Modifier le projet")
 
 #Classe qui correspond au formulaire de creation de projet
 @projet.route('/projet/modifier/<int:IdProjet>', methods=['GET', 'POST'])

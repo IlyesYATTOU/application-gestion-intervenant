@@ -165,7 +165,8 @@ Creation de projet
             <br>
             <p>
                 {{ form.IdIntervenant.label(class="text-white text-2xl mt-10") }}<br>
-                {{ form.IdIntervenant(class="text-white text-xl border-2 border-solid border-[#253da5] p-2 rounded-lg mt-5 w-auto bg-[#00040D] max-h-60 overflow-y-auto list-none") }}
+                {{ form.IdIntervenant(class="text-white text-xl border-2 border-solid border-[#253da5] p-2 mx-auto rounded-lg mt-5 w-64 max-h-60 overflow-y-auto list-none") }}
+
             </p>
         <p>{{ form.submit(class="text-2xl text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-4 rounded-lg mt-4 w-auto cursor-pointer" ) }}</p>
     </form>
@@ -224,6 +225,10 @@ Creation de projet
         text-align: center;
         padding: 2%;
         z-index: 51;
+        overflow-y: auto;
+        max-height: 90vh;
+        max-width: 900px;
+        width: 80%;
     }
 </style>
 
