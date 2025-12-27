@@ -1,5 +1,7 @@
 from flask import Blueprint, render_template, url_for, redirect, request, flash, session
 from blueprints.db import get_db
+import sqlite3
+
 
 authentification = Blueprint('authentification', __name__, template_folder='templates')
 
@@ -25,6 +27,7 @@ def init_login_manager(login_manager):
     @login_manager.user_loader
     def load_user(id):
         db = get_db()
+        db.row_factory = sqlite3.Row
         cur=db.cursor()
         res = cur.execute('SELECT * FROM Utilisateur WHERE IdUtilisateur = ?', (id,))
         user = res.fetchone()  
@@ -44,6 +47,8 @@ def login():
         password = donnee.get('psw')
 
         db = get_db()
+        db.row_factory = sqlite3.Row  #permet d'accéder aux attributs par son nom
+
         cur=db.cursor()
         res = cur.execute('SELECT * FROM Utilisateur WHERE EmailUtilisateur = ?', (mail,))
         user = res.fetchone()
@@ -80,6 +85,7 @@ def register():
         mdp = request.form['psw']
         
         db = get_db()
+        db.row_factory = sqlite3.Row  
         
         #Vérif si mail existe déjà (est déjà utilisé)
         cur=db.cursor()
