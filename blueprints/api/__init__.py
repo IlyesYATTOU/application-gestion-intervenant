@@ -54,15 +54,18 @@ def ApiRecuperationClientProjetAvancement():
     #]
 
 
-@api.route('/api/projets', methods=['GET'])
+@api.route('/projets', methods=['GET'])
 def ApiAfficherProjets():
     db = get_db()
     c = db.cursor()
     c.execute("""
-        SELECT IdProjet, NomProjet, Status, Commanditaire, DateDeFin
-        FROM Projet 
-        ORDER BY IdProjet DESC
+        SELECT p.IdProjet, p.NomProjet, p.Status, p.IdClient, cl.NomClient, p.DateDeCreation
+        FROM Projet p
+        LEFT JOIN Client cl ON p.IdClient = cl.IdClient
+        ORDER BY p.IdProjet DESC
     """)
+
+    # On récupère aussi le nom du client pour afficher le bon commanditaire
     projets = c.fetchall()
     db.close()
     projets_list = []
@@ -71,8 +74,194 @@ def ApiAfficherProjets():
             'IdProjet': projet[0],
             'NomProjet': projet[1],
             'Status': projet[2],
-            'Commanditaire': projet[3],
-            'DateDeFin': projet[4]
+            'IdClient': projet[3],
+            'NomClient': projet[4],
+            'DateDeCreation': projet[5]
         })
         
     return jsonify(projets_list)
+
+
+@api.route('/kanban/<int:id_projet>', methods=['GET'])
+def ApiKanbanClient(id_projet):
+    db = get_db()
+    c = db.cursor()
+    
+    # On cherche les informations importantes du projet
+    c.execute("""
+        SELECT p.IdProjet, p.NomProjet, p.Status, p.IdClient, cl.NomClient, p.DateDeCreation
+        FROM Projet p
+        LEFT JOIN Client cl ON p.IdClient = cl.IdClient
+        WHERE p.IdProjet = ?
+    """, (id_projet,))
+    projet_info = c.fetchone()
+    
+    # On cherche les informations importantes des jalons du projet
+    c.execute("""
+        SELECT NomJalons, StatusJalons, DatePrevue, IdJalons
+        FROM kanban
+        WHERE IdProjet = ?
+        ORDER BY StatusJalons ASC, DatePrevue ASC
+    """, (id_projet,))
+    jalons = c.fetchall()
+    db.close()
+    
+    # On fait 3 listes différentes selon le statut
+    jalons_par_statut = {
+        'a_faire': [],
+        'en_cours': [],
+        'termine': []
+    }
+    
+    for jalon in jalons:
+        status_value = jalon[1]
+        
+        jalon_dict = {
+            'NomJalons': jalon[0],
+            'StatusJalons': status_value,
+            'DatePrevue': jalon[2],
+            'IdJalons': jalon[3]
+        }
+        
+        if status_value == 0:
+            jalons_par_statut['a_faire'].append(jalon_dict)
+        elif 0 < status_value < 1:
+            jalons_par_statut['en_cours'].append(jalon_dict)
+        elif status_value == 1: 
+            jalons_par_statut['termine'].append(jalon_dict)
+    
+    projet_dict = None
+    if projet_info:
+        projet_dict = {
+            'IdProjet': projet_info[0],
+            'NomProjet': projet_info[1],
+            'Status': projet_info[2],
+            'IdClient': projet_info[3],
+            'NomClient': projet_info[4],
+            'DateDeCreation': projet_info[5]
+        }
+    
+    return jsonify({'projet': projet_dict, 'jalons': jalons_par_statut}), 200
+
+
+@api.route('/jalon/<int:id_jalon>', methods=['GET'])
+def ApiGetJalon(id_jalon):
+    db = get_db()
+    c = db.cursor()
+    c.execute("SELECT IdJalons, NomJalons, StatusJalons, DatePrevue, IdProjet FROM kanban WHERE IdJalons = ?", (id_jalon,))
+    jalon = c.fetchone()
+    db.close()
+    
+    if jalon:
+        jalon_dict = {
+            'IdJalons': jalon[0],
+            'NomJalons': jalon[1],
+            'StatusJalons': jalon[2],
+            'DatePrevue': jalon[3],
+            'IdProjet': jalon[4]
+        }
+        return jsonify(jalon_dict), 200
+    else:
+        return {'erreur': 'Jalon non trouvé'}, 404
+
+
+@api.route('/jalon/edit/<int:id_jalon>', methods=['POST'])
+def ApiModifierJalon(id_jalon):
+    data = request.get_json()
+    nom = data.get('nom')
+    status = data.get('status')
+    date = data.get('date')
+    
+    if status == '0':
+        status_jalons = 0.0
+    elif status == '1':
+        status_jalons = 1.0
+    elif status == 'en_cours':
+        avancement_pct = data.get('avancement')
+        if avancement_pct:
+            status_jalons = int(avancement_pct) / 100.0
+        else:
+            status_jalons = 0.5
+    else:
+        status_jalons = 0.0
+    
+    try:
+        db = get_db()
+        c = db.cursor()
+        c.execute("""
+            UPDATE kanban
+            SET NomJalons = ?, StatusJalons = ?, DatePrevue = ?
+            WHERE IdJalons = ?
+        """, (nom, status_jalons, date, id_jalon))
+        db.commit()
+        
+        c.execute("SELECT IdProjet FROM kanban WHERE IdJalons = ?", (id_jalon,))
+        projet_id = c.fetchone()[0]
+        db.close()
+        
+        return {'message': 'Jalon modifié', 'IdProjet': projet_id}, 200
+    except Exception as e:
+        db.rollback()
+        return {'erreur de base de donnees': str(e)}, 400
+
+
+@api.route('/jalon/delete/<int:id_jalon>', methods=['DELETE'])
+def ApiSupprimerJalon(id_jalon):
+    try:
+        db = get_db()
+        c = db.cursor()
+        
+        c.execute("SELECT IdProjet FROM kanban WHERE IdJalons = ?", (id_jalon,))
+        result = c.fetchone()
+        projet_id = result[0] if result else None
+        
+        c.execute("DELETE FROM kanban WHERE IdJalons = ?", (id_jalon,))
+        db.commit()
+        db.close()
+        
+        if projet_id:
+            return {'message': 'Jalon supprimé', 'IdProjet': projet_id}, 200
+        else:
+            return {'erreur': 'Jalon non trouvé'}, 404
+    except Exception as e:
+        db.rollback()
+        return {'erreur de base de donnees': str(e)}, 400
+
+
+@api.route('/jalon/create/<int:id_projet>', methods=['POST'])
+def ApiCreerJalon(id_projet):
+    data = request.get_json()
+    nom = data.get('nom')
+    date = data.get('date')
+    status = data.get('status')
+    
+    if status == '0':
+        status_jalons = 0.0
+    elif status == '1':
+        status_jalons = 1.0
+    elif status == 'en_cours':
+        avancement_pct = data.get('avancement')
+        if avancement_pct:
+            status_jalons = int(avancement_pct) / 100.0
+        else:
+            status_jalons = 0.5
+    else:
+        status_jalons = 0.0
+    
+    try:
+        db = get_db()
+        c = db.cursor()
+        c.execute("""
+            INSERT INTO kanban (NomJalons, StatusJalons, DatePrevue, IdProjet)
+            VALUES (?, ?, ?, ?)
+        """, (nom, status_jalons, date, id_projet))
+        db.commit()
+        db.close()
+        
+        return {'message': 'Jalon créé', 'IdProjet': id_projet}, 201
+    except Exception as e:
+        db.rollback()
+        return {'erreur de base de donnees': str(e)}, 400
+
+
+
