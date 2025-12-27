@@ -1,5 +1,9 @@
-*__pycache__venv/
-*__pycache__
+__pycache__/
+*.pyc
+
+venv/
+.venv/
+
 .env
-/venv/
+
 Cahierdeschargesmatching.md

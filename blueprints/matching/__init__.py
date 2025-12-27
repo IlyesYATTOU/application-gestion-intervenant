@@ -12,9 +12,6 @@ matching = Blueprint('matching', __name__, template_folder='templates')
 
 
 
-<<<<<<< HEAD
-matching = Blueprint('matching', __name__, template_folder='templates')
-=======
 class MatchingForm(FlaskForm):
     ChoixMission = SelectField("Choissisez une mission", choices=[], validators=[DataRequired()])
     submit = SubmitField("Lancer le matching")
@@ -148,4 +145,3 @@ def MatchingResultats(IdMission):
     return render_template('MatchingResultats.html', results=Result, mission=DataMission)
 
 #fact mais le navigateur peut rendre les dictionnaires dans un ordre "random"
->>>>>>> Matching
