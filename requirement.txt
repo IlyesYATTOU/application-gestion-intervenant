@@ -15,3 +15,4 @@ urllib3==2.6.1
 Werkzeug==3.1.4
 WTForms==3.2.1
 bcrypt==5.0.0
+flask_bcrypt==1.0.1

@@ -1,6 +1,16 @@
+<<<<<<< HEAD
 from flask import Flask, g
 from dotenv import dotenv_values
+=======
+from click import echo
+from flask import Flask
+from dotenv import dotenv_values, load_dotenv
+>>>>>>> Matching
 from flask_bcrypt import Bcrypt
+import os
+
+# Load environment variables from .env file
+load_dotenv()  # charge .env depuis la racine du workspace
 
 config = dotenv_values('.env')
 app = Flask(__name__, template_folder='blueprints/templates')
@@ -10,6 +20,8 @@ app.config['TEMPLATES_AUTO_RELOAD'] = True
 app.secret_key = config.get('SECRET_TOKEN')
 bcrypt = Bcrypt(app)
 
+# Debug: Print the secret key
+print("DEBUG: SECRET_KEY =", os.getenv("SECRET_TOKEN"))
 
 from blueprints.home import home
 from blueprints.authentification import authentification
@@ -20,8 +32,12 @@ from blueprints.api import api
 from blueprints.intervenant import intervenant
 from blueprints.mission import mission
 from blueprints.projet import projet
+<<<<<<< HEAD
 from blueprints.profil import profil
 from blueprints.Kanban import kanban
+=======
+from blueprints.matching import matching
+>>>>>>> Matching
 
 authentification.bcrypt = bcrypt
 
@@ -34,6 +50,7 @@ app.register_blueprint(api)
 app.register_blueprint(intervenant)
 app.register_blueprint(mission)
 app.register_blueprint(projet)
+<<<<<<< HEAD
 app.register_blueprint(profil)
 app.register_blueprint(kanban)
 
@@ -57,6 +74,10 @@ def close_connection(exception):
     if db is not None:
         db.close()
 
+=======
+app.register_blueprint(matching)
+>>>>>>> Matching
 
 if __name__ == '__main__':
     app.run(debug=True)
+

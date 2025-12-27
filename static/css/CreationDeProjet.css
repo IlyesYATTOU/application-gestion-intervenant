@@ -2,7 +2,7 @@
     display: none;
 }
 
-#creationprojet:target {
+#creationprojet.active {
     display: flex;
     position: fixed;
     top: 0;
