@@ -51,3 +51,24 @@ def submit_client():
     if action == 'formulaire': # Si le formulaire est soumis
         ajout_client(nom, email, secteur)
         return redirect(url_for('home.accueil'))
+    
+@client.route('/historique/<int:IdClient>') # Affiche l'historique des clients
+def historique_client(IdClient):
+    db = get_db()
+    curseur = db.cursor()
+    
+    # Récupère les infos du client
+    curseur.execute("SELECT IdClient, NomClient, EmailClient, SecteurClient FROM Client WHERE IdClient = ?", (IdClient,))
+    clients_list = curseur.fetchall()
+    
+    # Récupère les interactions textuelles du client
+    curseur.execute("""
+        SELECT DateInteraction, DateDeCreation, DerniereModification, Description, TypeInteraction FROM Interactions
+        WHERE IdClient = ?
+        ORDER BY DateInteraction DESC
+    """, (IdClient,))
+    interactions_list = curseur.fetchall()
+    
+    db.commit()
+    db.close()
+    return render_template('/historique_client.html', client=clients_list[0], interactions=interactions_list)
