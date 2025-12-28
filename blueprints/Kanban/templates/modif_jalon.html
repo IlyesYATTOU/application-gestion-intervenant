@@ -1,72 +1,83 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Éditer un jalon</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/font.css') }}">
-</head>
+{% extends "index.html" %}
+{% block title %}Éditer un jalon{% endblock %}
 
-<body>
-    <h1>Éditer le jalon</h1>
-    
-    {% if jalon %}
-    <form method="POST">
-        <table border="0" cellpadding="10">
-            <tr>
-                <td><label for="nom"><strong>Nom du jalon :</strong></label></td>
-                <td><input type="text" id="nom" name="nom" value="{{ jalon.NomJalons }}" required></td>
-            </tr>
-            
-            <tr>
-                <td><label for="status"><strong>Statut :</strong></label></td>
-                <td>
-                    <select id="status" name="status" onchange="toggleAvancement()" required>
-                        <option value="0" {% if jalon.StatusJalons == 0 %}selected{% endif %}>À faire</option>
-                        <option value="en_cours" {% if jalon.StatusJalons > 0 and jalon.StatusJalons < 1 %}selected{% endif %}>En cours</option>
-                        <option value="1" {% if jalon.StatusJalons == 1 %}selected{% endif %}>Terminé</option>
-                    </select>
-                </td>
-            </tr>
-            
-            <tr id="avancement-row" style="display: none;">
-                <td><label for="avancement"><strong>Avancement (0-100) :</strong></label></td>
-                <td>
-                    <input type="number" id="avancement" name="avancement" min="0" max="100" value="{{ (jalon.StatusJalons * 100) if jalon.StatusJalons > 0 and jalon.StatusJalons < 1 else 50 }}" required>
-                </td>
-            </tr>
-            
-            <tr>
-                <td><label for="date"><strong>Date prévue :</strong></label></td>
-                <td><input type="date" id="date" name="date" value="{{ jalon.DatePrevue }}" required></td>
-            </tr>
-            
-            <tr>
-                <td colspan="2">
-                    <input type="submit" value="Valider">
-                    <input type="button" value="Annuler" onclick="window.history.back()">
-                </td>
-            </tr>
-        </table>
-    </form>
-    
-    <script>
-        function toggleAvancement() {
-            var status = document.getElementById('status').value;
-            var avancementRow = document.getElementById('avancement-row');
-            if (status == 'en_cours') {
-                avancementRow.style.display = 'table-row';
-            } else {
-                avancementRow.style.display = 'none';
-            }
-        }
+{% block content %}
+{% if jalon %}
+<div class="w-full mx-auto mt-6 px-4">
+    <!-- Formulaire de modification de jalon -->
+    <div class="bg-[#00040D] border-2 border-[#253da5] rounded-lg p-8 mb-8 text-white max-w-2xl mx-auto">
+        <h1 class="text-4xl font-bold mb-6">Éditer le jalon</h1>
         
-        // Appeler au chargement de la page
-        toggleAvancement();
-    </script>
-    {% else %}
-    <p>Jalon non trouvé.</p>
-    <input type="button" value="Retour" onclick="window.history.back()">
-    {% endif %}
-</body>
-</html>
+        <form method="POST" class="space-y-6">
+            <!-- Nom du jalon -->
+            <div>
+                <label for="nom" class="block text-xl font-semibold mb-2">Nom du jalon :</label>
+                <input type="text" id="nom" name="nom" value="{{ jalon.NomJalons }}" required 
+                    class="w-full px-4 py-2 rounded border-2 border-[#253da5] bg-gray-100 text-gray-800 focus:outline-none focus:border-blue-500">
+            </div>
+            
+            <!-- Statut du jalon -->
+            <div>
+                <label for="status" class="block text-xl font-semibold mb-2">Statut :</label>
+                <select id="status" name="status" onchange="toggleAvancement()" required
+                    class="w-full px-4 py-2 rounded border-2 border-[#253da5] bg-gray-100 text-gray-800 focus:outline-none focus:border-blue-500">
+                    <option value="0" {% if jalon.StatusJalons == 0 %}selected{% endif %}>À faire</option>
+                    <option value="en_cours" {% if jalon.StatusJalons > 0 and jalon.StatusJalons < 1 %}selected{% endif %}>En cours</option>
+                    <option value="1" {% if jalon.StatusJalons == 1 %}selected{% endif %}>Terminé</option>
+                </select>
+            </div>
+            
+            <!-- Avancement -->
+            <div id="avancement-row" style="display: none;">
+                <label for="avancement" class="block text-xl font-semibold mb-2">Avancement (0-100) :</label>
+                <input type="number" id="avancement" name="avancement" min="0" max="100" value="{{ (jalon.StatusJalons * 100)|int if jalon.StatusJalons > 0 and jalon.StatusJalons < 1 else 50 }}" required
+                    class="w-full px-4 py-2 rounded border-2 border-[#253da5] bg-gray-100 text-gray-800 focus:outline-none focus:border-blue-500">
+            </div>
+            
+            <!-- Date prévue -->
+            <div>
+                <label for="date" class="block text-xl font-semibold mb-2">Date prévue :</label>
+                <input type="date" id="date" name="date" value="{{ jalon.DatePrevue }}" required
+                    class="w-full px-4 py-2 rounded border-2 border-[#253da5] bg-gray-100 text-gray-800 focus:outline-none focus:border-blue-500">
+            </div>
+            
+            <!-- Boutons -->
+            <div class="flex gap-4 justify-center pt-6">
+                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg border-2 border-blue-600 transition">
+                    &#x2705; Valider
+                    <!-- &#x2705; met un emoji check -->
+                </button>
+                <button type="button" onclick="window.history.back()" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg border-2 border-gray-600 transition">
+                    &#x2190; Annuler
+                    <!-- &#x2190; met un emoji flèche gauche -->
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function toggleAvancement() {
+        var status = document.getElementById('status').value;
+        var avancementRow = document.getElementById('avancement-row');
+        if (status == 'en_cours') {
+            avancementRow.style.display = 'block';
+        } else {
+            avancementRow.style.display = 'none';
+        }
+    }
+    
+    // Appeler au chargement de la page
+    toggleAvancement();
+</script>
+
+{% else %}
+<div class="bg-[#00040D] border-2 border-red-500 rounded-lg p-8 text-center text-white max-w-2xl mx-auto">
+    <h1 class="text-4xl font-bold text-red-500 mb-4">Jalon non trouvé</h1>
+    <a href="/accueil" class="inline-block bg-[#253da5] hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg border-2 border-[#253da5]">
+        &#x2190; Retour
+        <!-- &#x2190; met un emoji flèche gauche -->
+    </a>
+</div>
+{% endif %}
+{% endblock %}
