@@ -19,6 +19,5 @@ def file_upload(message=""):
 @client.route('/file_import', methods=['GET'])  
 def file_import():
     ApiExport()
-    message = ApiExport()[0].get_json()
     date = datetime.today().strftime('%Y-%m-%d')
     return send_file('client.csv', as_attachment=True, download_name=f"Clients_{date}.csv", mimetype='text/csv')
