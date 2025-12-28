@@ -1,23 +1,24 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Créer un jalon</title>
-</head>
+{% extends "index.html" %}
+{% block title %}Créer un jalon{% endblock %}
 
-<body>
-    <h1>Créer un jalon</h1>
-    
-    {% if projet %}
-    <p><strong>Projet :</strong> {{ projet.NomProjet }}</p>
-    
-    <form method="POST">
-        <table border="0" cellpadding="10">
-            <tr>
-                <td><label for="nom"><strong>Nom du jalon :</strong></label></td>
-                <td><input type="text" id="nom" name="nom" required></td>
-            </tr>
+{% block content %}
+{% if projet %}
+<div class="w-full mx-auto mt-6 px-4">
+    <!-- Formulaire de création de jalon -->
+    <div class="bg-[#00040D] border-2 border-[#253da5] rounded-lg p-8 mb-8 text-white max-w-2xl mx-auto">
+        <h1 class="text-4xl font-bold mb-6">Créer un jalon</h1>
+        
+        <div class="bg-[#101b4d] border-l-4 border-[#253da5] p-4 rounded mb-6">
+            <p class="text-lg"><strong>Projet :</strong> {{ projet.NomProjet }}</p>
+        </div>
+        
+        <form method="POST" class="space-y-6">
+            <!-- Nom du jalon -->
+            <div>
+                <label for="nom" class="block text-xl font-semibold mb-2">Nom du jalon :</label>
+                <input type="text" id="nom" name="nom" required 
+                    class="w-full px-4 py-2 rounded border-2 border-[#253da5] bg-gray-100 text-gray-800 focus:outline-none focus:border-blue-500">
+            </div>
             
             <!-- Statut du jalon -->
             <div>

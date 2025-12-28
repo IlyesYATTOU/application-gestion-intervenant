@@ -22,13 +22,13 @@
             <div class="p-4 overflow-y-auto flex-grow space-y-3">
                 {% if jalons.a_faire|length > 0 %}
                     {% for jalon in jalons.a_faire %}
-                    <div class="bg-yellow-100 border-l-4 border-red-500 p-4 rounded">
+                    <div class="bg-yellow-100 border-l-4 border-red-500 p-4 rounded hover:ring-2 hover:ring-red-400 hover:shadow-lg hover:scale-105 transition duration-200 cursor-pointer" onclick="window.location.href='/jalon/edit/{{ jalon.IdJalons }}'">
                         <p class="font-bold text-gray-800">{{ jalon.NomJalons }}</p>
                         <p class="text-sm text-gray-600 mb-2"> &#x1F4C5; {{ jalon.DatePrevue }}</p>
                         <!-- &#x1F4C5; met un emoji calendrier -->
                         <div class="flex gap-2 text-sm">
                             <a href="/jalon/edit/{{ jalon.IdJalons }}" class="text-blue-600 hover:underline font-semibold">Modifier</a>
-                            <a href="#" class="text-red-600 hover:underline font-semibold" onclick="openDeleteModal('/jalon/delete/{{ jalon.IdJalons }}'); return false;">Supprimer</a>
+                            <a href="#" class="text-red-600 hover:underline font-semibold" onclick="event.stopPropagation(); openDeleteModal('/jalon/delete/{{ jalon.IdJalons }}'); return false;">Supprimer</a>
                         </div>
                     </div>
                     {% endfor %}
@@ -45,7 +45,7 @@
                 {% if jalons.en_cours|length > 0 %}
                     <div class="grid grid-cols-2 gap-3">
                         {% for jalon in jalons.en_cours %}
-                        <div class="bg-orange-100 border-l-4 border-orange-500 p-4 rounded">
+                        <div class="bg-orange-100 border-l-4 border-orange-500 p-4 rounded hover:ring-2 hover:ring-orange-400 hover:shadow-lg hover:scale-105 transition duration-200 cursor-pointer" onclick="window.location.href='/jalon/edit/{{ jalon.IdJalons }}'">
                             <p class="font-bold text-gray-800">{{ jalon.NomJalons }}</p>
                             <p class="text-sm text-gray-600 mb-2"> &#x1F4C5; {{ jalon.DatePrevue}}</p>
                             <div class="mb-2">
@@ -56,7 +56,7 @@
                             </div>
                             <div class="flex gap-2 text-sm">
                                 <a href="/jalon/edit/{{ jalon.IdJalons }}" class="text-blue-600 hover:underline font-semibold">Modifier</a>
-                                <a href="#" class="text-red-600 hover:underline font-semibold" onclick="openDeleteModal('/jalon/delete/{{ jalon.IdJalons }}'); return false;">Supprimer</a>
+                                <a href="#" class="text-red-600 hover:underline font-semibold" onclick="event.stopPropagation(); openDeleteModal('/jalon/delete/{{ jalon.IdJalons }}'); return false;">Supprimer</a>
                             </div>
                         </div>
                         {% endfor %}
@@ -73,12 +73,12 @@
             <div class="p-4 overflow-y-auto flex-grow space-y-3">
                 {% if jalons.termine|length > 0 %}
                     {% for jalon in jalons.termine %}
-                    <div class="bg-green-100 border-l-4 border-green-500 p-4 rounded">
+                    <div class="bg-green-100 border-l-4 border-green-500 p-4 rounded hover:ring-2 hover:ring-green-400 hover:shadow-lg hover:scale-105 transition duration-200 cursor-pointer" onclick="window.location.href='/jalon/edit/{{ jalon.IdJalons }}'">
                         <p class="font-bold text-gray-800">{{ jalon.NomJalons }}</p>
                         <p class="text-sm text-gray-600 mb-2"> &#x1F4C5; {{ jalon.DatePrevue}}</p>
                         <div class="flex gap-2 text-sm">
                             <a href="/jalon/edit/{{ jalon.IdJalons }}" class="text-blue-600 hover:underline font-semibold">Modifier</a>
-                            <a href="#" class="text-red-600 hover:underline font-semibold" onclick="openDeleteModal('/jalon/delete/{{ jalon.IdJalons }}'); return false;">Supprimer</a>
+                            <a href="#" class="text-red-600 hover:underline font-semibold" onclick="event.stopPropagation(); openDeleteModal('/jalon/delete/{{ jalon.IdJalons }}'); return false;">Supprimer</a>
                         </div>
                     </div>
                     {% endfor %}
