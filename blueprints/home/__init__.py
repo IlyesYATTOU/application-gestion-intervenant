@@ -21,7 +21,6 @@ def accueil():
     #]
 
 
-
 @home.route('/dashboard')
 def dashboard():
     return render_template('dashboard.html')
@@ -29,4 +28,3 @@ def dashboard():
 @home.route('/projects')
 def projects():
     return render_template('projects.html')
-
