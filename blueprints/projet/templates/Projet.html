@@ -1,0 +1,235 @@
+{% extends "index.html" %}
+{% block title%}
+Creation de projet
+{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/CreationDeProjet.css') }}">
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div id="flash-message" class="items-center fixed top-20 left-1/2 -translate-x-1/2 text-white bg-green-600 p-4 rounded-lg text-xl shadow-lg z-1000">
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+
+<div class="flex w-full mt-4 gap-4">
+    <!-- Tableau -->
+    <div class="w-3/4">
+        <table class="w-full bg-[#00040D] border-2 border-[#253da5] rounded-lg text-white border-separate border-spacing-0">
+            <thead>
+                <tr>
+                    <th class="p-4 text-center text-xl">Id</th>
+                    <th class="p-4 text-center text-xl">Nom</th>
+                    <th class="p-4 text-center text-xl">Status</th>
+                    <th class="p-4 text-center text-xl">Date de création</th>
+                    <th class="p-4 text-center text-xl">Client</th>
+                    <th class="p-4 text-center text-xl">Avance</th>
+                    <th class="p-4 text-center text-xl">Intervenants</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for elt in ListeProjet %}
+                <tr class="border border-[#253da5] hover:bg-[#101b4d]">
+                    <td class="p-4 text-center">{{ elt[0] }}</td>
+                    <td class="p-4 text-center">{{ elt[1] }}</td>
+                    <td class="p-4 text-center">{% if elt[2]==0 %}En cours{% else %}Terminé{% endif %}</td>
+                    <td class="p-4 text-center">{{ elt[3] }}</td>
+                    <td class="p-4 text-center">{{ elt[4] }}</td>
+                    <td class="p-4 text-center">{{ elt[5]|round(1) }}%</td>
+                    <td class="p-4 text-center">{{ elt[6] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Boutons -->
+    <div class="w-1/4 flex flex-col space-y-4">
+        <button onclick="openPopup('creationprojet')" class="text-2xl text-center text-white bg-[#00040D] border-2 border-[#253da5] hover:bg-[#0a1128] p-4 rounded-lg mt-8 w-auto cursor-pointer">Création de projet</button>
+        <button onclick="openPopup('suppressionprojet')" class="text-2xl text-center text-white bg-[#00040D] border-2 border-[#253da5] hover:bg-[#0a1128] p-4 rounded-lg mt-8 w-auto cursor-pointer">Supprimer un projet</button>
+        <button onclick="openPopup('modifierprojet')" class="text-2xl text-center text-white bg-[#00040D] border-2 border-[#253da5] hover:bg-[#0a1128] p-4 rounded-lg mt-8 w-auto cursor-pointer">Modifier le projet</button>
+    </div> 
+</div>
+
+
+<!-- Popup pour choisir le projet à modifier (je vais utiliser du js car les facons de le faire en html son trop complique si je veux rester sur la meme page avec le meme systeme que le reste)-->
+<div id="modifierprojet" class="popup-overlay hidden">
+    <div class="popup-content relative">
+        <button onclick="closePopup('modifierprojet')" class="absolute top-4 right-5 text-gray-400 text-4xl font-bold cursor-pointer">&times;</button>
+        <h2 class="text-white text-3xl mb-6">Modifier un projet</h2>
+        <p class="text-white text-xl mb-4">Sélectionnez un projet :</p>
+        <select id="select-projet-modifier" class="text-white text-xl border-2 border-solid border-[#253da5] p-2 rounded-lg w-full bg-[#00040D]">
+            {% for p in ListeProjet %} 
+                <option value="{{ p[0] }}">{{ p[1] }}</option>
+            {% endfor %}
+        </select>
+        <button onclick="ouvrirModifierProjet()" class="mt-4 text-2xl text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-4 rounded-lg w-full">
+            Modifier
+        </button>
+    </div>
+</div>
+
+
+
+<!-- Popup Modification-->
+{% if IdProjet is defined %}
+<div id="ModificationProjet" class="popup-overlay hidden">
+    <div class="popup-content relative">
+        <button onclick="closePopup('ModificationProjet')" class="absolute top-4 right-5 text-gray-400 text-4xl font-bold text-gray-400 hover:text-[#253da5] transition-colors cursor-pointer bg-transparent border-none">&times;</button>
+        <h2 class="text-white text-3xl mb-6">Modifier le projet</h2>
+
+        <form method="POST" action="{{ url_for('projet.ModificationProjet', IdProjet=IdProjet) }}" class="text-white bg-[#00040D] rounded-b-lg text-center space-y-6">
+            {{ modifyform.hidden_tag() }}
+
+            <p>
+                {{ modifyform.nomP.label(class="text-white text-2xl mt-10") }}<br>
+                {{ modifyform.nomP(size=40, class="border-2 border-solid border-[#253da5] rounded-lg mt-5 w-70 text-white p-2") }}
+            </p>
+            <br>
+            <p>
+                {{ modifyform.Status.label(class="text-white text-2xl mt-10") }}
+                <br>
+                {{ modifyform.Status(size=2, class="text-white text-xl border-2 border-solid border-[#253da5] p-2 rounded-lg mt-5 w-auto bg-[#00040D]") }}
+            </p>
+            <br>
+            <p>
+                {{ modifyform.start_date.label(class="text-white text-2xl mt-10") }}<br>
+                {{ modifyform.start_date(size=40, class="text-white text-xl border-2 border-solid border-[#253da5] p-2 rounded-lg text-white mt-5 w-50 bg-[#00040D] [color-scheme:dark]") }}
+            </p>
+            <br>
+            <p>
+                {{ modifyform.IdClient.label(class="text-white text-2xl mt-10") }}<br>
+                {{ modifyform.IdClient(class="text-white text-xl border-2 border-solid border-[#253da5] p-2 rounded-lg mt-5 w-auto bg-[#00040D]") }}
+            </p>
+            <br>
+            <p>
+                {{ modifyform.IdIntervenant.label(class="text-white text-2xl mt-10") }}<br>
+                {{ modifyform.IdIntervenant(class="text-white text-xl border-2 border-solid border-[#253da5] p-2 rounded-lg mt-5 w-auto bg-[#00040D] max-h-60 overflow-y-auto list-none") }}
+            </p>
+            <p>{{ modifyform.submit(class="text-2xl text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-4 rounded-lg mt-4 w-auto cursor-pointer") }}</p>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+
+
+<!-- Popup Suppression -->
+<div id="suppressionprojet" class="popup-overlay hidden">
+    <div class="popup-content relative">
+        <button onclick="closePopup('suppressionprojet')" class="absolute top-4 text-gray-400 right-5 text-4xl font-bold text-gray-400 hover:text-[#253da5] transition-colors cursor-pointer bg-transparent border-none">&times;</button>
+        <h2 class="text-white text-3xl mb-6">Supprimer un projet</h2>
+        <form method="POST" action="{{ url_for('projet.SuppressionProjet') }}" class="text-white bg-[#00040D] rounded-b-lg text-center space-y-6">
+            {{ deleteform.hidden_tag() }}
+            <p>
+                {{ deleteform.IdProjet.label(class="text-white text-2xl mt-10") }}<br>
+                {{ deleteform.IdProjet(class="text-white text-xl border-2 border-solid border-[#253da5] p-2 rounded-lg mt-5 w-auto bg-[#00040D]") }}
+            </p>
+            <p>{{ deleteform.submit(class="text-2xl text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-4 rounded-lg mt-4 w-auto cursor-pointer" ) }}</p>
+        </form>
+    </div>
+</div>
+
+<!-- Popup Création -->
+<div id="creationprojet" class="popup-overlay hidden">
+    <div class="popup-content relative"> 
+        <button onclick="closePopup('creationprojet')" class="absolute top-4 right-5 text-4xl font-bold text-gray-400 hover:text-[#253da5] transition-colors cursor-pointer bg-transparent border-none">&times;</button>
+        <h2 class="text-white text-3xl mb-6">Créer un projet</h2>
+        <form method="POST" action="{{ url_for('projet.CreationDeProjet') }}" class="text-white bg-[#00040D] rounded-b-lg text-center space-y-6">
+        {{ form.hidden_tag() }}
+
+            <p>
+                {{ form.nomP.label(class="text-white text-2xl mt-10") }}<br>
+                {{ form.nomP(size=40,class="border-2 border-solid border-[#253da5] rounded-lg mt-5 w-70 text-white p-2") }}
+            </p>
+                <br>
+            <p>
+                {{ form.Status.label(class="text-white text-2xl mt-10") }}<br>
+                {{ form.Status(size=2,class="text-white text-xl border-2 border-solid border-[#253da5] p-2 rounded-lg mt-5 w-auto bg-[#00040D]") }}
+            </p>
+                <br>
+            <p>
+                {{ form.start_date.label(class="text-white text-2xl mt-10") }}<br>
+                {{ form.start_date(size=40,class="text-white text-xl border-2 border-solid border-[#253da5] p-2 rounded-lg text-white mt-5 w-50 bg-[#00040D] [color-scheme:dark]") }}
+            </p>
+            <br>
+            <p>
+                {{ form.IdClient.label(class="text-white text-2xl mt-10") }}<br>
+                {{ form.IdClient(class="text-white text-xl border-2 border-solid border-[#253da5] p-2 rounded-lg mt-5 w-auto bg-[#00040D]") }}
+            </p>
+            <br>
+            <p>
+                {{ form.IdIntervenant.label(class="text-white text-2xl mt-10") }}<br>
+                {{ form.IdIntervenant(class="text-white text-xl border-2 border-solid border-[#253da5] p-2 mx-auto rounded-lg mt-5 w-64 max-h-60 overflow-y-auto list-none") }}
+
+            </p>
+        <p>{{ form.submit(class="text-2xl text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-4 rounded-lg mt-4 w-auto cursor-pointer" ) }}</p>
+    </form>
+</div>
+</div>
+
+
+
+
+<script>
+    function openPopup(id) {
+        document.getElementById(id).classList.add('active');
+        document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closePopup(id) {
+        document.getElementById(id).classList.remove('active');
+        document.getElementById(id).classList.add('hidden');
+    }
+    function ouvrirModifierProjet() {
+        const select = document.getElementById('select-projet-modifier');
+        const IdProjet = select.value;
+        window.location.href = `/projet/modifier/${IdProjet}`;
+    }
+
+    {% if PopUpCible %}
+    openPopup('{{ PopUpCible }}');
+    {% endif %}
+
+
+</script>
+
+<style>
+    .popup-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0, 0, 0, 0.9);
+        align-items: center;
+        justify-content: center;
+        z-index: 50;
+    }
+    .popup-overlay.active {
+        display: flex;
+    }
+    .popup-content {
+        background-color: #00040D;
+        border-radius: 12px;
+        width: 30%;
+        height: auto;
+        box-shadow: 0 20px 60px #0a228e;
+        border: 2px solid #253da5;
+        text-align: center;
+        padding: 2%;
+        z-index: 51;
+        overflow-y: auto;
+        max-height: 90vh;
+        max-width: 900px;
+        width: 80%;
+    }
+</style>
+
+{% endblock %}

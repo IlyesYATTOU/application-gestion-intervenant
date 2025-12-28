@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Création d'un intervenant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/font.css') }}">
+</head>
+
+<body>
+
+<h1>Formulaire de création de compte intervenant</h1>
+
+<fieldset>
+    <legend>Informations à inscrire</legend>
+
+    <form action="/submit_intervenant" method="post">
+
+        <label>Nom de l'intervenant :</label><br>
+        <input type="text" name="nom" value="{{ nom }}" required><br><br>
+
+        <label>Email :</label><br>
+        <input type="email" name="email" value="{{ email }}" required><br><br>
+
+        <label>Compétences :</label><br>
+        <div id="competences-container">
+            <div class="competence-item">
+                <select name="competence_id" required>
+                    <option value="">-- Sélectionner --</option>
+                    {% for c in competences %}
+                        <option value="{{ c.IdCompetence }}">{{ c.nom }}</option>
+                    {% endfor %}
+                </select>
+                <input type="number" name="niveau" min="0" max="10" placeholder="Niveau (0-10)" required>
+                <button type="button" onclick="removeCompetence(this)">Supprimer</button>
+            </div>
+        </div>
+        <button type="button" onclick="addCompetence()">Ajouter une compétence</button><br><br>
+
+        <input type="hidden" name="action" value="formulaire">
+
+        <input type="submit" value="Envoyer le formulaire">
+    </form>
+
+    <hr>
+
+    <p><strong>Votre compétence n'apparaît pas ? Créez-la :</strong></p>
+
+    <form action="/ajout_competence" method="post">
+
+        <input type="text" name="new_competence"
+               placeholder="Ex : Python, Réseaux..." required>
+
+        <!-- On stocke les données pour les garder -->
+        <input type="hidden" name="nom" value="{{ nom }}">
+        <input type="hidden" name="email" value="{{ email }}">
+
+        <br><br>
+        <input type="submit" value="Ajouter la compétence">
+    </form>
+
+</fieldset>
+
+<br>
+
+<input type="button" value="Retour à l'accueil"
+       onclick="window.location.href='/'">
+
+{% with messages = get_flashed_messages() %}
+    {% if messages %}
+        <ul>
+        {% for message in messages %}
+            <li>{{ message }}</li>
+        {% endfor %}
+        </ul>
+    {% endif %}
+{% endwith %}
+
+<script>
+function addCompetence() {
+    const container = document.getElementById('competences-container');
+    const newItem = document.createElement('div');
+    newItem.className = 'competence-item';
+    newItem.innerHTML = `
+        <select name="competence_id" required>
+            <option value="">-- Sélectionner --</option>
+            {% for c in competences %}
+                <option value="{{ c.IdCompetence }}">{{ c.nom }}</option>
+            {% endfor %}
+        </select>
+        <input type="number" name="niveau" min="0" max="10" placeholder="Niveau (0-10)" required>
+        <button type="button" onclick="removeCompetence(this)">Supprimer</button>
+    `;
+    container.appendChild(newItem);
+}
+
+function removeCompetence(button) {
+    button.parentElement.remove();
+}
+</script>
+
+</body>
+</html>

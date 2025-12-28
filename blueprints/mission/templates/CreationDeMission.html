@@ -1,0 +1,58 @@
+{% extends "index.html" %}
+{% block title%}
+Creation de mission
+{% endblock %}
+
+{% block content %}
+
+<div id='creationprojet' class="p-2">
+        <form method="POST" class="mx-auto w-full max-w-2xl text-white bg-[#00040D] p-4 rounded-b-lg text-center space-y-6">
+        {{ form.hidden_tag() }} 
+            <p class = "text-center text-4xl font-bold mt-4">
+                Creation de mission
+            </p>
+            <p>
+                {{ form.Client.label(class="text-white font-bold text-2xl mt-10 p-2") }}<br>
+                {{ form.Client(class="border-2 border-solid border-[#253da5] rounded-lg mt-5 w-70 text-white p-2 bg-[#00040D]") }}
+            </p>
+            <p>
+                {{ form.Titre.label(class="text-white font-bold text-2xl mt-10 p-2") }}<br>
+                {{ form.Titre(size=40,class="border-2 border-solid border-[#253da5] rounded-lg mt-5 w-70 text-white p-2") }}
+            </p>
+                <br>
+            <p>
+                {{ form.Description.label(class="text-white font-bold text-2xl mt-10") }}<br>
+                {{ form.Description(size=40,class="border-2 border-solid border-[#253da5] rounded-lg mt-5 w-70 text-white p-2") }}
+            </p>
+                <br>
+            <p>
+                {{ form.ChargeHoraire.label(class="text-white font-bold text-2xl mt-10") }}<br>
+                {{ form.ChargeHoraire(size=40,class="border-2 border-solid border-[#253da5] rounded-lg mt-5 w-70 text-white p-2") }}
+            </p>
+                <br>
+            
+            {{ form.CompetencesRequises.label(class="text-white font-bold text-2xl mt-10") }}<br>
+            <div id="competences-requises">
+            {% for subfield in form.CompetencesRequises %}
+                <div class="competence-entry">
+                    {{ subfield.form.nom.label(class="text-white font-bold text-xl mt-5") }}
+                    {{ subfield.form.nom(class="text-white text-xl border-2 border-solid border-[#253da5] p-2 rounded-lg mt-2 w-auto bg-[#00040D]") }}
+                    <br>
+                    {{ subfield.form.note.label(class="text-white font-bold text-xl mt-5") }}
+                    {{ subfield.form.note(class="text-white text-xl border-2 border-solid border-[#253da5] p-2 rounded-lg mt-2 w-auto bg-[#00040D]") }}
+                </div>
+            {% endfor %}
+            </div>
+        
+            <button type="button" id="Ajouter-competence" class="text-sm text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-4 rounded-lg mt-4 w-auto cursor-pointer"> Ajouter une competences</button>
+            <script src="{{ url_for('static', filename='js/ajout_competence.js') }}"></script>       
+                <br>
+            <p>
+                {{ form.Deadline.label(class="text-white text-2xl mt-10") }}<br>
+                {{ form.Deadline(size=40,class="text-white text-xl border-2 border-solid border-[#253da5] p-2 rounded-lg text-white mt-5 w-50 bg-[#00040D] [color-scheme:dark]") }}
+            </p>
+        <p>{{ form.submit(class="text-2xl text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-4 rounded-lg mt-4 w-auto cursor-pointer" ) }}</p>
+    </form>
+</div>
+
+{% endblock %}

@@ -1,0 +1,553 @@
+import csv
+from io import TextIOWrapper
+from flask import Blueprint, jsonify, request
+from blueprints.db import get_db
+
+
+api = Blueprint('api', __name__, template_folder='templates', url_prefix='/api')
+
+@api.route('/projet/intervenant', methods=['POST'])
+def ApiAjoutIntervenantProjet():
+    data = request.get_json()
+
+    db = get_db()
+    c = db.cursor()
+    c.execute(
+        """
+        INSERT INTO Intervention (IdProjet, IdIntervenant)
+        VALUES (?, ?)
+        """,
+        (data['IdProjet'], data['IdIntervenant'])
+    )
+    db.commit()
+
+    return {'message': 'Intervenant ajouté au projet'}, 201
+
+@api.route('/projets', methods=['POST'])
+def ApiCreationProjet():
+    data = request.get_json() #recupere les donne en json 
+
+    nom = data.get('nom')
+    nom_commanditaire = data.get('nomCommanditaire')
+    status = int(data.get('status'))
+    start  = data.get('start_date')
+    client_id = data.get('client_id')
+    intervenants = data.get('intervenants')
+    
+    try:
+        db = get_db()
+        c = db.cursor()
+        c.execute("INSERT INTO Projet (NomProjet, Status, DateDeCreation, IdClient) VALUES (?, ?, ?, ?)",(nom, status, start, client_id))
+        
+        projet_id = c.lastrowid
+        
+        if intervenants:
+            for intervenant_id in intervenants:
+                c.execute("INSERT INTO Intervention (IdProjet, IdIntervenant) VALUES (?, ?)", (projet_id, intervenant_id))
+        
+        db.commit()
+        return {'message': 'Projet ajouté'}, 201
+    
+
+    except Exception as e:
+        db.rollback()
+        return {'erreur de base de donnees': str(e)}, 400
+
+
+@api.route('/projet', methods=['GET'])
+def ApiRecuperationInfoProjet():
+    db = get_db()
+    c = db.cursor()
+    c.execute("""
+        SELECT 
+        p.IdProjet,
+        p.NomProjet,
+        p.Status,
+        p.DateDeCreation,
+        COALESCE(c.NomClient, 'Pas de client'),
+        CASE 
+        WHEN COUNT(k.IdJalons) = 0 THEN 0 
+        ELSE SUM(k.StatusJalons)*100.0/COUNT(k.IdJalons) 
+        END,
+        COALESCE(
+        (SELECT
+        GROUP_CONCAT(i.NomIntervenant || ' ' || i.PrenomIntervenant, ', ') 
+        FROM Intervention inv 
+        JOIN Intervenant i ON inv.IdIntervenant = i.IdIntervenant 
+        WHERE inv.IdProjet = p.IdProjet),
+        'Pas d''intervenant')
+        FROM Projet p
+        LEFT JOIN Client c ON p.IdClient = c.IdClient
+        LEFT JOIN Kanban k ON p.IdProjet = k.IdProjet
+        GROUP BY p.IdProjet
+    """)
+    data = c.fetchall()
+    return jsonify(data), 200
+
+
+@api.route('/projet/details/<int:IdProjet>', methods=['GET'])
+def ApiRecuperationInfoProjetDetails(IdProjet):
+    db = get_db()
+    c = db.cursor()
+
+    c.execute(
+        """
+        SELECT IdProjet, NomProjet, Status, DateDeCreation, IdClient
+        FROM Projet
+        WHERE IdProjet = ?
+        """,
+        (IdProjet,),
+    )
+    projet = c.fetchone()
+    if projet is None:
+        return jsonify([]), 404
+
+    c.execute(
+        """
+        SELECT IdIntervenant
+        FROM Intervention
+        WHERE IdProjet = ?
+        """,
+        (IdProjet,),
+    )
+    intervenants = [row[0] for row in c.fetchall()]
+
+    data = [projet[0], projet[1], projet[2], projet[3], projet[4], intervenants]
+    return jsonify(data), 200
+
+
+@api.route('/projet/modifier/<int:IdProjet>', methods=['PUT'])
+def ApiModificationProjet(IdProjet):
+    data = request.get_json()
+    nom = data.get('nom')
+    status = data.get('status')
+    start = data.get('start_date')
+    client_id = data.get('client_id')
+    intervenants = data.get('intervenants')
+
+    try:
+        db = get_db()
+        c = db.cursor()
+
+        c.execute(
+            """
+            UPDATE Projet
+            SET NomProjet = ?, Status = ?, DateDeCreation = ?, IdClient = ?
+            WHERE IdProjet = ?
+            """,
+            (nom, int(status), start, int(client_id), IdProjet),
+        )
+
+        c.execute("DELETE FROM Intervention WHERE IdProjet = ?", (IdProjet,))
+        for intervenant_id in intervenants:
+            c.execute(
+                "INSERT INTO Intervention (IdProjet, IdIntervenant) VALUES (?, ?)",
+                (IdProjet, int(intervenant_id)),
+            )
+
+        db.commit()
+        return {'message': 'Projet modifié'}, 200
+
+    except Exception as e:
+        db.rollback()
+        return {'erreur bdd': str(e)}, 400
+
+
+
+@api.route('/clientsliste', methods=['GET'])
+def ApiRecuperationClients():
+    db = get_db()
+    c = db.cursor()
+    c.execute("""
+              SELECT IdClient, NomClient
+              FROM Client
+              """)
+    data = c.fetchall()
+    db.commit()
+    return jsonify(data), 200
+
+@api.route('/intervenantsliste', methods=['GET'])
+def ApiRecuperationListeIntervenants():
+    db = get_db()
+    c = db.cursor()
+    c.execute("SELECT IdIntervenant, NomIntervenant, PrenomIntervenant FROM Intervenant")
+    data = c.fetchall()
+    return jsonify(data), 200
+
+
+
+@api.route('/clients', methods=['GET'])
+def ApiRecuperationClientProjetAvancement():
+
+
+    db = get_db()
+    c = db.cursor() #cf web 
+    c.execute("""SELECT
+            c.NomClient,
+            COALESCE(p.NomProjet, 'Pas de projet'),
+            CASE 
+            WHEN COUNT(k.IdJalons) = 0 THEN 0 
+            ELSE SUM(k.StatusJalons)*100.0/COUNT(k.IdJalons) 
+            END 
+            FROM Client AS c LEFT JOIN Projet AS p ON p.IdClient = c.IdClient 
+            LEFT JOIN Kanban AS k ON k.IdProjet = p.IdProjet 
+            GROUP BY p.IdProjet, c.NomClient, p.NomProjet
+              """)
+
+    data = c.fetchall() #recupere les lignes de la commande sql dans c 
+    db.commit() #commmit ca enregistre les changements dans la bdd (useless ici mais je prends l'habitude)
+    return jsonify(data), 200  #200 c ok (jsonify fait ce que tu penses) (je dois remettre le 200 quand j'aurais deja fait marche sans) 
+
+    #btw ici ca me retourne une liste de liste du genre : 
+    #[ 
+    #    ['nom' 'prenom' 'commanditaire'],
+    #]
+
+
+@api.route('/projets', methods=['GET'])
+def ApiAfficherProjets():
+    db = get_db()
+    c = db.cursor()
+    c.execute("""
+        SELECT p.IdProjet, p.NomProjet, p.Status, p.IdClient, cl.NomClient, p.DateDeCreation
+        FROM Projet p
+        LEFT JOIN Client cl ON p.IdClient = cl.IdClient
+        ORDER BY p.IdProjet DESC
+    """)
+
+    # On récupère aussi le nom du client pour afficher le bon commanditaire
+    projets = c.fetchall()
+    db.close()
+    projets_list = []
+    for projet in projets:
+        projets_list.append({
+            'IdProjet': projet[0],
+            'NomProjet': projet[1],
+            'Status': projet[2],
+            'IdClient': projet[3],
+            'NomClient': projet[4],
+            'DateDeCreation': projet[5]
+        })
+        
+    return jsonify(projets_list)
+
+
+@api.route('/kanban/<int:id_projet>', methods=['GET'])
+def ApiKanbanProjet(id_projet):
+    db = get_db()
+    c = db.cursor()
+    
+    # On cherche les informations importantes du projet
+    c.execute("""
+        SELECT p.IdProjet, p.NomProjet, p.Status, p.IdClient, cl.NomClient, p.DateDeCreation
+        FROM Projet p
+        LEFT JOIN Client cl ON p.IdClient = cl.IdClient
+        WHERE p.IdProjet = ?
+    """, (id_projet,))
+    projet_info = c.fetchone()
+    
+    # On cherche les informations importantes des jalons du projet
+    c.execute("""
+        SELECT NomJalons, StatusJalons, DatePrevue, IdJalons
+        FROM kanban
+        WHERE IdProjet = ?
+        ORDER BY StatusJalons ASC, DatePrevue ASC
+    """, (id_projet,))
+    jalons = c.fetchall()
+    db.close()
+    
+    # On fait 3 listes différentes selon le statut
+    jalons_par_statut = {
+        'a_faire': [],
+        'en_cours': [],
+        'termine': []
+    }
+    
+    for jalon in jalons:
+        status_value = jalon[1]
+        
+        jalon_dict = {
+            'NomJalons': jalon[0],
+            'StatusJalons': status_value,
+            'DatePrevue': jalon[2],
+            'IdJalons': jalon[3]
+        }
+        
+        if status_value == 0:
+            jalons_par_statut['a_faire'].append(jalon_dict)
+        elif 0 < status_value < 1:
+            jalons_par_statut['en_cours'].append(jalon_dict)
+        elif status_value == 1: 
+            jalons_par_statut['termine'].append(jalon_dict)
+    
+    projet_dict = None
+    if projet_info:
+        projet_dict = {
+            'IdProjet': projet_info[0],
+            'NomProjet': projet_info[1],
+            'Status': projet_info[2],
+            'IdClient': projet_info[3],
+            'NomClient': projet_info[4],
+            'DateDeCreation': projet_info[5]
+        }
+    
+    return jsonify({'projet': projet_dict, 'jalons': jalons_par_statut}), 200
+
+
+@api.route('/jalon/<int:id_jalon>', methods=['GET'])
+def ApiGetJalon(id_jalon):
+    db = get_db()
+    c = db.cursor()
+    c.execute("SELECT IdJalons, NomJalons, StatusJalons, DatePrevue, IdProjet FROM kanban WHERE IdJalons = ?", (id_jalon,))
+    jalon = c.fetchone()
+    db.close()
+    
+    if jalon:
+        jalon_dict = {
+            'IdJalons': jalon[0],
+            'NomJalons': jalon[1],
+            'StatusJalons': jalon[2],
+            'DatePrevue': jalon[3],
+            'IdProjet': jalon[4]
+        }
+        return jsonify(jalon_dict), 200
+    else:
+        return {'erreur': 'Jalon non trouvé'}, 404
+
+
+@api.route('/jalon/edit/<int:id_jalon>', methods=['POST'])
+def ApiModifierJalon(id_jalon):
+    data = request.get_json()
+    nom = data.get('nom')
+    status = data.get('status')
+    date = data.get('date')
+    
+    if status == '0':
+        status_jalons = 0.0
+    elif status == '1':
+        status_jalons = 1.0
+    elif status == 'en_cours':
+        avancement_pct = data.get('avancement')
+        if avancement_pct:
+            status_jalons = int(avancement_pct) / 100.0
+        else:
+            status_jalons = 0.5
+    else:
+        status_jalons = 0.0
+    
+    try:
+        db = get_db()
+        c = db.cursor()
+        c.execute("""
+            UPDATE kanban
+            SET NomJalons = ?, StatusJalons = ?, DatePrevue = ?
+            WHERE IdJalons = ?
+        """, (nom, status_jalons, date, id_jalon))
+        db.commit()
+        
+        c.execute("SELECT IdProjet FROM kanban WHERE IdJalons = ?", (id_jalon,))
+        projet_id = c.fetchone()[0]
+        db.close()
+        
+        return {'message': 'Jalon modifié', 'IdProjet': projet_id}, 200
+    except Exception as e:
+        db.rollback()
+        return {'erreur de base de donnees': str(e)}, 400
+
+
+@api.route('/jalon/delete/<int:id_jalon>', methods=['DELETE'])
+def ApiSupprimerJalon(id_jalon):
+    try:
+        db = get_db()
+        c = db.cursor()
+        
+        c.execute("SELECT IdProjet FROM kanban WHERE IdJalons = ?", (id_jalon,))
+        result = c.fetchone()
+        projet_id = result[0] if result else None
+        
+        c.execute("DELETE FROM kanban WHERE IdJalons = ?", (id_jalon,))
+        db.commit()
+        db.close()
+        
+        if projet_id:
+            return {'message': 'Jalon supprimé', 'IdProjet': projet_id}, 200
+        else:
+            return {'erreur': 'Jalon non trouvé'}, 404
+    except Exception as e:
+        db.rollback()
+        return {'erreur de base de donnees': str(e)}, 400
+
+
+@api.route('/jalon/create/<int:id_projet>', methods=['POST'])
+def ApiCreerJalon(id_projet):
+    data = request.get_json()
+    nom = data.get('nom')
+    date = data.get('date')
+    status = data.get('status')
+    
+    if status == '0':
+        status_jalons = 0.0
+    elif status == '1':
+        status_jalons = 1.0
+    elif status == 'en_cours':
+        avancement_pct = data.get('avancement')
+        if avancement_pct:
+            status_jalons = int(avancement_pct) / 100.0
+        else:
+            status_jalons = 0.5
+    else:
+        status_jalons = 0.0
+    
+    try:
+        db = get_db()
+        c = db.cursor()
+        c.execute("""
+            INSERT INTO kanban (NomJalons, StatusJalons, DatePrevue, IdProjet)
+            VALUES (?, ?, ?, ?)
+        """, (nom, status_jalons, date, id_projet))
+        db.commit()
+        db.close()
+        
+        return {'message': 'Jalon créé', 'IdProjet': id_projet}, 201
+    except Exception as e:
+        db.rollback()
+        return {'erreur de base de donnees': str(e)}, 400
+
+
+@api.route('/projet/<int:IdProjet>', methods=['DELETE'])
+def ApiSuppressionProjet(IdProjet):
+    try:
+        db = get_db()
+        c = db.cursor()
+        c.execute("DELETE FROM Projet WHERE IdProjet = ?", (IdProjet,))
+        db.commit()
+        return {'message': 'Projet supprimé'}, 200
+    except Exception as e:
+        db.rollback()
+        return {'erreur': str(e)}, 400
+
+
+@api.route('/Mission/<int:IdMission>', methods=['GET']) #Recupere les infos sur une mission
+def ApiRecuperationInfoSurMission(IdMission):
+    db = get_db()
+    c = db.cursor() 
+    c.execute("""
+        SELECT TitreMission, DescriptionMission, Deadline, ChargeHoraire, 
+            Competences.IdCompetence, Note, Nom
+        FROM Mission
+        JOIN CompetencesRequises ON Mission.IdMission = CompetencesRequises.IdMission
+        JOIN Competences ON CompetencesRequises.IdCompetence = Competences.IdCompetence
+        WHERE Mission.IdMission = ?
+    """, (IdMission,))
+    data = c.fetchall()
+    db.commit()
+    return jsonify(data), 200
+#FAIRE TRES ATTENTION LE FETCHALL RENVOIE PLUSIEURS FOIS LES MEME INFO QUAND IL Y A PLUSIEURS COMPETENCES
+#DONC IL FAUT FAIRE ATTENTION A CETTE API
+
+#Voici un exemple de l'output
+#[
+#    [
+#        "Développement Application Mobile",
+#        "Créer une application de suivi de projet sous React Native.",
+#        "2026-03-01",
+#        35,
+#        6,
+#        "8",
+#        "React Native"
+#    ],
+#    [
+#        "Développement Application Mobile",
+#        "Créer une application de suivi de projet sous React Native.",
+#        "2026-03-01",
+#        35,
+#        8,
+#        "7",
+#        "JavaScript"
+#    ]
+#]
+
+@api.route('/Intervenants', methods=['GET'])
+def ApiRecuperationIntervenants():
+    db = get_db()
+    c = db.cursor()
+
+    c.execute("""
+        SELECT i.IdIntervenant, i.NomIntervenant, i.PrenomIntervenant, i.TempsAConsacrer, i.EmailIntervenant,
+               comp.Nom, ci.Note
+        FROM Intervenant AS i
+        LEFT JOIN CompetencesIntervenant AS ci ON i.IdIntervenant = ci.IdIntervenant
+        LEFT JOIN Competences AS comp ON ci.IdCompetence = comp.IdCompetence
+    """)
+    data = c.fetchall()
+    return jsonify(data), 200
+
+
+
+
+
+@api.route('/mission', methods=['GET'])
+def ApiRecuperationListeMission():
+    db = get_db()
+    c = db.cursor()
+    c.execute("""
+              SELECT IdMission, TitreMission
+              FROM Mission
+              """)
+    data = c.fetchall()
+    db.commit()
+    return jsonify(data), 200
+@api.route('/api/upload', methods=['POST'])
+def ApiUpload(file):
+
+    try:
+        file.stream.seek(0)
+        wrapper = TextIOWrapper(file.stream, encoding="utf-8", newline="")
+        csv.Sniffer().sniff(wrapper.read(2048))
+        # IMPORTANT
+        file.stream.seek(0)
+        message = ApiInsertCSV(file.stream)
+        return message
+    except Exception as e:
+        return jsonify({"error": True, "message": str(e)}), 400
+        
+def ApiInsertCSV(file):
+    headers = ["nomclient", "prenomclient", "emailclient", "secteurclient"]
+    delimiter = ";"
+    db = get_db()
+    c = db.cursor()
+    try:
+        wrapper = TextIOWrapper(file, encoding="utf-8", newline="")
+        reader = csv.DictReader(wrapper, delimiter=delimiter)
+        reader.fieldnames = [h.strip().lstrip("\ufeff").lower() for h in reader.fieldnames] 
+        if reader.fieldnames != headers:
+            raise ValueError(f"Entêtes invalides : {reader.fieldnames}")
+        c.execute("SELECT EmailClient FROM Client")
+        existing_emails = {row[0].lower() for row in c.fetchall()}
+        for line_num, row in enumerate(reader, start=2):
+            nom = row["nomclient"].strip().lower()
+            prenom = row["prenomclient"].strip().lower()
+            email = row["emailclient"].strip().lower()
+            secteur = row["secteurclient"].strip().lower()
+            if email in existing_emails:
+                continue
+            c.execute("INSERT INTO Client (NomClient, PrenomClient, EmailClient, SecteurClient) VALUES (?, ?, ?, ?)",(nom, prenom, email, secteur))
+            existing_emails.add(email)
+        db.commit()
+        c.close()
+        return jsonify({"success": True, "message": "Import réussi"}), 201
+    except Exception as e:
+        db.rollback()
+        return jsonify({"error":True,"message": str(e)}), 400
+    
+def ApiExport():
+    db = get_db()
+    c = db.cursor()
+    c.execute("SELECT NomClient, PrenomClient, EmailClient, SecteurClient FROM Client")
+    rows = c.fetchall()
+    with open('client.csv','w',newline='', encoding="utf-8") as f:
+        writer=csv.writer(f, delimiter=';')
+        writer.writerow([i[0] for i in c.description])
+        writer.writerows(rows)
+    c.close()
+    return jsonify({'success':True}),201

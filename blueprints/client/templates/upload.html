@@ -1,0 +1,28 @@
+{% extends "index.html" %}
+{% block title%}
+File upload
+{% endblock %}
+
+{% block content%}
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="text-white p-2 ml-3 bg-[#253da5]">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+<h1 class="text-white ml-2 mt-2 text-2xl" p-2>File upload</h1><br>
+<form method="POST" action="{{ url_for('client.file_upload') }}" enctype="multipart/form-data">
+    <input class="text-white rounded-lg p-2 ml-3 text-xl bg-[#253da5]" type="file" name="file" accept=".csv">
+    <input class="text-white rounded-lg p-2 ml-5 text-xl bg-[#253da5]" type="submit" value="Upload File">
+</form>
+
+<br><br><br>
+
+<h1 class="text-white ml-2 mt-2 text-2xl" p-2>Download database</h1><br>
+<a href="{{ url_for('client.file_import')}}" class="text-white rounded-lg p-2 ml-5 text-xl bg-[#253da5]">Download</a>
+{%endblock%}
