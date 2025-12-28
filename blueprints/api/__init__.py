@@ -43,9 +43,7 @@ def ApiRecuperationClientProjetAvancement():
 
 @api.route('/api/upload', methods=['POST'])
 def ApiUpload(file):
-    file = request.files.get("file")
-    if not file:
-        return jsonify({"error": "Aucun fichier"}), 400
+
     try:
         file.stream.seek(0)
         wrapper = TextIOWrapper(file.stream, encoding="utf-8", newline="")
@@ -55,10 +53,10 @@ def ApiUpload(file):
         message = ApiInsertCSV(file.stream)
         return message
     except Exception as e:
-        return jsonify({"error": str(e)}), 400
-    
+        return jsonify({"error": True, "message": str(e)}), 400
+        
 def ApiInsertCSV(file):
-    headers = ["nom", "prenom", "email", "secteur"]
+    headers = ["nomclient", "prenomclient", "emailclient", "secteurclient"]
     delimiter = ";"
     db = get_db()
     c = db.cursor()
@@ -71,26 +69,20 @@ def ApiInsertCSV(file):
         c.execute("SELECT EmailClient FROM Client")
         existing_emails = {row[0].lower() for row in c.fetchall()}
         for line_num, row in enumerate(reader, start=2):
-            nom = row["nom"].strip().lower()
-            prenom = row["prenom"].strip().lower()
-            email = row["email"].strip().lower()
-            secteur = row["secteur"].strip().lower()
+            nom = row["nomclient"].strip().lower()
+            prenom = row["prenomclient"].strip().lower()
+            email = row["emailclient"].strip().lower()
+            secteur = row["secteurclient"].strip().lower()
             if email in existing_emails:
                 continue
-            c.execute(
-                """
-                INSERT INTO Client (NomClient, PrenomClient, EmailClient, SecteurClient)
-                VALUES (?, ?, ?, ?)
-                """,
-                (nom, prenom, email, secteur)
-            )
+            c.execute("INSERT INTO Client (NomClient, PrenomClient, EmailClient, SecteurClient) VALUES (?, ?, ?, ?)",(nom, prenom, email, secteur))
             existing_emails.add(email)
         db.commit()
         c.close()
-        return jsonify({"success": True}), 201
+        return jsonify({"success": True, "message": "Import réussi"}), 201
     except Exception as e:
         db.rollback()
-        return jsonify({"error": str(e)}), 400
+        return jsonify({"error":True,"message": str(e)}), 400
     
 def ApiExport():
     db = get_db()

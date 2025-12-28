@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template,send_file, redirect, url_for, request
+from flask import Blueprint, render_template, send_file, redirect, jsonify, request, flash
 from datetime import datetime
 from blueprints.api import ApiUpload, ApiExport
 import os
@@ -6,15 +6,22 @@ import os
 client = Blueprint('client', __name__, template_folder='templates')
 
 @client.route('/file_upload', methods=['GET', 'POST'])
-def file_upload(message=""):
+def file_upload():
     file = request.files.get("file")
 
     if not file:
-        return render_template('upload.html', message = message)
-    else: 
-        message = ApiUpload(file)
-        message = message[0].get_json()
-        return render_template('upload.html', message = message)
+        if request.method == 'POST':
+            data = jsonify({"success": False, "message": "Aucun fichier fourni"}), 400
+            flash(data[0].get_json().get("message", "Erreur"), "error")
+    else:
+        data = ApiUpload(file)[0].get_json()
+
+        if data.get("success"):
+            flash(data.get("message", "Succès"), "success")
+        else:
+            flash(data.get("message", "Erreur"), "error")
+
+    return render_template('upload.html') 
 
 @client.route('/file_import', methods=['GET'])  
 def file_import():

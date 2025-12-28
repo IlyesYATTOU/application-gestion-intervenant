@@ -1,11 +1,12 @@
-<!doctype html>
-<html lang="fr">
+{% extends "index.html" %}
+{% block title%}
+File upload
+{% endblock %}
 
-
-<body>    
+{% block content%}   
 {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
-        <div class="flashes-container">
+        <div class="flashes-container text-white">
         {% for category, message in messages %}
             <div class="alert alert-{{ category }}">  <!-- rajouter en css catégori sucess et error -->
                 {{ message }}
@@ -15,31 +16,31 @@
     {% endif %}
 {% endwith %}
 
-  <h1>Page de connection</h1>
+  <h1 class="text-white">Page de connection</h1>
   <form action="{{ url_for('authentification.login') }}" method="POST"> 
 
-  <p> 
+  <p class="text-white"> 
   <label for="uname"><b>Username</b></label>
   <input type="text" placeholder="Enter Username" name="uname" required>
   </p>
 
-  <p> 
+  <p class="text-white"> 
   <label for="psw"><b>Password</b></label>
   <input type="password" placeholder="Enter Password" name="psw" required>
   </p>
 
-  <p> 
+  <p class="text-white"> 
   <label>
       <input type="checkbox" checked="checked" name="remember"> Remember me
   </label>
   </p>
 
-  <p>
+  <p class="text-white">
   <button type="submit">Login</button>
   </p>
 
 
-  <p>
+  <p class="text-white">
     <a href="/" class="cancel-link">
       <button type="button" class="cancelbtn">Cancel</button>
     </a>
@@ -47,4 +48,4 @@
   
   </form>
 
-</body>
+{%endblock%}

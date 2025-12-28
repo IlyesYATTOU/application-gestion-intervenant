@@ -1,7 +1,9 @@
-<!doctype html>
-<html lang="fr">
+{% extends "index.html" %}
+{% block title%}
+File upload
+{% endblock %}
 
-<body> 
+{% block content%}
 
 {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
@@ -36,4 +38,4 @@
   
   </form>
 
-</body>
+{%endblock%}
