@@ -231,7 +231,7 @@ def ApiAfficherProjets():
 
 
 @api.route('/kanban/<int:id_projet>', methods=['GET'])
-def ApiKanbanClient(id_projet):
+def ApiKanbanProjet(id_projet):
     db = get_db()
     c = db.cursor()
     

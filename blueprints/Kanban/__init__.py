@@ -11,12 +11,12 @@ kanban = Blueprint('kanban', __name__, template_folder='templates')
 
 # On affiche le kanban d'un projet
 @kanban.route('/kanban/<int:id_projet>')
-def KanbanClient(id_projet):
+def KanbanProjet(id_projet):
     try:
-        response = requests.get(url_for('api.ApiKanbanClient', id_projet=id_projet, _external=True))
+        response = requests.get(url_for('api.ApiKanbanProjet', id_projet=id_projet, _external=True))
         if response.status_code == 200:
             data = response.json()
-            return render_template('kanban_client.html', projet=data['projet'], jalons=data['jalons'])
+            return render_template('kanban_projet.html', projet=data['projet'], jalons=data['jalons'])
         else:
             flash('Erreur lors de la récupération du kanban', 'danger')
             return redirect(url_for('home.accueil', id_projet=id_projet))
@@ -47,13 +47,13 @@ def ModifierJalon(id_jalon):
             if response.status_code == 200:
                 data = response.json()
                 flash('Jalon modifié !', 'success')
-                return redirect(url_for('kanban.KanbanClient', id_projet=data['IdProjet']))
+                return redirect(url_for('kanban.KanbanProjet', id_projet=data['IdProjet']))
             else:
                 flash('Erreur lors de la modification du jalon', 'danger')
-                return redirect(url_for('kanban.KanbanClient', id_projet=request.form.get('id_projet')))
+                return redirect(url_for('kanban.KanbanProjet', id_projet=request.form.get('id_projet')))
         except Exception as e:
             flash(f'Erreur: {str(e)}', 'danger')
-            return redirect(url_for('kanban.KanbanClient', id_projet=request.form.get('id_projet')))
+            return redirect(url_for('kanban.KanbanProjet', id_projet=request.form.get('id_projet')))
     
     # Pour la méthode GET
     try:
@@ -63,10 +63,10 @@ def ModifierJalon(id_jalon):
             return render_template('modif_jalon.html', jalon=jalon)
         else:
             flash('Jalon non trouvé', 'danger')
-            return redirect(url_for('kanban.KanbanClient', id_projet=request.args.get('id_projet')))
+            return redirect(url_for('kanban.KanbanProjet', id_projet=request.args.get('id_projet')))
     except Exception as e:
         flash(f'Erreur: {str(e)}', 'danger')
-        return redirect(url_for('kanban.KanbanClient', id_projet=request.args.get('id_projet')))
+        return redirect(url_for('kanban.KanbanProjet', id_projet=request.args.get('id_projet')))
 
 # On supprime un jalon
 @kanban.route('/jalon/delete/<int:id_jalon>')
@@ -77,16 +77,16 @@ def SupprimerJalon(id_jalon):
         if response.status_code == 200:
             data = response.json()
             flash('Jalon supprimé !', 'success')
-            return redirect(url_for('kanban.KanbanClient', id_projet=data['IdProjet']))
+            return redirect(url_for('kanban.KanbanProjet', id_projet=data['IdProjet']))
         elif response.status_code == 404:
             flash('Jalon non trouvé', 'danger')
-            return redirect(url_for('kanban.KanbanClient', id_projet=request.args.get('id_projet')))
+            return redirect(url_for('kanban.KanbanProjet', id_projet=request.args.get('id_projet')))
         else:
             flash('Erreur lors de la suppression du jalon', 'danger')
-            return redirect(url_for('kanban.KanbanClient', id_projet=request.args.get('id_projet')))
+            return redirect(url_for('kanban.KanbanProjet', id_projet=request.args.get('id_projet')))
     except Exception as e:
         flash(f'Erreur: {str(e)}', 'danger')
-        return redirect(url_for('kanban.KanbanClient', id_projet=request.args.get('id_projet')))
+        return redirect(url_for('kanban.KanbanProjet', id_projet=request.args.get('id_projet')))
 
 # On crée un jalon
 @kanban.route('/jalon/create/<int:id_projet>', methods=['GET', 'POST'])
@@ -117,7 +117,7 @@ def CreerJalon(id_projet):
         """, (nom, status_jalons, date, id_projet))
         db.commit()
         
-        return redirect(url_for('kanban.KanbanClient', id_projet=id_projet))
+        return redirect(url_for('kanban.KanbanProjet', id_projet=id_projet))
     
 
     c.execute("SELECT IdProjet, NomProjet FROM Projet WHERE IdProjet = ?", (id_projet,))
@@ -132,4 +132,4 @@ def CreerJalon(id_projet):
         today = datetime.now().strftime('%Y-%m-%d') # Pour remplir automatiquement le formulaire
         return render_template('creer_jalon.html', projet=projet_dict, today=today)
     else:
-        return redirect(url_for('kanban.KanbanClient', id_projet=id_projet))
+        return redirect(url_for('kanban.KanbanProjet', id_projet=id_projet))
