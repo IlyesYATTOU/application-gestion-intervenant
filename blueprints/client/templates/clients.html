@@ -1,16 +1,9 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Liste des clients</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/font.css') }}">
-</head>
-<body>
-    <h1>Liste des clients</h1>
+{% extends "index.html" %}
+{% block title %}Liste des Clients{% endblock %}
+{% block content %}
 
-    <table bgcolor="black" width="800" border="2" cellspacing="1" cellpadding="5" align="center">
-        <tr bgcolor="#68a4d9" align="center">
+    <table class="mx-auto mt-10 border-2 border-black shadow-lg rounded-lg" cellpadding="10">
+        <tr>
             <th width="100">ID</th>
             <th width="100">Nom</th>
             <th width="100">Email</th>
@@ -38,3 +31,5 @@
     <input type="button" value="Retour à l'accueil" onclick="window.location.href='/'">
 </body>
 </html>
+
+{% endblock %}
