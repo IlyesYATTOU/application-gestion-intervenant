@@ -2,6 +2,7 @@ import csv
 from io import TextIOWrapper
 from flask import Blueprint, jsonify, request
 from blueprints.db import get_db
+from datetime import datetime
 
 
 api = Blueprint('api', __name__, template_folder='templates', url_prefix='/api')
@@ -497,6 +498,21 @@ def ApiRecuperationListeMission():
     data = c.fetchall()
     db.commit()
     return jsonify(data), 200
+
+@api.route('/historique_mission', methods=['GET'])
+def ApiHistoriqueMission():
+    db = get_db()
+    c = db.cursor()
+    date = datetime.today().strftime('%Y-%m-%d')
+    c.execute("SELECT M.TitreMission, M.DescriptionMission, M.ChargeHoraire, M.Deadline, M.DateDeCreation, M.DerniereModification, C.EmailClient FROM Mission AS M LEFT JOIN Client AS C ON C.IdClient=M.IdClient WHERE M.Deadline < ?", (date,))
+    rows = c.fetchall() 
+    columns = [col[0] for col in c.description]
+    
+    historique =[dict(zip(columns,row)) for row in rows]
+    db.close()
+    return jsonify(historique),200
+
+
 @api.route('/api/upload', methods=['POST'])
 def ApiUpload(file):
 

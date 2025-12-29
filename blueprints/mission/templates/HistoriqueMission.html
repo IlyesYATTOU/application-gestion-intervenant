@@ -1,0 +1,34 @@
+{% extends "index.html" %}
+{% block title%}
+Historique 
+{% endblock %}
+
+{% block content %}
+<h1 class="text-white text-center text-2xl mt-5">Historique des mission</h1>
+<table class="center text-white text-xl text-center border-collapse border border-[#2e4394ff] mt-9 ml-auto mr-auto w-7xl">
+    <thread>
+        <tr>
+            <th class="border border-[#2e4394ff]"> Mission </th>
+            <th class="border border-[#2e4394ff]"> Description </th>
+            <th class="border border-[#2e4394ff]"> Charge </th>
+            <th class="border border-[#2e4394ff]"> Deadline </th>
+            <th class="border border-[#2e4394ff]"> Date de création </th>
+            <th class="border border-[#2e4394ff]"> Dernière modification </th>
+            <th class="border border-[#2e4394ff]"> Email client </th>
+        </tr>
+    </thread>
+    <tbody>
+        {%for m in missions%}
+        <tr>
+            <td class="border border-[#2e4394ff]"> {{m.TitreMission}} </td>
+            <td class="border border-[#2e4394ff]"> {{m.DescriptionMission}} </td>
+            <td class="border border-[#2e4394ff] w-24"> {{m.ChargeHoraire}} </td>
+            <td class="border border-[#2e4394ff] w-30"> {{m.Deadline}} </td>
+            <td class="border border-[#2e4394ff]"> {{m.DateDeCreation}} </td>
+            <td class="border border-[#2e4394ff]"> {{m.DerniereModification}} </td>
+            <td class="border border-[#2e4394ff]"> {{m.EmailClient}} </td>
+        </tr>
+        {%endfor%}
+    </tbody>
+</table>
+{%endblock%}

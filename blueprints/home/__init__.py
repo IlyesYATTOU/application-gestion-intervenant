@@ -3,13 +3,7 @@ import requests
 
 home = Blueprint('home', __name__, template_folder='templates')
 
-@home.route('/')
-def home_():
-    return render_template('accueil.html')
-
-
-
-@home.route('/accueil', methods=['GET'])
+@home.route('/', methods=['GET'])
 def accueil():
     data = requests.get(url_for("api.ApiRecuperationClientProjetAvancement", _external=True))
     data = data.json()
@@ -19,7 +13,6 @@ def accueil():
     #[ 
     #    ['nom' 'prenom' 'commanditaire'],
     #]
-
 
 @home.route('/dashboard')
 def dashboard():

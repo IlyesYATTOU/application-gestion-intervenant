@@ -49,3 +49,11 @@ def CreationDeMission():
        flash('Mission créé !', 'success')
        return redirect(url_for('matching.Matching'))
     return  render_template('CreationDeMission.html', form = form)
+
+@mission.route('/HistoriqueMission') 
+def historique():
+    reponse = requests.get(url_for('api.ApiHistoriqueMission', _external=True))
+    missions=[]
+    if reponse.status_code==200:
+        missions=reponse.json()
+    return render_template("HistoriqueMission.html", missions=missions)
