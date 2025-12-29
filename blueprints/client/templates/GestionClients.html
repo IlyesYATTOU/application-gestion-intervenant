@@ -1,14 +1,19 @@
+{% extends "index.html" %}
+
+{% block title %}Gestion des Clients{% endblock %}
+
+{% block content %}
 
 
-<div>
-    <table id="Client">
+<div class="flex w-full mt-4 gap-4">
+    <table id="Client" class="w-full bg-[#00040D] border-2 border-[#253da5] rounded-lg text-white border-separate border-spacing-0">
         <thead>
             <tr>
-                <th>IdClient</th>
-                <th>NomClient</th>
-                <th>EmailClient</th>
-                <th>SecteurClient</th>
-                <th>Derniere Modification</th>
+                <th class="p-4 text-center text-xl">IdClient</th>
+                <th class="p-4 text-center text-xl">NomClient</th>
+                <th class="p-4 text-center text-xl">EmailClient</th>
+                <th class="p-4 text-center text-xl">SecteurClient</th>
+                <th class="p-4 text-center text-xl">Derniere Modification</th>
             </tr>
         </thead>
     <tbody id="ClientTableBody">
@@ -17,22 +22,24 @@
     </table>
 </div>
 
-<div>
-    <button id="AjouterClient" class="text-white">Ajouter Client</button>
-    <button id="SupprimerClient" class="text-white">Supprimer Client</button>
-    <button id="ModifierClient" class="text-white">Modifier Client</button>
+
+
+<div class="w-1/4 flex flex-col space-y-4">
+    <button id="AjouterClient" class="text-2xl text-center text-white bg-[#00040D] border-2 border-[#253da5] hover:bg-[#0a1128] p-4 rounded-lg mt-8 w-auto cursor-pointer">Création de projet">Ajouter Client</button>
+    <button id="SupprimerClient" class="text-2xl text-center text-white bg-[#00040D] border-2 border-[#253da5] hover:bg-[#0a1128] p-4 rounded-lg mt-8 w-auto cursor-pointer">Création de projet">Supprimer Client</button>
+    <button id="ModifierClient" class="text-2xl text-center text-white bg-[#00040D] border-2 border-[#253da5] hover:bg-[#0a1128] p-4 rounded-lg mt-8 w-auto cursor-pointer">Création de projet">Modifier Client</button>
 </div>
 
 <!-- Popup pour choisir le client-->
- <div id="ChoisirClientPopupSupp" class='hidden'>
-    <div class="popup-content">
-        <h2 class="text-white">Choisir un client</h2>
-        <select id="ClientSelect" class="bg-gray-800 text-white border border-gray-600 p-2 rounded w-full mb-4">
+ <div id="ChoisirClientPopupSupp" class='hidden popup-overlay'>
+    <div class="popup-content relative">
+        <h2 class="text-white text-3xl mb-6">Choisir un client</h2>
+        <select id="ClientSelect" class="text-white text-xl border-2 border-solid border-[#253da5] p-2 rounded-lg w-full bg-[#00040D]">
             <!-- Ici on met les clients via JS -->
         </select>
         <div class="BoutonDansPopUp">
-            <button id="ConfirmerChoixClient" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">Confirmer</button>
-            <button id="AnnulerChoixClient" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded">Annuler</button>
+            <button id="ConfirmerChoixClient" class="mt-4 text-2xl text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-4 rounded-lg w-full">Confirmer</button>
+            <button id="AnnulerChoixClient" class="mt-4 text-2xl text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-4 rounded-lg w-full">Annuler</button>
         </div>
     </div>
  </div>
@@ -113,7 +120,8 @@
 </div>
 
 
-
+{% endblock %}
+{% block script %}
 <script>
 document.addEventListener('DOMContentLoaded', () => { //DOMContentLoaded signifit que la page est integralement chargee
 //tableau initial    
@@ -147,12 +155,13 @@ document.addEventListener('DOMContentLoaded', () => { //DOMContentLoaded signifi
             tableBody.innerHTML = ''; // importer de vider si on veut reload avec des donnees mises a jour 
             clients.forEach(client=> { //pour chaque client on cree une ligne
                 const tr = document.createElement('tr'); //creation d'une ligne
+                tr.className = "border border-[#253da5] hover:bg-[#101b4d]";
                 tr.innerHTML = `
-                    <td>${client.IdClient}</td>
-                    <td>${client.NomClient}</td>
-                    <td>${client.EmailClient}</td>
-                    <td>${client.SecteurClient}</td>
-                    <td>${client.DerniereModification}</td>
+                    <td class="p-4 text-center">${client.IdClient}</td>
+                    <td class="p-4 text-center">${client.NomClient}</td>
+                    <td class="p-4 text-center">${client.EmailClient}</td>
+                    <td class="p-4 text-center">${client.SecteurClient}</td>
+                    <td class="p-4 text-center">${client.DerniereModification}</td>
                 `; //on ajoute les donnees du client dans la ligne
                 tableBody.appendChild(tr); //on ajoute la ligne au tableau
             });
@@ -323,12 +332,10 @@ document.addEventListener('DOMContentLoaded', () => { //DOMContentLoaded signifi
     RecupClients();
 });
 </script>
-
-
+{% endblock %}
 
 <style>
-.hidden {
-display: none;
+
+.hidden{ display: none;
 }
 </style>
-
