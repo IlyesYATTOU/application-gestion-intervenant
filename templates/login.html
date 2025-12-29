@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+
+
+<body>    
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="flashes-container">
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">  <!-- rajouter en css catégori sucess et error -->
+                {{ message }}
+            </div>
+        {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
+  <h1>Page de connection</h1>
+  <form action="{{ url_for('authentification.login') }}" method="POST"> 
+
+  <p> 
+  <label for="uname"><b>Username</b></label>
+  <input type="text" placeholder="Enter Username" name="uname" required>
+  </p>
+
+  <p> 
+  <label for="psw"><b>Password</b></label>
+  <input type="password" placeholder="Enter Password" name="psw" required>
+  </p>
+
+  <p> 
+  <label>
+      <input type="checkbox" checked="checked" name="remember"> Remember me
+  </label>
+  </p>
+
+  <p>
+  <button type="submit">Login</button>
+  </p>
+
+
+  <p>
+    <a href="/" class="cancel-link">
+      <button type="button" class="cancelbtn">Cancel</button>
+    </a>
+  </p>
+  
+  </form>
+
+</body>

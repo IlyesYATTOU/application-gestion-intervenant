@@ -186,9 +186,9 @@ class TestApiAfficherProjets:
         mock_get_db.return_value.close.assert_called_once()
 
 # On teste la route /api/kanban/<id_projet> avec la méthode GET qui doit permettre d'afficher le kanban d'un projet
-class TestApiKanbanClient:
+class TestApiKanbanProjet:
     @patch('blueprints.api.get_db')
-    def test_kanban_client(self, mock_get_db, client):
+    def test_kanban_projet(self, mock_get_db, client):
         # On simule la base de données avec un payload fictif
         mock_cursor = mock_get_db.return_value.cursor.return_value
 
