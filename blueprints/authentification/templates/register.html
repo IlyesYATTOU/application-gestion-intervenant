@@ -1,7 +1,10 @@
-<!doctype html>
-<html lang="fr">
+{% extends "index.html" %}
 
-<body> 
+{% block title%}
+S'inscrire
+{% endblock %}
+
+{% block content %}
 
 {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
@@ -15,35 +18,42 @@
     {% endif %}
 {% endwith %}
 
-  <h1>S'inscrire</h1>
-  <form method="POST"> 
+<div class="bg-white flex flex-col gap-2 p-10 sm:items-center sm:py-10 rounded-lg w-[600px] mx-auto mt-8">
+  <div class="bg-[#1d4c9c] text-white text-3xl text-center font-bold rounded-lg py-4 w-full">S'inscrire</div>
+
+  <form action="{{ url_for('authentification.register') }}" method="POST" class="text-black mt-5 space-y-7 w-full"> 
 
   <p> 
   <label for="nom"><b>Nom</b></label>
-  <input type="text" placeholder="Entrer le nom" name="nom" required>
+  <input type="text" placeholder="Entrer le nom" name="nom" required class="w-full border border-[#253da5] rounded px-3 py-2">
   </p>
 
   <p> 
   <label for="prenom"><b>Prénom</b></label>
-  <input type="text" placeholder="Entrer le prénom" name="prenom" required>
+  <input type="text" placeholder="Entrer le prénom" name="prenom" required class="w-full border border-[#253da5] rounded px-3 py-2">
   </p>
 
   <p> 
   <label for="mail"><b>Email</b></label>
-  <input type="txt" placeholder="Entrer l'email" name="mail" required>
+  <input type="txt" placeholder="Entrer l'email" name="mail" required class="w-full border border-[#253da5] rounded px-3 py-2">
   </p>
 
   <p> 
   <label for="psw"><b>Mot de passe</b></label>
-  <input type="password" placeholder="Entrer le mot de passe" name="psw" required>
+  <input type="password" placeholder="Entrer le mot de passe" name="psw" required class="w-full border border-[#253da5] rounded px-3 py-2">
   </p>
 
-  <p>
-    <button type="submit">créer le compte</button>
-    <a href="/" class="cancel-link">
-    <button type="button" class="cancelbtn">Retour</button> </a>
-  </p>
+  <div class="space-y-4">
+    <p>
+      <button type="submit" class="w-full bg-violet-500 hover:bg-violet-700 text-white font-bold py-2 px-4 rounded">Valider</button>
+    </p>
+    <p>
+      <a href="/" class="cancel-link">
+        <button type="button" class="cancelbtn bg-gray-200 hover:bg-gray-400 text-black font-bold py-2 px-4 rounded">Retour</button> </a>
+    </p>
+  </div>
   
   </form>
+</div>
 
-</body>
+{% endblock %}

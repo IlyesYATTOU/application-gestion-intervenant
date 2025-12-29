@@ -1,11 +1,26 @@
-<!doctype html>
-<html lang="fr">
+{% extends "index.html" %}
+
+{% block title%}
+Accueil
+{% endblock %}
+
+
 
 {% block content %}
 
     {% if current_user.is_authenticated %}
         <p> Profil de {{ current_user.prenom }}  </p>
     {% endif %}
+
+    <p> Nom : {{ nom }} </p>
+    <p> Prénom : {{ prenom }} </p>
+    <p> Identifiant : {{ id }} </p>
+    <p> Email : {{ email }} </p>
+
+    <p>
+        
+    </p>
+
 
 
 {% endblock %}

@@ -6,4 +6,4 @@ profil = Blueprint('profil', __name__, template_folder='templates')
 @profil.route('/profil')
 @login_required # à mettre pour truc restreint
 def profil_page():
-    return render_template('profil.html', email=current_user.email)
+    return render_template('profil.html', id=current_user.id, email=current_user.email, nom=current_user.nom, prenom=current_user.prenom)
