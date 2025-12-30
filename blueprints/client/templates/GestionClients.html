@@ -4,8 +4,11 @@
 
 {% block content %}
 
+<link rel="stylesheet" href="{{ url_for('static', filename='css/CreationDeProjet.css') }}">
 
-<div class="flex w-full mt-4 gap-4">
+
+<div class="flex w-full mx-[1mt-4 gap-4">
+    <div class="w-3/4">
     <table id="Client" class="w-full bg-[#00040D] border-2 border-[#253da5] rounded-lg text-white border-separate border-spacing-0">
         <thead>
             <tr>
@@ -20,14 +23,26 @@
         <!-- c'est ici que le java script dois rendre les informations du tableau -->
     </tbody>
     </table>
-</div>
+    </div>
 
+    <div class="w-1/4 flex flex-col space-y-4">
+        <button id="AjouterClient" class="mt-4 text-2xl text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-4 rounded-lg w-full">Ajouter Client</button>
+        <button id="SupprimerClient" class="mt-4 text-2xl text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-4 rounded-lg w-full">Supprimer Client</button>
+        <button id="ModifierClient" class="mt-4 text-2xl text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-4 rounded-lg w-full">Modifier Client</button>
+        <button id="Historique" class="mt-4 text-2xl text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-4 rounded-lg w-full">Acceder a l'historique</button>
+    </div>
+    <div class="flex flex-col space-y-4 mt-8">
+        <h1 class="text-white ml-2 mt-2 text-2xl" p-2>File upload</h1><br>
+            <form method="POST" action="{{ url_for('client.file_upload') }}" enctype="multipart/form-data">
+                <input class="text-white rounded-lg p-2 ml-3 text-xl bg-[#253da5]" type="file" name="file" accept=".csv">
+                <input class="text-white rounded-lg p-2 ml-5 text-xl bg-[#253da5]" type="submit" value="Upload File">
+            </form>
+    <br><br><br>
+            <h1 class="text-white ml-2 mt-2 text-2xl" p-2>Download database</h1><br>
+                <a href="{{ url_for('client.file_import')}}" class="text-white rounded-lg p-2 ml-5 text-xl bg-[#253da5]">Download
 
-
-<div class="w-1/4 flex flex-col space-y-4">
-    <button id="AjouterClient" class="text-2xl text-center text-white bg-[#00040D] border-2 border-[#253da5] hover:bg-[#0a1128] p-4 rounded-lg mt-8 w-auto cursor-pointer">Création de projet">Ajouter Client</button>
-    <button id="SupprimerClient" class="text-2xl text-center text-white bg-[#00040D] border-2 border-[#253da5] hover:bg-[#0a1128] p-4 rounded-lg mt-8 w-auto cursor-pointer">Création de projet">Supprimer Client</button>
-    <button id="ModifierClient" class="text-2xl text-center text-white bg-[#00040D] border-2 border-[#253da5] hover:bg-[#0a1128] p-4 rounded-lg mt-8 w-auto cursor-pointer">Création de projet">Modifier Client</button>
+        </a>
+    </div>
 </div>
 
 <!-- Popup pour choisir le client-->
@@ -45,8 +60,8 @@
  </div>
 
 <!-- Popup pour choisir le client-->
- <div id="ChoisirClientPopupModif" class='hidden'>
-    <div class="">
+ <div id="ChoisirClientPopupModif" class='hidden popup-overlay'>
+    <div class="popup-content relative">
         <h2 class="text-white">Choisir un client</h2>
         <select id="ClientSelectModif" class="bg-gray-800 text-white border border-gray-600 p-2 rounded w-full mb-4">
             <!-- Ici on met les clients via JS -->
@@ -120,6 +135,8 @@
 </div>
 
 
+
+
 {% endblock %}
 {% block script %}
 <script>
@@ -155,7 +172,7 @@ document.addEventListener('DOMContentLoaded', () => { //DOMContentLoaded signifi
             tableBody.innerHTML = ''; // importer de vider si on veut reload avec des donnees mises a jour 
             clients.forEach(client=> { //pour chaque client on cree une ligne
                 const tr = document.createElement('tr'); //creation d'une ligne
-                tr.className = "border border-[#253da5] hover:bg-[#101b4d]";
+                tr.className = "border border-[#253da5] hover:bg-[#101b4d] fade-in";
                 tr.innerHTML = `
                     <td class="p-4 text-center">${client.IdClient}</td>
                     <td class="p-4 text-center">${client.NomClient}</td>
@@ -174,13 +191,21 @@ document.addEventListener('DOMContentLoaded', () => { //DOMContentLoaded signifi
     const popup = document.getElementById('AjouterClientPopUp');
     const openBtn = document.getElementById('AjouterClient');
     const closeBtn = document.getElementById('CloseAjouterClientPopUp');
+    const closeModifierBtn = document.getElementById('CloseModifierClientPopUp');
 
     openBtn.addEventListener('click', () => {
+        popup.classList.add('active');
         popup.classList.remove('hidden');
     });
 
     closeBtn.addEventListener('click', () => {
+        popup.classList.remove('active');
         popup.classList.add('hidden');
+    });
+
+    closeModifierBtn.addEventListener('click', () => {
+        modifierPopup.classList.remove('active');
+        modifierPopup.classList.add('hidden');
     });
 
     form.addEventListener('submit', async (event) => {
@@ -225,6 +250,7 @@ document.addEventListener('DOMContentLoaded', () => { //DOMContentLoaded signifi
                 option.textContent = client.NomClient; // le text est le nom
                 clientSelect.appendChild(option);
             });
+            ChoisirClientPopupSupp.classList.add('active');
             ChoisirClientPopupSupp.classList.remove('hidden');
         } catch (err) {
             console.error(err);
@@ -232,6 +258,7 @@ document.addEventListener('DOMContentLoaded', () => { //DOMContentLoaded signifi
         }
     })
     annulerChoixClientBtn.addEventListener('click', () => {
+        ChoisirClientPopupSupp.classList.remove('active');
         ChoisirClientPopupSupp.classList.add('hidden');
     });
 
@@ -245,6 +272,7 @@ document.addEventListener('DOMContentLoaded', () => { //DOMContentLoaded signifi
             if (!reponse.ok) {
                 throw new Error('Erreur lors de la suppression du client');
             }
+            ChoisirClientPopupSupp.classList.remove('active');
             ChoisirClientPopupSupp.classList.add('hidden');
             RecupClients();
 
@@ -266,6 +294,7 @@ document.addEventListener('DOMContentLoaded', () => { //DOMContentLoaded signifi
                 option.textContent = client.NomClient; // le text est le nom
                 clientSelectModif.appendChild(option);
             });
+            ChoisirClientPopupModif.classList.add('active');
             ChoisirClientPopupModif.classList.remove('hidden');
         } catch (err) {
             console.error(err);
@@ -273,6 +302,7 @@ document.addEventListener('DOMContentLoaded', () => { //DOMContentLoaded signifi
         }
     });
     annulerChoixClientBtnModif.addEventListener('click', () => {
+        ChoisirClientPopupModif.classList.remove('active');
         ChoisirClientPopupModif.classList.add('hidden');
     });
     confirmerChoixClientBtnModif.addEventListener('click', async (event) => {
@@ -288,7 +318,9 @@ document.addEventListener('DOMContentLoaded', () => { //DOMContentLoaded signifi
             modifierForm.EmailClient.value = client.EmailClient;
             modifierForm.SecteurClient.value = client.SecteurClient;
 
+            ChoisirClientPopupModif.classList.remove('active');
             ChoisirClientPopupModif.classList.add('hidden');
+            modifierPopup.classList.add('active');
             modifierPopup.classList.remove('hidden');
         } catch (err) {
             console.error(err);
@@ -317,6 +349,7 @@ document.addEventListener('DOMContentLoaded', () => { //DOMContentLoaded signifi
             if (!reponse.ok) {
                 throw new Error('Erreur lors de la modification du client');
             }
+            modifierPopup.classList.remove('active');
             modifierPopup.classList.add('hidden');
             RecupClients();
 
@@ -330,12 +363,73 @@ document.addEventListener('DOMContentLoaded', () => { //DOMContentLoaded signifi
 
     // Appel de la fonction pour charger le tableau au démarrage
     RecupClients();
+    // Fermeture en cliquant sur le fond de la popup
+    document.querySelectorAll('.popup-overlay').forEach(overlay => {
+        overlay.addEventListener('click', (event) => {
+            if (event.target === overlay) {
+                overlay.classList.remove('active');
+                overlay.classList.add('hidden');
+            }
+        });
+    });
+
 });
 </script>
-{% endblock %}
+
 
 <style>
-
-.hidden{ display: none;
+        .popup-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        opacity: 0;
+        background-color: rgba(0, 0, 0, 0.9);
+        align-items: center;
+        justify-content: center;
+        z-index: 50;
+    }
+    .popup-overlay.active {
+        display: flex;
+        opacity: 1;
+    }
+    .popup-content {
+        background-color: #00040D;
+        border-radius: 12px;
+        width: 30%;
+        height: auto;
+        box-shadow: 0 20px 60px #0a228e;
+        border: 2px solid #253da5;
+        text-align: center;
+        padding: 2%;
+        z-index: 51;
+        overflow-y: auto;
+        max-height: 90vh;
+        max-width: 900px;
+        width: 80%;
+        opacity: 0;
+        transition: opacity(1) 0.3s ease-in-out
+    }
+    .popup-overlay.active .popup-content {
+        opacity: 1;
+    }
+    .fade-in {
+    animation: fadeIn 0.5s ease forwards;
 }
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 </style>
+
+{% endblock %}
