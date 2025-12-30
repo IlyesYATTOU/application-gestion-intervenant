@@ -63,7 +63,7 @@ def ajout_intervenant(nom, email): # En vrai c'est self-explanatory
     db.commit()
     db.close() 
 
-@intervenant.route('/intervenant_form.html')
+@intervenant.route('/intervenant_form')
 def intervenant_form():
     db = get_db()
     curseur = db.cursor()
@@ -77,7 +77,7 @@ def intervenant_form():
         competences=competences
     )
 
-@intervenant.route('/intervenants.html')
+@intervenant.route('/intervenants')
 def intervenants():
     db = get_db()
     curseur = db.cursor()
@@ -113,15 +113,18 @@ def intervenants():
 def submit_intervenant():
     nom = request.form.get('nom')
     email = request.form.get('email')
+    disponibilite = request.form.get('disponibilite')
+    lien_drive = request.form.get('lien_drive')
     competence_ids = request.form.getlist('competence_id')
     niveaux = request.form.getlist('niveau')
 
     db = get_db()
     curseur = db.cursor()
     curseur.execute("""
-    INSERT INTO Intervenant (NomIntervenant, EmailIntervenant)
-    VALUES (?, ?)
-    """, (nom, email))
+    INSERT INTO Intervenant (NomIntervenant, EmailIntervenant, TempsAConsacrer, LienDrive)
+    VALUES (?, ?, ?, ?)
+    """, (nom, email, disponibilite, lien_drive))
+    
     # On ajoute l'intervenant
     db.commit()
     id_intervenant = curseur.lastrowid
