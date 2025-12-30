@@ -2,11 +2,13 @@ import csv
 from io import TextIOWrapper
 from flask import Blueprint, jsonify, request
 from blueprints.db import get_db
+from extensions import limiter
 
 
 api = Blueprint('api', __name__, template_folder='templates', url_prefix='/api')
 
 @api.route('/projet/intervenant', methods=['POST'])
+@limiter.limit("5 per minute")
 def ApiAjoutIntervenantProjet():
     data = request.get_json()
 
@@ -501,58 +503,3 @@ def ApiRecuperationListeMission():
     db.commit()
     return jsonify(data), 200
 
-
-@api.route('/api/upload', methods=['POST'])
-def ApiUpload(file):
-
-    try:
-        file.stream.seek(0)
-        wrapper = TextIOWrapper(file.stream, encoding="utf-8", newline="")
-        csv.Sniffer().sniff(wrapper.read(2048))
-        # IMPORTANT
-        file.stream.seek(0)
-        message = ApiInsertCSV(file.stream)
-        return message
-    except Exception as e:
-        return jsonify({"error": True, "message": str(e)}), 400
-        
-def ApiInsertCSV(file):
-    headers = ["nomclient", "prenomclient", "emailclient", "secteurclient"]
-    delimiter = ";"
-    db = get_db()
-    c = db.cursor()
-    try:
-        wrapper = TextIOWrapper(file, encoding="utf-8", newline="")
-        reader = csv.DictReader(wrapper, delimiter=delimiter)
-        reader.fieldnames = [h.strip().lstrip("\ufeff").lower() for h in reader.fieldnames] 
-        if reader.fieldnames != headers:
-            raise ValueError(f"Entêtes invalides : {reader.fieldnames}")
-        c.execute("SELECT EmailClient FROM Client")
-        existing_emails = {row[0].lower() for row in c.fetchall()}
-        for line_num, row in enumerate(reader, start=2):
-            nom = row["nomclient"].strip().lower()
-            prenom = row["prenomclient"].strip().lower()
-            email = row["emailclient"].strip().lower()
-            secteur = row["secteurclient"].strip().lower()
-            if email in existing_emails:
-                continue
-            c.execute("INSERT INTO Client (NomClient, PrenomClient, EmailClient, SecteurClient) VALUES (?, ?, ?, ?)",(nom, prenom, email, secteur))
-            existing_emails.add(email)
-        db.commit()
-        c.close()
-        return jsonify({"success": True, "message": "Import réussi"}), 201
-    except Exception as e:
-        db.rollback()
-        return jsonify({"error":True,"message": str(e)}), 400
-    
-def ApiExport():
-    db = get_db()
-    c = db.cursor()
-    c.execute("SELECT NomClient, PrenomClient, EmailClient, SecteurClient FROM Client")
-    rows = c.fetchall()
-    with open('client.csv','w',newline='', encoding="utf-8") as f:
-        writer=csv.writer(f, delimiter=';')
-        writer.writerow([i[0] for i in c.description])
-        writer.writerows(rows)
-    c.close()
-    return jsonify({'success':True}),201

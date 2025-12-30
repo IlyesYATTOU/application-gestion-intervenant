@@ -2,9 +2,10 @@ from flask import Blueprint
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 import requests
 from blueprints.db import get_db
-from blueprints.api.client_api_upload import ApiUpload, ApiExport
+from blueprints.api.client import ApiUpload, ApiExport
 from flask import send_file, jsonify
 from datetime import datetime
+
 
 client = Blueprint('client', __name__, template_folder='templates')
 
@@ -13,6 +14,11 @@ client = Blueprint('client', __name__, template_folder='templates')
 @client.route('/GestionClients', methods=['GET'])
 def GestionClients():
     return render_template('GestionClients.html')
+
+@client.route('/HistoriqueClient', methods=['GET'])
+def HistoriqueClient():
+    return render_template('historique_client.html')
+
 
 
 @client.route('/file_upload', methods=['GET', 'POST'])
