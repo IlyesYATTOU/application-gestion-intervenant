@@ -1,43 +1,55 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Liste des intervenants</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/font.css') }}">
-</head>
-<body>
-    <h1>Liste des Intervenants</h1>
+{% extends "index.html" %}
 
-    <table bgcolor="black" width="900" border="2" cellspacing="1" cellpadding="5" align="center">
-        <tr bgcolor="#68a4d9" align="center">
-            <th width="150">Nom</th>
-            <th width="200">Email</th>
-            <th width="550">Compétences</th>
-        </tr>
+{% block title %}Liste des intervenants{% endblock %}
 
-        <!-- Parcourt la liste des intervenants -->
-        {% for intervenant in intervenants %} 
-        <tr bgcolor="#b8c6f5" align="center">
-            <td>{{ intervenant.nom }}</td>
-            <td>{{ intervenant.email }}</td>
-            <td align="left">
-                <!-- On les affiche l'un en-dessous de l'autre -->
-                {% for competence in intervenant.competences.split(', ') %} 
-                    <div>{{ competence }}</div>
-                {% endfor %}
-            </td>
-        </tr>
-        {% endfor %}
-        
-        <tfoot bgcolor="#b8c6f5">
-            <tr>
-                <th scope="row" colspan="3">Fin de la liste</th>
-            </tr>
-        </tfoot>
+{% block content %}
+<div class="flex justify-center mt-6 px-4">
+    <div class="w-full mx-auto max-w-4xl">
+        <div class="bg-[#00040D] border-2 border-[#253da5] rounded-lg p-6">
+            <h1 class="text-5xl font-bold mb-6 text-white">Liste des Intervenants</h1>
 
-    </table>
+            <!-- Table -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-white">
+                    <thead>
+                        <tr class="bg-[#253da5]">
+                            <th class="px-4 py-3 text-left">Nom</th>
+                            <th class="px-4 py-3 text-left">Email</th>
+                            <th class="px-4 py-3 text-left">Temps à consacrer (heures/semaine)</th>
+                            <th class="px-4 py-3 text-left">Lien Drive</th>
+                            <th class="px-4 py-3 text-left">Compétences</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for intervenant in intervenants %} 
+                        <tr class="border-b border-[#253da5] hover:bg-[#0a0e27] transition" onclick="window.location.href='/page_profil/{{intervenant.id}}'">
+                            <td class="px-4 py-3 font-semibold">{{ intervenant.nom }}</td>
+                            <td class="px-4 py-3">{{ intervenant.email }}</td>
+                            <td class="px-4 py-3">{{ intervenant.temps_a_consacrer}}</td>
+                            <td class="px-4 py-3">{{ intervenant.lien_drive }}</td>
+                            <td class="px-4 py-3">
+                                <div class="space-y-1">
+                                    {% for competence in intervenant.competences.split(', ') %} 
+                                        <div class="text-sm text-[#1d4c9c]">{{ competence }}</div>
+                                    {% endfor %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
 
-    <input type="button" value="Retour à l'accueil" onclick="window.location.href='/'">
-</body>
-</html>
+            <!-- Boutons -->
+            <div class="flex gap-3 pt-6">
+                <a href="{{ url_for('intervenant.intervenant_form') }}" class="bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition">
+                    &#x2795; Ajouter un intervenant
+                </a>
+                <a href="{{ url_for('home.accueil') }}" class="inline-block bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg transition">
+                    &#x2190; Retour à l'accueil
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
