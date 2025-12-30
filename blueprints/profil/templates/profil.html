@@ -1,26 +1,45 @@
-{% extends "index.html" %}
+<!DOCTYPE html>
+<html lang="fr">
 
-{% block title%}
-Accueil
-{% endblock %}
+<head>
+    <title> profil
+    </title>
+</head>
 
+<body>
 
+   <h1> Profil de {{ current_user.prenom }}  </h1> 
 
-{% block content %}
+    <div >
+        <p>Identifiant : {{ current_user.id }}</p>
+        <p>Nom : {{ current_user.nom }}</p>
+        <p>Prénom : {{ current_user.prenom }}</p>
+        <p>Email : {{ current_user.email }}</p>
+    </div>  
+<br>
+    <p> Modifier le profil: </p>
+    <form action="{{ url_for('profil.profil_page') }}" method="POST">
+        <div>
+            <label for="nom">Nom</label>
+            <input type="text" id="nom" name="nom" value="{{ current_user.nom }}">
+        </div>
 
-    {% if current_user.is_authenticated %}
-        <p> Profil de {{ current_user.prenom }}  </p>
-    {% endif %}
+        <div>
+            <label for="prenom">Prénom</label>
+            <input type="text" id="prenom" name="prenom" value="{{ current_user.prenom }}">
+        </div>
 
-    <p> Nom : {{ nom }} </p>
-    <p> Prénom : {{ prenom }} </p>
-    <p> Identifiant : {{ id }} </p>
-    <p> Email : {{ email }} </p>
+        <div>
+            <label for="email">Email</label>
+            <!-- <input type="email" id="email" name="email" value="{{ current_user.email }}"> -->
+            <input type="text"  name="email" value="{{ current_user.email }}">
 
-    <p>
-        
-    </p>
+        </div>
 
+        <div>
+            <button type="submit"> Enregistrer</button>
+            <a href="{{ url_for('profil.profil_page') }}"></a>
+        </div>
+    </form>
 
-
-{% endblock %}
+</body>

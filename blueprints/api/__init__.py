@@ -495,3 +495,58 @@ def ApiRecuperationListeMission():
     data = c.fetchall()
     db.commit()
     return jsonify(data), 200
+
+
+
+"""profil"""
+##voir Quentin
+# @api.route('/competences', methods=['GET'])
+# def ApiRecuperationCompetences(id):
+#     db = get_db()
+#     c = db.cursor()
+#     c.execute("""
+#               SELECT IdCompetence, Nom
+#               FROM Competences
+#               WHERE IdIntervenant = ?
+#               """, (id,))
+#     data = c.fetchall()
+#     db.commit()
+#     return (jsonify(data), 200)
+
+
+from flask_login import login_required, current_user
+
+# @api.route('/projet/modifier/<int:current_user.id>', methods=['PUT'])
+# @login_required
+# def modif(IdProjet):
+
+#     data = request.get_json()
+#     if not data:
+#         return ({'erreur': 'JSON requis'}, 400)
+
+#     nom = data.get('nom')
+#     prenom = data.get('prenom')
+#     email = data.get('email')
+
+#     try:
+#         db = get_db()
+#         c = db.cursor()
+
+#         c.execute(
+#             """
+#             UPDATE Utilisateur
+#             SET NomUtilisateur = ?, PrenomUtilisateur = ?, EmailUtilisateur = ?
+#             WHERE IdUtilisateur = ?
+#             """,
+#             (nom, prenom, email, current_user.id),)
+
+#         db.commit()
+#         return ({'message': 'Profil modifié'}, 200)
+
+#     current_user.nom = nom
+#     current_user.prenom = prenom
+#     current_user.email = email
+
+#     except Exception as e:
+#         db.rollback()
+#         return ({'erreur bdd': str(e)}, 400)
