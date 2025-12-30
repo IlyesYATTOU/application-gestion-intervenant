@@ -1,0 +1,34 @@
+{% extends "index.html" %}
+
+{% block title %} Suppression d'Interaction {% endblock %}
+
+{% block content %}
+<div class="w-full mx-auto mt-6 px-4">
+    <div class="bg-[#00040D] border-2 border-[#253da5] rounded-lg p-6 mb-8 text-white">
+        <h1 class="text-5xl font-bold mb-4">Suppression d'Interaction</h1>
+        <!-- On ouvre un déroulant pour voir toutes les descriptions des interactions datées et l'user en sélectionne une qu'il supprime ensuite-->
+        <form method="POST" action="">
+            <input type="hidden" name="IdClient" value="{{ IdClient }}">
+            <div class="mb-4">
+                <label for="IdInteraction" class="block text-lg font-semibold mb-2">Sélectionnez l'interaction à supprimer :</label>
+                <select id="IdInteraction" name="IdInteraction" class="w-full bg-[#1a1a2e] border border-gray-600 rounded-lg p-3 text-white" required>
+                    <option value="">-- Sélectionnez une interaction --</option>
+                    {% for interaction in interactions %}
+                        <option value="{{ interaction[5] }}">
+                            {{ interaction[0] }} - {{ interaction[3]|truncate(50) }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="flex gap-4">
+                <button type="submit" name="action" value="supprimer" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-6 rounded-lg transition">
+                    &#x2717; Supprimer l'interaction
+                </button>
+                <a href="{{ url_for('client.historique_client', IdClient=IdClient) }}" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg transition">
+                    &#x2190; Annuler
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
