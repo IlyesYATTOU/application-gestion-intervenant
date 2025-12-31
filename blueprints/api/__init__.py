@@ -2,13 +2,11 @@ import csv
 from io import TextIOWrapper
 from flask import Blueprint, jsonify, request
 from blueprints.db import get_db
-from extensions import limiter
-
+from flask_limiter import Limiter
 
 api = Blueprint('api', __name__, template_folder='templates', url_prefix='/api')
 
 @api.route('/projet/intervenant', methods=['POST'])
-@limiter.limit("5 per minute")
 def ApiAjoutIntervenantProjet():
     data = request.get_json()
 
@@ -432,45 +430,6 @@ def ApiSuppressionProjet(IdProjet):
         return {'erreur': str(e)}, 400
 
 
-@api.route('/Mission/<int:IdMission>', methods=['GET']) #Recupere les infos sur une mission
-def ApiRecuperationInfoSurMission(IdMission):
-    db = get_db()
-    c = db.cursor() 
-    c.execute("""
-        SELECT TitreMission, DescriptionMission, Deadline, ChargeHoraire, 
-            Competences.IdCompetence, Note, Nom
-        FROM Mission
-        JOIN CompetencesRequises ON Mission.IdMission = CompetencesRequises.IdMission
-        JOIN Competences ON CompetencesRequises.IdCompetence = Competences.IdCompetence
-        WHERE Mission.IdMission = ?
-    """, (IdMission,))
-    data = c.fetchall()
-    db.commit()
-    return jsonify(data), 200
-#FAIRE TRES ATTENTION LE FETCHALL RENVOIE PLUSIEURS FOIS LES MEME INFO QUAND IL Y A PLUSIEURS COMPETENCES
-#DONC IL FAUT FAIRE ATTENTION A CETTE API
-
-#Voici un exemple de l'output
-#[
-#    [
-#        "Développement Application Mobile",
-#        "Créer une application de suivi de projet sous React Native.",
-#        "2026-03-01",
-#        35,
-#        6,
-#        "8",
-#        "React Native"
-#    ],
-#    [
-#        "Développement Application Mobile",
-#        "Créer une application de suivi de projet sous React Native.",
-#        "2026-03-01",
-#        35,
-#        8,
-#        "7",
-#        "JavaScript"
-#    ]
-#]
 
 @api.route('/Intervenants', methods=['GET'])
 def ApiRecuperationIntervenants():
@@ -490,16 +449,4 @@ def ApiRecuperationIntervenants():
 
 
 
-
-@api.route('/mission', methods=['GET'])
-def ApiRecuperationListeMission():
-    db = get_db()
-    c = db.cursor()
-    c.execute("""
-              SELECT IdMission, TitreMission
-              FROM Mission
-              """)
-    data = c.fetchall()
-    db.commit()
-    return jsonify(data), 200
 

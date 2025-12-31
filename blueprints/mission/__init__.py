@@ -49,3 +49,9 @@ def CreationDeMission():
        flash('Mission créé !', 'success')
        return redirect(url_for('matching.Matching'))
     return  render_template('CreationDeMission.html', form = form)
+
+@mission.route('/GestionMissions', methods=['GET'])
+def GestionMissions():
+    missions = requests.get(url_for("MissionApi.ApiRecuperationListeMission", _external=True)).json()
+    print(missions)
+    return render_template('GestionMission.html', missions=missions)

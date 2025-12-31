@@ -28,6 +28,7 @@ from blueprints.profil import profil
 from blueprints.Kanban import kanban
 from blueprints.api.client import ClientApi
 from blueprints.matching import matching
+from blueprints.api.mission import MissionApi
 
 authentification.bcrypt = bcrypt
 
@@ -44,6 +45,7 @@ app.register_blueprint(profil)
 app.register_blueprint(kanban)
 app.register_blueprint(matching)
 app.register_blueprint(ClientApi)
+app.register_blueprint(MissionApi)
 
 
 #config flask-login

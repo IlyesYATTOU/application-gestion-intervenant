@@ -3,11 +3,12 @@ from blueprints.db import get_db
 import csv
 from io import TextIOWrapper
 from flask_login import login_required
-from flask_limiter import limiter
+from flask_limiter import Limiter
 
 
 ClientApi = Blueprint("ClientApi", __name__,url_prefix="/api/client")
-@limiter.limit("5 per minute")
+
+
 @ClientApi.route('/get', methods=['GET'])
 def ApiRecuperationClients():
     

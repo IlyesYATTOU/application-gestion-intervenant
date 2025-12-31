@@ -29,3 +29,5 @@ https://www.youtube.com/watch?v=d0jR-2UB9Y0 => Faire des checkbox pour ajouter p
 https://www.youtube.com/watch?v=XYCwCQwH0Ig => J'ai appris beaucoup sur java script sur ceette video et la facon dont je pouvais placer tout mes requettes api du coter client (les triples requete me derangeait en passant par le serveur)
 
 https://etienner.github.io/application-crud-en-javascript/ => pareil que la ligne d'avant, tres bien pour savoir faire un crud simple 
+
+https://docs.djangoproject.com/fr/6.0/ref/csrf/ => J'essaye d'apprendre comment securiser notre sites et api
