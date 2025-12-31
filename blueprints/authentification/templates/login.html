@@ -4,20 +4,9 @@
 Connexion
 {% endblock %}
 
-
 {% block content %}
 
-{% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-        <div class="flashes-container">
-        {% for category, message in messages %}
-            <div class="alert alert-{{ category }}">  <!-- rajouter en css catégori success et error -->
-                {{ message }}
-            </div>
-        {% endfor %}
-        </div>
-    {% endif %}
-{% endwith %}
+
 
 
 <div class="bg-white flex flex-col gap-2 p-10 sm:items-center sm:py-10 rounded-lg w-[600px] mx-auto mt-8">
