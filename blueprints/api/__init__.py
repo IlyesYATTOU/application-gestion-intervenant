@@ -231,7 +231,7 @@ def ApiAfficherProjets():
 
 
 @api.route('/kanban/<int:id_projet>', methods=['GET'])
-def ApiKanbanClient(id_projet):
+def ApiKanbanProjet(id_projet):
     db = get_db()
     c = db.cursor()
     
@@ -410,7 +410,6 @@ def ApiCreerJalon(id_projet):
     except Exception as e:
         db.rollback()
         return {'erreur de base de donnees': str(e)}, 400
-
 
 @api.route('/projet/<int:IdProjet>', methods=['DELETE'])
 def ApiSuppressionProjet(IdProjet):
