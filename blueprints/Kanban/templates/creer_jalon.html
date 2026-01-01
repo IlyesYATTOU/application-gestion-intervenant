@@ -1,71 +1,80 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Créer un jalon</title>
-</head>
+{% extends "index.html" %}
+{% block title %}Créer un jalon{% endblock %}
 
-<body>
-    <h1>Créer un jalon</h1>
-    
-    {% if projet %}
-    <p><strong>Projet :</strong> {{ projet.NomProjet }}</p>
-    
-    <form method="POST">
-        <table border="0" cellpadding="10">
-            <tr>
-                <td><label for="nom"><strong>Nom du jalon :</strong></label></td>
-                <td><input type="text" id="nom" name="nom" required></td>
-            </tr>
+{% block content %}
+{% if projet %}
+<div class="w-full mx-auto mt-6 px-4">
+    <!-- Formulaire de création de jalon -->
+    <div class="bg-[#00040D] border-2 border-[#253da5] rounded-lg p-8 mb-8 text-white max-w-2xl mx-auto">
+        <h1 class="text-4xl font-bold mb-6">Créer un jalon</h1>
+        
+        <form method="POST" class="space-y-6">
+            <!-- Nom du jalon -->
+            <div>
+                <label for="nom" class="block text-xl font-semibold mb-2">Nom du jalon :</label>
+                <input type="text" id="nom" name="nom" required 
+                    class="w-full px-4 py-2 rounded border-2 border-[#253da5] bg-gray-100 text-gray-800 focus:outline-none focus:border-blue-500">
+            </div>
             
-            <tr>
-                <td><label for="status"><strong>Statut :</strong></label></td>
-                <td>
-                    <select id="status" name="status" onchange="toggleAvancement()" required>
-                        <option value="0" selected>À faire</option>
-                        <option value="en_cours">En cours</option>
-                        <option value="1">Terminé</option>
-                    </select>
-                </td>
-            </tr>
+            <!-- Statut du jalon -->
+            <div>
+                <label for="status" class="block text-xl font-semibold mb-2">Statut :</label>
+                <select id="status" name="status" onchange="toggleAvancement()" required
+                    class="w-full px-4 py-2 rounded border-2 border-[#253da5] bg-gray-100 text-gray-800 focus:outline-none focus:border-blue-500">
+                    <option value="0" selected>À faire</option>
+                    <option value="en_cours">En cours</option>
+                    <option value="1">Terminé</option>
+                </select>
+            </div>
             
-            <tr id="avancement-row" style="display: none;">
-                <td><label for="avancement"><strong>Avancement (0-100) :</strong></label></td>
-                <td>
-                    <input type="number" id="avancement" name="avancement" min="0" max="100" value="50" required>
-                </td>
-            </tr>
+            <!-- Avancement, si besoin -->
+            <div id="avancement-row" style="display: none;">
+                <label for="avancement" class="block text-xl font-semibold mb-2">Avancement (0-100) :</label>
+                <input type="number" id="avancement" name="avancement" min="0" max="100" value="50" required
+                    class="w-full px-4 py-2 rounded border-2 border-[#253da5] bg-gray-100 text-gray-800 focus:outline-none focus:border-blue-500">
+            </div>
             
-            <tr>
-                <td><label for="date"><strong>Date prévue :</strong></label></td>
-                <td><input type="date" id="date" name="date" value="{{ today }}" required></td>
-                <!--today est la date actuelle de l'utilisateur. Cf voir commentaire sur le fichier __init__.py -->
-            </tr>
+            <!-- Date prévue -->
+            <div>
+                <label for="date" class="block text-xl font-semibold mb-2">Date prévue :</label>
+                <input type="date" id="date" name="date" value="{{ today }}" required
+                    class="w-full px-4 py-2 rounded border-2 border-[#253da5] bg-gray-100 text-gray-800 focus:outline-none focus:border-blue-500">
+            </div>
             
-            <tr>
-                <td colspan="2">
-                    <input type="submit" value="Créer">
-                    <input type="button" value="Annuler" onclick="window.history.back()">
-                </td>
-            </tr>
-        </table>
-    </form>
-    
-    <script>
-        function toggleAvancement() {
-            var status = document.getElementById('status').value;
-            var avancementRow = document.getElementById('avancement-row');
-            if (status == 'en_cours') {
-                avancementRow.style.display = 'table-row';
-            } else {
-                avancementRow.style.display = 'none';
-            }
+            <!-- Boutons pour sortir -->
+            <div class="flex gap-4 justify-center pt-6">
+                <button type="submit" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-lg border-2 border-green-600 transition">
+                    &#x2705; Créer
+                    <!-- &#x2705; met un emoji check -->
+                </button>
+                <button type="button" onclick="window.history.back()" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg border-2 border-gray-600 transition">
+                    &#x2190; Annuler
+                    <!-- &#x2190; met un emoji flèche gauche -->
+                </button>
+            </div>
+        </form>
+    </div>
+end>
+
+<script>
+    function toggleAvancement() {
+        var status = document.getElementById('status').value;
+        var avancementRow = document.getElementById('avancement-row');
+        if (status == 'en_cours') {
+            avancementRow.style.display = 'block';
+        } else {
+            avancementRow.style.display = 'none';
         }
-    </script>
-    {% else %}
-    <p>Projet non trouvé.</p>
-    <input type="button" value="Retour" onclick="window.history.back()">
-    {% endif %}
-</body>
-</html>
+    }
+</script>
+
+{% else %}
+<div class="bg-[#00040D] border-2 border-red-500 rounded-lg p-8 text-center text-white max-w-2xl mx-auto">
+    <h1 class="text-4xl font-bold text-red-500 mb-4">Projet non trouvé</h1>
+    <a href="/accueil" class="inline-block bg-[#253da5] hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg border-2 border-[#253da5]">
+        &#x2190; Retour
+        <!-- &#x2190; met un emoji flèche gauche -->
+    </a>
+</div>
+{% endif %}
+{% endblock %}
