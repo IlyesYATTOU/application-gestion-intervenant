@@ -3,7 +3,6 @@
 {% block title %}Gestion des Clients{% endblock %}
 
 {% block content %}
-
 <link rel="stylesheet" href="{{ url_for('static', filename='css/CreationDeProjet.css') }}">
 {% with messages = get_flashed_messages(with_categories=true) %}
   {% if messages %}
@@ -14,10 +13,6 @@
     {% endfor %}
   {% endif %}
 {% endwith %}
-
-
-
-
 
 <h1 class="text-center text-5xl font-bold text-white mb-6 mt-10">Gestion des <span class="text-[#253da5] text-7xl font-bold">Clients</span></h1>
 
@@ -49,8 +44,9 @@
         <div class="mt-8 bg-[#00040D] border-2 border-[#253da5] rounded-lg p-4 flex flex-col space-y-4">
             <h1 class="text-white text-2xl">File upload</h1>
             <form method="POST" action="{{ url_for('client.file_upload') }}" enctype="multipart/form-data" class="flex flex-col space-y-3">
+            
                 <input class="text-white rounded-lg p-2 text-xl bg-[#253da5] hover:bg-[#67a2d8ff]" type="file" name="file" accept=".csv">
-                <input class="text-white rounded-lg p-2 text-xl bg-[#253da5] hover:bg-[#67a2d8ff] cursor-pointer" type="submit" value="Upload File">
+                <input class="text-white rounded-lg p-2 text-xl bg-[#253da5] hover:bg-[#67a2d8ff] cursor-pointer" type="submit" value="Upload File" type="hidden" name="csrf-token">
             </form>
 
             <h1 class="text-white text-2xl mt-4">Download database</h1>

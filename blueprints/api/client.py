@@ -134,22 +134,24 @@ def ApiInsertCSV(file):
         reader.fieldnames = [h.strip().lstrip("\ufeff").lower() for h in reader.fieldnames] 
         if reader.fieldnames != headers:
             raise ValueError(f"Entêtes invalides : {reader.fieldnames}")
-        c.execute("SELECT EmailClient FROM Client")
-        existing_emails = {row[0].lower() for row in c.fetchall()}
+        c.execute("SELECT NomClient FROM Client")
+        existing_name = {row[0].lower() for row in c.fetchall() if row[0]}
         for line_num, row in enumerate(reader, start=2):
             nom = row["nomclient"].strip().lower()
             email = row["emailclient"].strip().lower()
             secteur = row["secteurclient"].strip().lower()
-            if email in existing_emails:
+            
+            if nom in existing_name:
                 continue
             c.execute("INSERT INTO Client (NomClient, EmailClient, SecteurClient) VALUES (?, ?, ?)",(nom, email, secteur))
-            existing_emails.add(email)
+            existing_name.add(nom)
         db.commit()
         c.close()
         return jsonify({"success": True, "message": "Import réussi"}), 201
     except Exception as e:
         db.rollback()
         return jsonify({"error":True,"message": str(e)}), 400
+
     
 def ApiExport():
     db = get_db()
