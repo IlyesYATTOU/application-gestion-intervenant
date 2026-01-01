@@ -1,0 +1,37 @@
+{% extends "index.html" %}
+{% block title%}
+Creation de projet
+{% endblock %}
+
+{% block content %}
+
+
+<h2 class="text-3xl font-semibold mb-4 text-white">Informations personnelles</h2>
+
+<div>
+    <p class="text-xl text-white"><strong>Nom :</strong> {{ data[0] }}</p>
+    <p class="text-xl text-white"><strong>Prénom :</strong> {{ data[1] }}</p>
+    <p class="text-xl text-white"><strong>Email :</strong> {{ data[2] }}</p>
+    <p class="text-xl text-white"><strong>Temps à consacrer (heures/semaine) :</strong> {{ data[3] }}</p> <!--changer avec projet en cours -->
+    <p class="text-xl text-white"><strong>Lien Drive :</strong> <a href="{{ data[4] }}" class="text-blue-500 underline">{{ data[4] }}</a></p>
+</div>
+
+<div class="flex w-full mt-4">
+    <div class="w-3/4">
+        <table class="bg-[#00040D] border-2 border-[#253da5] rounded-lg text-white border-separate border-spacing-0 pb-4">
+            <thead>
+                <tr>
+                    <th class="p-4 text-center text-xl">Compétences</th>
+                    <th class="p-4 text-center text-xl">Niveau</th>
+            <tbody>
+                {% for elt in competences %}
+                <tr class="border border-[#253da5] hover:bg-[#101b4d]">
+                    <td class="p-4 text-center">{{ elt[0] }}</td>
+                    <td class="p-4 text-center">{{ elt[1] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div> 
+
+{% endblock %}

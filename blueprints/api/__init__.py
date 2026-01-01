@@ -498,22 +498,36 @@ def ApiRecuperationListeMission():
 
 
 
-"""profil"""
-##voir Quentin
-# @api.route('/competences', methods=['GET'])
-# def ApiRecuperationCompetences(id):
-#     db = get_db()
-#     c = db.cursor()
-#     c.execute("""
-#               SELECT IdCompetence, Nom
-#               FROM Competences
-#               WHERE IdIntervenant = ?
-#               """, (id,))
-#     data = c.fetchall()
-#     db.commit()
-#     return (jsonify(data), 200)
+"""profil intervenant"""
+@api.route('/Intervenants/<int:IdIntervenant>', methods=['GET'])
+def infoIntervenant(IdIntervenant):
+    db = get_db()
+    c = db.cursor()
+    c.execute("""
+        SELECT NomIntervenant, PrenomIntervenant, TempsAConsacrer, EmailIntervenant, LienDrive
+        FROM Intervenant
+        WHERE IdIntervenant = ?
+        """, (IdIntervenant,))
+    data = c.fetchone()
+    return jsonify(data), 200
+
+@api.route('/competences/<int:id>', methods=['GET'])
+def getcompetences(id):
+    db = get_db()
+    c = db.cursor()
+    c.execute("""
+              SELECT Competences.Nom, CompetencesIntervenant.Note
+              FROM Competences
+              LEFT JOIN CompetencesIntervenant 
+              ON Competences.IdCompetence = CompetencesIntervenant.IdCompetence
+              WHERE IdIntervenant = ?
+              """, (id,))
+    data = c.fetchall()
+    return (jsonify(data), 200)
 
 
+
+"""profil utilisateur"""
 from flask_login import login_required, current_user
 
 # @api.route('/projet/modifier/<int:current_user.id>', methods=['PUT'])
