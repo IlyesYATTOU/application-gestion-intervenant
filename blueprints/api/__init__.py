@@ -504,7 +504,7 @@ def ApiHistoriqueMission():
     db = get_db()
     c = db.cursor()
     date = datetime.today().strftime('%Y-%m-%d')
-    c.execute("SELECT M.TitreMission, M.DescriptionMission, M.ChargeHoraire, M.Deadline, M.DateDeCreation, M.DerniereModification, C.EmailClient FROM Mission AS M LEFT JOIN Client AS C ON C.IdClient=M.IdClient WHERE M.Deadline < ?", (date,))
+    c.execute("SELECT M.TitreMission, M.DescriptionMission, M.ChargeHoraire, M.Deadline, M.DateDeCreation, M.DerniereModification, M.DriveMission, C.EmailClient FROM Mission AS M LEFT JOIN Client AS C ON C.IdClient=M.IdClient WHERE M.Deadline < ?", (date,))
     rows = c.fetchall() 
     columns = [col[0] for col in c.description]
     

@@ -4,7 +4,7 @@ Historique
 {% endblock %}
 
 {% block content %}
-<h1 class="text-white text-center text-2xl mt-5">Historique des mission</h1>
+<h1 class="text-white text-center text-3xl mt-5 text-bold">Historique des mission</h1>
 <table class="center text-white text-xl text-center border-collapse border border-[#2e4394ff] mt-9 ml-auto mr-auto w-7xl">
     <thread>
         <tr>
@@ -15,6 +15,7 @@ Historique
             <th class="border border-[#2e4394ff]"> Date de création </th>
             <th class="border border-[#2e4394ff]"> Dernière modification </th>
             <th class="border border-[#2e4394ff]"> Email client </th>
+            <th class="border border-[#2e4394ff]"> Lien Google Drive </th>
         </tr>
     </thread>
     <tbody>
@@ -27,6 +28,7 @@ Historique
             <td class="border border-[#2e4394ff]"> {{m.DateDeCreation}} </td>
             <td class="border border-[#2e4394ff]"> {{m.DerniereModification}} </td>
             <td class="border border-[#2e4394ff]"> {{m.EmailClient}} </td>
+            <td class="border border-[#2e4394ff] w-30"> {{m.DriveMission}} </td>
         </tr>
         {%endfor%}
     </tbody>
