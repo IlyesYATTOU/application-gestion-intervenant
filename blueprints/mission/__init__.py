@@ -1,9 +1,11 @@
-from flask import Blueprint, render_template, url_for, redirect, flash
+from flask import Blueprint, render_template, url_for, redirect, flash, request, send_file, jsonify
 from flask_wtf import FlaskForm
 from wtforms import StringField, DateField, SubmitField, FieldList, FormField, IntegerField, SelectField
 from wtforms.form import Form
 from wtforms.validators import DataRequired
 import requests
+from datetime import datetime
+from blueprints.api import ApiUploadMission, ApiExportMission
 
 mission = Blueprint('mission', __name__, template_folder='templates')
 
@@ -52,8 +54,26 @@ def CreationDeMission():
 
 @mission.route('/HistoriqueMission') 
 def historique():
-    reponse = requests.get(url_for('api.ApiHistoriqueMission', _external=True))
-    missions=[]
-    if reponse.status_code==200:
-        missions=reponse.json()
+    missions = requests.get(url_for('api.ApiHistoriqueMission', _external=True)).json()
     return render_template("HistoriqueMission.html", missions=missions)
+
+@mission.route('/file_uploadmission', methods=['GET', 'POST'])
+def file_uploadmission():
+    file = request.files.get("file")
+    if not file:
+        if request.method == 'POST':
+            data = jsonify({"success": False, "message": "Aucun fichier fourni"}), 400
+            flash(data[0].get_json().get("message", "Erreur"), "error")
+    else:
+        data = ApiUploadMission(file)[0].get_json()
+        if data.get("success"):
+            flash(data.get("message", "Succès"), "success")
+        else:
+            flash(data.get("message", "Erreur"), "error")
+    return render_template('import_export.html') 
+
+@mission.route('/file_importmission', methods=['GET'])  
+def file_importmission():
+    ApiExportMission()
+    date = datetime.today().strftime('%Y-%m-%d')
+    return send_file('mission.csv', as_attachment=True, download_name=f"Missions_{date}.csv", mimetype='text/csv')

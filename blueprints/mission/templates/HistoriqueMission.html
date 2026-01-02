@@ -4,20 +4,22 @@ Historique
 {% endblock %}
 
 {% block content %}
-<h1 class="text-white text-center text-3xl mt-5 text-bold">Historique des missions</h1>
-<table class="center text-white text-xl text-center border-collapse border border-[#2e4394ff] mt-9 ml-auto mr-auto w-7xl">
-    <thead>
-        <tr>
-            <th class="border border-[#2e4394ff]"> Mission </th>
-            <th class="border border-[#2e4394ff]"> Description </th>
-            <th class="border border-[#2e4394ff]"> Charge </th>
-            <th class="border border-[#2e4394ff]"> Deadline </th>
-            <th class="border border-[#2e4394ff]"> Date de création </th>
-            <th class="border border-[#2e4394ff]"> Dernière modification </th>
-            <th class="border border-[#2e4394ff]"> Email client </th>
-            <th class="border border-[#2e4394ff]"> Lien Google Drive </th>
-        </tr>
-    </thead>
+<h1 class="text-center text-5xl font-bold text-white mb-6 mt-10">Historique des <span class="text-[#253da5] text-7xl font-bold">missions</span></h1>
+<div class="flex flex-row w-[98%] ml-[1%] mr-[1%] mt-4 gap-4 text-white">
+    <div class="w-3/4">
+        <table class="text-center text-lg mt-8">
+        <thead>
+            <tr>
+                <th class="border border-[#2e4394ff]"> Mission </th>
+                <th class="border border-[#2e4394ff]"> Description </th>
+                <th class="border border-[#2e4394ff]"> Charge </th>
+                <th class="border border-[#2e4394ff]"> Deadline </th>
+                <th class="border border-[#2e4394ff]"> Date de création </th>
+                <th class="border border-[#2e4394ff]"> Dernière modification </th>
+                <th class="border border-[#2e4394ff]"> Email client </th>
+                <th class="border border-[#2e4394ff]"> Lien Google Drive </th>
+            </tr>
+        </thead>
     <tbody>
         {%for m in missions%}
         <tr>
@@ -28,10 +30,27 @@ Historique
             <td class="border border-[#2e4394ff]"> {{m.DateDeCreation}} </td>
             <td class="border border-[#2e4394ff]"> {{m.DerniereModification}} </td>
             <td class="border border-[#2e4394ff]"> {{m.EmailClient}} </td>
-            <td class="border border-[#2e4394ff] w-30">{{m.DriveMission}}</td>
-            
+            {% if m.DriveMission is none %}
+                <td class="border border-[#2e4394ff] w-30">{{m.DriveMission}}</td>
+            {% else %}
+                <td class="border border-[#2e4394ff] w-30"><a href="{{m.DriveMission}}">{{m.DriveMission}}</a></td>
+            {% endif %}
         </tr>
         {%endfor%}
     </tbody>
-</table>
+    </table>
+    </div>
+
+    <div class="w-1/4 flex flex-col space-y-4">
+        <div class="mt-8 bg-[#00040D] border-2 border-[#253da5] rounded-lg p-4 flex flex-col space-y-4">
+            <h1 class="text-white ml-2 text-2xl" p-2>File upload missions</h1><br>
+            <form method="POST" action="{{ url_for('mission.file_uploadmission') }}" enctype="multipart/form-data">
+                <input class="text-white rounded-lg p-2 ml-5 text-xl bg-[#253da5]" type="file" name="file" accept=".csv"><br>
+                <input class="text-white rounded-lg p-2 ml-5 mt-2 text-xl bg-[#253da5]" type="submit" value="Upload File">
+            </form>
+            <h1 class="text-white ml-2 mt-2 text-2xl" p-2>Download missions</h1><br>
+            <a href="{{ url_for('mission.file_importmission')}}" class="text-white rounded-lg p-2 ml-5 text-xl bg-[#253da5]">Download</a>
+        </div>
+    </div>
+</div>
 {%endblock%}

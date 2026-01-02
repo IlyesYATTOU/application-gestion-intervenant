@@ -507,6 +507,7 @@ def ApiHistoriqueMission():
     c.execute('''SELECT M.TitreMission, M.DescriptionMission, M.ChargeHoraire, M.Deadline, M.DateDeCreation, M.DerniereModification, 
               M.DriveMission, C.EmailClient FROM Mission AS M LEFT JOIN Client AS C ON C.IdClient=M.IdClient WHERE M.Deadline < ?''', (date,))
     rows = c.fetchall() 
+    db.commit()
     columns = [col[0] for col in c.description]
     historique =[dict(zip(columns,row)) for row in rows]
     db.close()
@@ -560,7 +561,71 @@ def ApiExport():
     c = db.cursor()
     c.execute("SELECT NomClient, PrenomClient, EmailClient, SecteurClient FROM Client")
     rows = c.fetchall()
-    with open('client.csv','w',newline='', encoding="utf-8") as f:
+    with open('client.csv','w',newline='', encoding="utf-8-sig") as f:
+        writer=csv.writer(f, delimiter=';')
+        writer.writerow([i[0] for i in c.description])
+        writer.writerows(rows)
+    c.close()
+    return jsonify({'success':True}),201
+
+@api.route('/api/uploadmission', methods=['POST'])
+def ApiUploadMission(file):
+    try:
+        file.stream.seek(0)
+        wrapper = TextIOWrapper(file.stream, encoding="utf-8", newline="")
+        csv.Sniffer().sniff(wrapper.read(2048))
+        # IMPORTANT
+        file.stream.seek(0)
+        message = ApiInsertCSVMission(file.stream)
+        return message
+    except Exception as e:
+        return jsonify({"error": True, "message": str(e)}), 400
+        
+def ApiInsertCSVMission(file):
+    headers = ["titremission", "descriptionmission", "chargehoraire", "deadline", "datedecreation", "nomclient", "drivemission"]
+    delimiter = ";"
+    db = get_db()
+    c = db.cursor()
+    try:
+        wrapper = TextIOWrapper(file, encoding="utf-8", newline="")
+        reader = csv.DictReader(wrapper, delimiter=delimiter)
+        reader.fieldnames = [h.strip().lstrip("\ufeff").lower() for h in reader.fieldnames] 
+        if set(reader.fieldnames) != set(headers):
+            raise ValueError(f"Entêtes invalides : {reader.fieldnames}")
+        c.execute("SELECT TitreMission FROM Mission")
+        existing_name = {row[0].lower() for row in c.fetchall() if row[0]}
+        for line_num, row in enumerate(reader, start=2):
+            nom = row["titremission"].strip().lower()
+            desc = row["descriptionmission"].strip().lower()
+            charge = row["chargehoraire"].strip().lower()
+            deadline = row["deadline"].strip().lower()
+            creation = row["datedecreation"].strip().lower()
+            client = row["nomclient"].strip().lower()
+            lien = row["drivemission"].strip().lower()
+            if nom in existing_name:
+                continue
+            c.execute("SELECT IdClient FROM Client WHERE NomClient =?",(client,))
+            result=c.fetchone()
+            if not result:
+                continue
+            idclient = result[0]
+            c.execute('''INSERT INTO Mission (TitreMission, DescriptionMission, ChargeHoraire, Deadline, DateDeCreation, IdClient, DriveMission) 
+                      VALUES (?, ?, ?,?,?,?,?)''',(nom, desc, charge, deadline,creation,idclient,lien))
+            existing_name.add(nom)
+        db.commit()
+        c.close()
+        return jsonify({"success": True, "message": "Import réussi"}), 201
+    except Exception as e:
+        db.rollback()
+        return jsonify({"error":True,"message": str(e)}), 400
+    
+def ApiExportMission():
+    db = get_db()
+    c = db.cursor()
+    c.execute('''SELECT M.TitreMission, M.DescriptionMission, M.ChargeHoraire, M.Deadline, M.DateDeCreation, C.NomClient, M.DriveMission 
+              FROM Mission AS M LEFT JOIN Client AS C ON M.IdClient=C.IdClient''')
+    rows = c.fetchall()
+    with open('mission.csv','w',newline='', encoding="utf-8-sig") as f:
         writer=csv.writer(f, delimiter=';')
         writer.writerow([i[0] for i in c.description])
         writer.writerows(rows)
