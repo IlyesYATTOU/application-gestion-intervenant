@@ -4,9 +4,9 @@ Historique
 {% endblock %}
 
 {% block content %}
-<h1 class="text-white text-center text-3xl mt-5 text-bold">Historique des mission</h1>
+<h1 class="text-white text-center text-3xl mt-5 text-bold">Historique des missions</h1>
 <table class="center text-white text-xl text-center border-collapse border border-[#2e4394ff] mt-9 ml-auto mr-auto w-7xl">
-    <thread>
+    <thead>
         <tr>
             <th class="border border-[#2e4394ff]"> Mission </th>
             <th class="border border-[#2e4394ff]"> Description </th>
@@ -17,7 +17,7 @@ Historique
             <th class="border border-[#2e4394ff]"> Email client </th>
             <th class="border border-[#2e4394ff]"> Lien Google Drive </th>
         </tr>
-    </thread>
+    </thead>
     <tbody>
         {%for m in missions%}
         <tr>
@@ -28,11 +28,8 @@ Historique
             <td class="border border-[#2e4394ff]"> {{m.DateDeCreation}} </td>
             <td class="border border-[#2e4394ff]"> {{m.DerniereModification}} </td>
             <td class="border border-[#2e4394ff]"> {{m.EmailClient}} </td>
-            {% if m.DriveMission is none %}
-                <td class="border border-[#2e4394ff] w-30">{{m.DriveMission}}</td>
-            {% else %}
-                <td class="border border-[#2e4394ff] w-30"><a href="{{m.DriveMission}}">{{m.DriveMission}}</a></td>
-            {% endif %}
+            <td class="border border-[#2e4394ff] w-30">{{m.DriveMission}}</td>
+            
         </tr>
         {%endfor%}
     </tbody>

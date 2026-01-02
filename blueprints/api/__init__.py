@@ -504,10 +504,10 @@ def ApiHistoriqueMission():
     db = get_db()
     c = db.cursor()
     date = datetime.today().strftime('%Y-%m-%d')
-    c.execute("SELECT M.TitreMission, M.DescriptionMission, M.ChargeHoraire, M.Deadline, M.DateDeCreation, M.DerniereModification, M.DriveMission, C.EmailClient FROM Mission AS M LEFT JOIN Client AS C ON C.IdClient=M.IdClient WHERE M.Deadline < ?", (date,))
+    c.execute('''SELECT M.TitreMission, M.DescriptionMission, M.ChargeHoraire, M.Deadline, M.DateDeCreation, M.DerniereModification, 
+              M.DriveMission, C.EmailClient FROM Mission AS M LEFT JOIN Client AS C ON C.IdClient=M.IdClient WHERE M.Deadline < ?''', (date,))
     rows = c.fetchall() 
     columns = [col[0] for col in c.description]
-    
     historique =[dict(zip(columns,row)) for row in rows]
     db.close()
     return jsonify(historique),200
@@ -538,17 +538,16 @@ def ApiInsertCSV(file):
         reader.fieldnames = [h.strip().lstrip("\ufeff").lower() for h in reader.fieldnames] 
         if reader.fieldnames != headers:
             raise ValueError(f"Entêtes invalides : {reader.fieldnames}")
-        c.execute("SELECT EmailClient FROM Client")
-        existing_emails = {row[0].lower() for row in c.fetchall()}
+        c.execute("SELECT NomClient FROM Client")
+        existing_name = {row[0].lower() for row in c.fetchall() if row[0]}
         for line_num, row in enumerate(reader, start=2):
             nom = row["nomclient"].strip().lower()
-            prenom = row["prenomclient"].strip().lower()
             email = row["emailclient"].strip().lower()
             secteur = row["secteurclient"].strip().lower()
-            if email in existing_emails:
+            if nom in existing_name:
                 continue
-            c.execute("INSERT INTO Client (NomClient, PrenomClient, EmailClient, SecteurClient) VALUES (?, ?, ?, ?)",(nom, prenom, email, secteur))
-            existing_emails.add(email)
+            c.execute("INSERT INTO Client (NomClient, EmailClient, SecteurClient) VALUES (?, ?, ?)",(nom, email, secteur))
+            existing_name.add(nom)
         db.commit()
         c.close()
         return jsonify({"success": True, "message": "Import réussi"}), 201
