@@ -28,7 +28,11 @@ Historique
             <td class="border border-[#2e4394ff]"> {{m.DateDeCreation}} </td>
             <td class="border border-[#2e4394ff]"> {{m.DerniereModification}} </td>
             <td class="border border-[#2e4394ff]"> {{m.EmailClient}} </td>
-            <td class="border border-[#2e4394ff] w-30"> {{m.DriveMission}} </td>
+            {% if m.DriveMission is none %}
+                <td class="border border-[#2e4394ff] w-30">{{m.DriveMission}}</td>
+            {% else %}
+                <td class="border border-[#2e4394ff] w-30"><a href="{{m.DriveMission}}">{{m.DriveMission}}</a></td>
+            {% endif %}
         </tr>
         {%endfor%}
     </tbody>
