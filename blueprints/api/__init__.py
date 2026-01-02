@@ -1,5 +1,6 @@
 from flask import Blueprint, jsonify, request
 from blueprints.db import get_db
+from flask_login import login_required, current_user
 
 
 api = Blueprint('api', __name__, template_folder='templates', url_prefix='/api')
@@ -497,7 +498,8 @@ def ApiRecuperationListeMission():
 
 
 
-"""profil intervenant"""
+##Profil intervenant
+
 @api.route('/Intervenants/<int:IdIntervenant>', methods=['GET'])
 def infoIntervenant(IdIntervenant):
     db = get_db()
@@ -525,9 +527,84 @@ def getcompetences(id):
     return (jsonify(data), 200)
 
 
+@api.route('/profil_intervenant/modifier/<int:IdIntervenant>', methods=['PUT'])
+def ModifProfilIntervenant(IdIntervenant):
 
+    data = request.get_json()
+
+    if not data:
+        return ({'erreur': 'JSON requis'}, 400)
+    
+    nom = data.get('nom')
+    prenom = data.get('prenom')
+    email = data.get('email')
+    temps = data.get('temps')
+    lien = data.get('lien')
+
+    try:
+        db = get_db()
+        c = db.cursor()
+
+        c.execute(
+            """
+            UPDATE Intervenant  
+            SET NomIntervenant = ?, PrenomIntervenant = ?, EmailIntervenant = ?, TempsAConsacrer = ?, LienDrive = ?
+            WHERE IdIntervenant = ?
+            """,
+            (nom, prenom, email, temps, lien, IdIntervenant),)
+
+        db.commit()
+        return ({'message': 'Profil modifié'}, 200)
+
+    except Exception as e:
+        db.rollback()
+        return ({'erreur bdd': str(e)}, 400)
+
+@api.route('/ajoutcompetence', methods=['POST'])
+def ajout_competence(IdIntervenant, Nomcompetence, Note): 
+    db = get_db()
+    c = db.cursor()
+    c.execute("SELECT IdCompetence FROM Competences WHERE Nom = ?", (Nomcompetence,))
+    competence = c.fetchone()
+    c.execute("INSERT INTO CompetencesIntervenant (NomIntervenant, EmailIntervenant) VALUES (?, ?)", (nom, email))
+    db.commit()
+    db.close() 
+    return ({'message': 'Compétence ajoutée'}, 200)
+
+# @api.route('/profil_intervenant/modifiercompet/<int:IdIntervenant>', methods=['PUT'])
+# def ModifCompetences(IdIntervenant):
+
+#     data = request.get_json()
+
+#     if not data:
+#         return ({'erreur': 'JSON requis'}, 400)
+    
+#     nom = data.get('nom')
+#     prenom = data.get('prenom')
+#     email = data.get('email')
+#     temps = data.get('temps')
+#     lien = data.get('lien')
+
+#     try:
+#         db = get_db()
+#         c = db.cursor()
+
+#         c.execute(
+#             """
+#             UPDATE Intervenant  
+#             SET NomIntervenant = ?, PrenomIntervenant = ?, EmailIntervenant = ?, TempsAConsacrer = ?, LienDrive = ?
+#             WHERE IdIntervenant = ?
+#             """,
+#             (nom, prenom, email, temps, lien, IdIntervenant),)
+
+#         db.commit()
+#         return ({'message': 'Profil modifié'}, 200)
+
+#     except Exception as e:
+#         db.rollback()
+#         return ({'erreur bdd': str(e)}, 400)
+    
 """profil utilisateur"""
-from flask_login import login_required, current_user
 
 # @api.route('/projet/modifier/<int:current_user.id>', methods=['PUT'])
 # @login_required

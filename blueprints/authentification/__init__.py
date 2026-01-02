@@ -65,9 +65,8 @@ def login():
                 login_user(logged_user, remember=remember) #commence session
                 flash('Connexion réussie', 'success')
 
-                # next_page = request.args.get('next')    #pour renvoyer vers la page initiale voulue
-                # return redirect(next_page or url_for('home.accueil'))
-                return redirect(url_for('home.accueil'))
+                next_page = request.args.get('next')    #pour renvoyer vers la page initiale voulue
+                return redirect(next_page or url_for('home.accueil'))
 
             else:
                 flash('Mot de passe incorrect', 'error')
@@ -116,7 +115,7 @@ def register():
 
 def logout():
     logout_user()
-    session.pop('_flashes', None)  #zfface les anciens messages flash
+    session.pop('_flashes', None)  #efface les anciens messages flash
     flash("Déconnexion réussie", 'success')
     return redirect(url_for('home.accueil'))
 

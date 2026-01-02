@@ -6,15 +6,22 @@ Creation de projet
 {% block content %}
 
 
+<h1 class="text-4xl font-bold mb-6 text-white text-center mt-4">Profil Intervenant</h1>
 <h2 class="text-3xl font-semibold mb-4 text-white">Informations personnelles</h2>
 
 <div>
     <p class="text-xl text-white"><strong>Nom :</strong> {{ data[0] }}</p>
     <p class="text-xl text-white"><strong>Prénom :</strong> {{ data[1] }}</p>
-    <p class="text-xl text-white"><strong>Email :</strong> {{ data[2] }}</p>
-    <p class="text-xl text-white"><strong>Temps à consacrer (heures/semaine) :</strong> {{ data[3] }}</p> <!--changer avec projet en cours -->
+    <p class="text-xl text-white"><strong>Email :</strong> {{ data[3] }}</p>
+    <p class="text-xl text-white"><strong>Temps à consacrer (heures/semaine) :</strong> {{ data[2] }}</p> <!--changer avec projet en cours -->
     <p class="text-xl text-white"><strong>Lien Drive :</strong> <a href="{{ data[4] }}" class="text-blue-500 underline">{{ data[4] }}</a></p>
 </div>
+
+<div class="w-1/4 flex flex-col space-y-4">
+    <button onclick="openPopup('modifprofil')" class="text-center text-white bg-[#00040D] border-2 border-[#253da5] hover:bg-[#0a1128] py-2 px-4 font-bold rounded-lg mt-4 w-auto cursor-pointer">Modifier le profil</button>
+</div>
+
+
 
 <div class="flex w-full mt-4">
     <div class="w-3/4">
@@ -25,13 +32,130 @@ Creation de projet
                     <th class="p-4 text-center text-xl">Niveau</th>
             <tbody>
                 {% for elt in competences %}
-                <tr class="border border-[#253da5] hover:bg-[#101b4d]">
+                <tr class="border border-[#253da5]">
                     <td class="p-4 text-center">{{ elt[0] }}</td>
                     <td class="p-4 text-center">{{ elt[1] }}</td>
                 </tr>
                 {% endfor %}
+                <tr>
+                    <td colspan="2" class="p-4 text-center hover:bg-[#2e4394ff] cursor-pointer">
+                        <button onclick="openPopup('ajoutcompetences')" class="text-white">&#x271A; Ajouter</button>
+                </tr>
             </tbody>
         </table>
     </div> 
+
+
+
+
+<!-- Popup Modification profil-->
+<div id="modifprofil" class="popup-overlay hidden">
+    <div class="popup-content relative">
+        <button onclick="closePopup('modifprofil')" class="absolute top-4 right-5 text-gray-400 text-4xl font-bold text-gray-400 hover:text-[#253da5] transition-colors cursor-pointer bg-transparent border-none">&times;</button>
+        <h2 class="text-white text-3xl mb-6">Modifier le profil</h2>
+
+        <form method="POST" action="{{ url_for('profil.intervenant_edit') }}" class="text-white bg-[#00040D] rounded-b-lg space-y-6">
+            <input type="hidden" name="id" value="{{ request.args.get('id') }}">
+            
+            <p>
+            <label for="nom"><b>Nom</b></label>
+            <input type="text" placeholder="Entrer le nom" name="nom" value="{{ data[0] }}" required class="w-full border border-[#253da5] rounded px-3 py-2">
+            </p>
+            <br>
+            <p>
+            <label for="prenom"><b>Prénom</b></label>
+            <input type="text" placeholder="Entrer le prénom" name="prenom" value="{{ data[1] }}" required class="w-full border border-[#253da5] rounded px-3 py-2">
+            </p>
+            <br>
+            <p>
+            <label for="email"><b>Email</b></label>
+            <input type="email" placeholder="Entrer l'email" name="email" value="{{ data[3] }}" required class="w-full border border-[#253da5] rounded px-3 py-2">
+            </p>
+            <br>
+            <p>
+            <label for="temps"><b>Temps à consacrer (heures/semaine)</b></label>
+            <input type="number" min="0" name="temps" value="{{ data[2] }}" class="w-full border border-[#253da5] rounded px-3 py-2">
+            </p>
+            <br>
+            <p>
+            <label for="lien_drive"><b>Lien Drive</b></label>
+            <input type="url" placeholder="Lien Drive" name="lien" value="{{ data[4] }}" class="w-full border border-[#253da5] rounded px-3 py-2">
+            </p>
+            <br>
+            <button type="submit" class="text-white bg-[#253da5] hover:bg-[#67a2d8ff] px-4 py-2 rounded">Enregistrer</button>
+        </form>
+    </div>
+</div>
+
+<!-- Popup Ajout compétences-->
+<div id="modifprofil" class="popup-overlay hidden">
+    <div class="popup-content relative">
+        <button onclick="closePopup('modifprofil')" class="absolute top-4 right-5 text-gray-400 text-4xl font-bold text-gray-400 hover:text-[#253da5] transition-colors cursor-pointer bg-transparent border-none">&times;</button>
+        <h2 class="text-white text-3xl mb-6">Ajout de compétences</h2>
+        <form method="POST" action="{{ url_for('profil.competences_edit') }}" class="text-white bg-[#00040D] rounded-b-lg space-y-6">
+            <input type="hidden" name="id" value="{{ request.args.get('id') }}">
+            
+            <p>
+            <label for="nom"><b>Nom</b></label>
+            <input type="text" placeholder="Entrer le nom" name="nom" value="{{ data[0] }}" required class="w-full border border-[#253da5] rounded px-3 py-2">
+            </p>
+            <br>
+           <button type="submit" class="text-white bg-[#253da5] hover:bg-[#67a2d8ff] px-4 py-2 rounded">Enregistrer</button>
+        </form>
+    </div>
+</div>
+
+<!-- JS -->
+<script>
+    function openPopup(id) {
+        document.getElementById(id).classList.add('active');
+        document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closePopup(id) {
+        document.getElementById(id).classList.remove('active');
+        document.getElementById(id).classList.add('hidden');
+    }
+    function ouvrirModifierProjet() {
+        const select = document.getElementById('select-projet-modifier');
+        const IdProjet = select.value;
+        window.location.href = `/projet/modifier/${IdProjet}`;
+    }
+
+    {% if PopUpCible %}
+    openPopup('{{ PopUpCible }}');
+    {% endif %}
+
+
+</script>
+
+<style>
+    .popup-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0, 0, 0, 0.9);
+        align-items: center;
+        justify-content: center;
+        z-index: 50;
+    }
+    .popup-overlay.active {
+        display: flex;
+    }
+    .popup-content {
+        background-color: #00040D;
+        border-radius: 12px;
+        width: 30%;
+        height: auto;
+        box-shadow: 0 20px 60px #0a228e;
+        border: 2px solid #253da5;
+        text-align: center;
+        padding: 2%;
+        z-index: 51;
+    }
+</style>
 
 {% endblock %}

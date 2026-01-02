@@ -3,6 +3,8 @@ from dotenv import dotenv_values, load_dotenv
 from flask_bcrypt import Bcrypt
 import os
 from datetime import timedelta
+from flask_wtf.csrf import CSRFProtect
+
 
 # Load environment variables from .env file
 load_dotenv()  # charge .env depuis la racine du workspace
@@ -10,11 +12,13 @@ load_dotenv()  # charge .env depuis la racine du workspace
 config = dotenv_values('.env')
 app = Flask(__name__, template_folder='blueprints/templates')
 
+# csrf = CSRFProtect(app) #token CSRF pour formulaires Flask-WTF
+
 app.url_map.strict_slashes = False
 app.config['TEMPLATES_AUTO_RELOAD'] = True
 app.secret_key = config.get('SECRET_TOKEN')
 bcrypt = Bcrypt(app)
-app.config['REMEMBER_COOKIE_DURATION'] = timedelta(days=15)
+app.config['REMEMBER_COOKIE_DURATION'] = timedelta(days=30)
 
 
 from blueprints.home import home
@@ -38,6 +42,9 @@ app.register_blueprint(client)
 app.register_blueprint(roles)
 app.register_blueprint(db)
 app.register_blueprint(api)
+# csrf.exempt(api)
+#mettre <input type="hidden" name="csrf_token" value="{{ csrf_token() }} ou {{form_hidden_tag()}} si flask-wtf dans les formulaires qui modif la bdd
+
 app.register_blueprint(intervenant)
 app.register_blueprint(mission)
 app.register_blueprint(projet)
@@ -53,6 +60,7 @@ login_manager = LoginManager()
 login_manager.init_app(app)
 login_manager.login_view = 'authentification.login'
 login_manager.login_message = "Connexion requise pour accéder à cette page"
+login_manager.login_message_category = "error"
 
 from blueprints.authentification import init_login_manager
 init_login_manager(login_manager)
