@@ -9,21 +9,54 @@ MissionApi = Blueprint("MissionApi", __name__,url_prefix="/api/mission")
 
 
 
-@MissionApi.route('/Mission/<int:IdMission>', methods=['GET']) #Recupere les infos sur une mission
+@MissionApi.route('/get/<int:IdMission>', methods=['GET']) #Recupere les infos sur une mission
 def ApiRecuperationInfoSurMission(IdMission):
     db = get_db()
-    c = db.cursor() 
-    c.execute("""
-        SELECT TitreMission, DescriptionMission, Deadline, ChargeHoraire, 
-            Competences.IdCompetence, Note, Nom
-        FROM Mission
-        JOIN CompetencesRequises ON Mission.IdMission = CompetencesRequises.IdMission
-        JOIN Competences ON CompetencesRequises.IdCompetence = Competences.IdCompetence
-        WHERE Mission.IdMission = ?
-    """, (IdMission,))
-    data = c.fetchall()
-    db.commit()
-    return jsonify(data), 200
+    c = db.cursor()
+    try:
+        # Récupérer les infos de la mission
+        c.execute("""
+            SELECT m.TitreMission, m.DescriptionMission, m.Deadline, m.ChargeHoraire, m.DriveMission, c.NomClient, m.IdClient
+            FROM Mission m
+            LEFT JOIN Client c ON m.IdClient = c.IdClient
+            WHERE m.IdMission = ?
+        """, (IdMission,))
+        mission = c.fetchone()
+        if not mission:
+            return jsonify({'erreur': 'Mission non trouvée'}), 404
+
+        mission_info = {
+            'IdMission': IdMission,
+            'TitreMission': mission[0],
+            'DescriptionMission': mission[1],
+            'Deadline': mission[2],
+            'ChargeHoraire': mission[3],
+            'DriveMission': mission[4],
+            'NomClient': mission[5],
+            'IdClient': mission[6],
+            'Competences': []
+        }
+
+        # Récupérer les compétences séparément
+        c.execute("""
+            SELECT comp.IdCompetence, comp.Nom, cr.Note
+            FROM CompetencesRequises cr
+            JOIN Competences comp ON cr.IdCompetence = comp.IdCompetence
+            WHERE cr.IdMission = ?
+        """, (IdMission,))
+        for comp in c.fetchall():
+            mission_info['Competences'].append({
+                'IdCompetence': comp[0],
+                'nom': comp[1],
+                'note': comp[2]
+            })
+
+    except Exception as e:
+        return jsonify({'erreur base de donnees': str(e)}), 500
+    finally:
+        c.close()
+
+    return jsonify(mission_info), 200
 #FAIRE TRES ATTENTION LE FETCHALL RENVOIE PLUSIEURS FOIS LES MEME INFO QUAND IL Y A PLUSIEURS COMPETENCES
 #DONC IL FAUT FAIRE ATTENTION A CETTE API
 
@@ -60,6 +93,7 @@ def ApiRecuperationListeMission():
                     m.DescriptionMission,
                     m.ChargeHoraire,
                     m.Deadline,
+                    m.DriveMission,
                     c.NomClient
                 FROM Mission m
                 JOIN Client c ON c.IdClient = m.IdClient
@@ -86,7 +120,8 @@ def ApiRecuperationListeMission():
                 'DescriptionMission': ligne[2],
                 'ChargeHoraire': ligne[3],
                 'Deadline': ligne[4],
-                'NomClient': ligne[5],
+                'DriveMission': ligne[5],
+                'NomClient': ligne[6],
                 'Competences': competences
             })
     except Exception as e:
@@ -100,7 +135,7 @@ def ApiRecuperationListeMission():
 
 
 @MissionApi.route('/create', methods=['POST'])
-@login_required
+
 def ApiCreationMission():
 
     donnees = request.get_json()
@@ -114,14 +149,15 @@ def ApiCreationMission():
 
         curseur.execute("""
             INSERT INTO Mission
-            (TitreMission, DescriptionMission, ChargeHoraire, Deadline, IdClient)
-            VALUES (?, ?, ?, ?, ?)
+            (TitreMission, DescriptionMission, ChargeHoraire, Deadline, IdClient, DriveMission)
+            VALUES (?, ?, ?, ?, ?, ?)
         """, (
             donnees.get('TitreMission'),
             donnees.get('DescriptionMission'),
             donnees.get('ChargeHoraire'),
             donnees.get('Deadline'),
-            donnees.get('IdClient')
+            donnees.get('IdClient'),
+            donnees.get('DriveMission')
         ))
 
         IdMission = curseur.lastrowid
@@ -166,3 +202,27 @@ def ApiCreationMission():
         curseur.close()
 
     return jsonify({'message': 'Mission créée avec succès'}), 201
+
+
+@MissionApi.route('/delete/<int:IdMission>', methods=['DELETE'])
+def ApiSuppressionMission(IdMission):
+    try:
+        db = get_db()
+        curseur = db.cursor()
+    #je decide de pas supprimer les competences liees car elles peuvent etre utiles
+
+        curseur.execute(
+            "DELETE FROM Mission WHERE IdMission = ?",
+            (IdMission,)
+        )
+
+        db.commit()
+
+    except Exception as e:
+        return jsonify({'erreur base de donnees': str(e)}), 500
+    finally:
+        curseur.close()
+
+    return jsonify({'message': 'Mission supprimée avec succès'}), 200
+
+@MissionApi.route('/modifier/<int:IdMission>', methods=['PUT'])

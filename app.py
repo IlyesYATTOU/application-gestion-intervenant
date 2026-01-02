@@ -2,7 +2,6 @@ from flask import Flask, g
 from dotenv import dotenv_values, load_dotenv
 from flask_bcrypt import Bcrypt
 import os
-from flask_wtf.csrf import CSRFProtect
 # Load environment variables from .env file
 load_dotenv()  # charge .env depuis la racine du workspace
 
@@ -13,7 +12,6 @@ app.url_map.strict_slashes = False
 app.config['TEMPLATES_AUTO_RELOAD'] = True
 app.secret_key = config.get('SECRET_TOKEN')
 bcrypt = Bcrypt(app)
-csrf = CSRFProtect(app)
 
 from blueprints.home import home
 from blueprints.authentification import authentification

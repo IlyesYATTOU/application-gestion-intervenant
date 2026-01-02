@@ -50,7 +50,7 @@ def ApiCreationClient():
         curseur.close()
     return jsonify({'message': 'Client cree avec succes'}), 201
 
-@login_required
+
 @ClientApi.route('/delete/<int:IdClient>', methods=['DELETE'])
 def ApiSuppressionClient(IdClient):
     
