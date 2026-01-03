@@ -528,7 +528,7 @@ def getcompetences(id):
     return (jsonify(data), 200)
 
 
-#modifier le profil
+#modifier le profil intervenant
 @api.route('/profil_intervenant/modifier/<int:IdIntervenant>', methods=['PUT'])
 def ModifProfilIntervenant(IdIntervenant):
 
@@ -661,37 +661,34 @@ def modifcompetence():
     
 """profil utilisateur"""
 
-# @api.route('/projet/modifier/<int:current_user.id>', methods=['PUT'])
-# @login_required
-# def modif(IdProjet):
+@api.route('/profil_user/modifier/<int:IdUtilisateur>', methods=['PUT'])
+def ModifProfilUser(IdUtilisateur):
 
-#     data = request.get_json()
-#     if not data:
-#         return ({'erreur': 'JSON requis'}, 400)
+    data = request.get_json()
 
-#     nom = data.get('nom')
-#     prenom = data.get('prenom')
-#     email = data.get('email')
+    if not data:
+        return ({'erreur': 'JSON requis'}, 400)
+    
+    nom = data.get('nom')
+    prenom = data.get('prenom')
+    email = data.get('email')
 
-#     try:
-#         db = get_db()
-#         c = db.cursor()
 
-#         c.execute(
-#             """
-#             UPDATE Utilisateur
-#             SET NomUtilisateur = ?, PrenomUtilisateur = ?, EmailUtilisateur = ?
-#             WHERE IdUtilisateur = ?
-#             """,
-#             (nom, prenom, email, current_user.id),)
+    try:
+        db = get_db()
+        c = db.cursor()
 
-#         db.commit()
-#         return ({'message': 'Profil modifié'}, 200)
+        c.execute(
+            """
+            UPDATE Utilisateur  
+            SET NomUtilisateur = ?, PrenomUtilisateur = ?, EmailUtilisateur = ?
+            WHERE IdUtilisateur = ?
+            """,
+            (nom, prenom, email, int(IdUtilisateur)),)
 
-#     current_user.nom = nom
-#     current_user.prenom = prenom
-#     current_user.email = email
+        db.commit()
+        return ({'message': 'Profil modifié'}, 200)
 
-#     except Exception as e:
-#         db.rollback()
-#         return ({'erreur bdd': str(e)}, 400)
+    except Exception as e:
+        db.rollback()
+        return ({'erreur bdd': str(e)}, 400)

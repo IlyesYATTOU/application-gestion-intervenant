@@ -3,30 +3,36 @@ from flask_login import login_required, current_user
 from blueprints.db import get_db
 import requests
 
-from flask_wtf import FlaskForm
-from wtforms import StringField, SubmitField
-from wtforms.validators import DataRequired, Email
 
 profil = Blueprint('profil', __name__, template_folder='templates')
 
 
 """profil utilisateur"""
-#wtform
-class modifprofil(FlaskForm):
-    nom = StringField('Nom', validators=[DataRequired()])
-    prenom = StringField('Prénom', validators=[DataRequired()])
-    email = StringField('Email', validators=[DataRequired(), Email()])
-
-@profil.route('/profil_user', methods=['GET', 'POST'])
+@profil.route('/profil_user', methods=['GET'])
 @login_required
-def profil_page():
-    if request.method == 'POST':
-        #jsp
-        return redirect(url_for('profil.profil_page'))
+def profil_user():
+    return render_template('profil_user.html')
 
-    return render_template('profil_user.html', form=modifprofil())
+@profil.route('/utilisateur_edit', methods=['POST'])
+@login_required
+def utilisateur_edit():
+    nom = request.form.get('nom')
+    prenom = request.form.get('prenom')
+    email = request.form.get('email')
 
+    donnees = {
+        'nom': nom,
+        'prenom': prenom,
+        'email': email}
 
+    response = requests.put(url_for('api.ModifProfilUser', IdUtilisateur=current_user.id, _external=True), json=donnees)
+
+    if response.status_code == 200:
+        flash('Profil mis à jour !', 'success')
+    else:
+        flash('Erreur lors de la mise à jour du profil.', 'error')
+
+    return redirect(url_for('profil.profil_user'))
 
 
 
@@ -74,7 +80,6 @@ def intervenant_edit():
 def competences_ajout():
     intervenant_id = request.form.get('id')
     idcompetence = request.form.get('competence')
-    competence = request.form.get('competence_name')
     note = request.form.get('note')
     new_competence = request.form.get('new_competence')
 
@@ -108,7 +113,7 @@ def competences_ajout():
     response = requests.post(url_for('api.AjoutCompetenceIntervenant', IdIntervenant=intervenant_id, _external=True), json=donnees)
 
     if response.status_code == 200:
-        flash(f'Compétence {competence} ajoutée!', 'success')
+        flash('Compétence ajoutée!', 'success')
     else:
         flash("Erreur lors de l'ajout de la compétence.", 'error')
 
@@ -160,24 +165,4 @@ def competences_edit():
 
 
 
-
-# @profil.route('/competence_edit', methods=['POST'])
-# @login_required
-# def competences_edit():
-#     intervenant_id = request.form.get('id')
-#     competences = request.form.getlist('competence')
-#     niveaux = request.form.getlist('niveau')
-
-#     donnees = {
-#         'competences': [{'competence': c, 'niveau': n} for c, n in zip(competences, niveaux)]
-#     }
-
-#     response = requests.put(url_for('api.ModifCompetencesIntervenant', IdIntervenant=intervenant_id, _external=True), json=donnees)
-
-#     if response.status_code == 200:
-#         flash('Compétences mises à jour avec succès !', 'success')
-#     else:
-#         flash('Erreur lors de la mise à jour des compétences.', 'error')
-
-#     return redirect(url_for('profil.profil_intervenant', id=intervenant_id))
 

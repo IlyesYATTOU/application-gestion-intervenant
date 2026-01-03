@@ -25,7 +25,7 @@ Creation de projet
 
 <div class="flex w-full mt-4">
     <div class="w-3/4">
-        <table class="bg-[#00040D] border-2 border-[#253da5] rounded-lg text-white border-separate border-spacing-0 pb-4">
+        <table class="bg-[#00040D] border-2 border-[#253da5] rounded-lg text-white border-separate border-spacing-0">
             <thead>
                 <tr>
                     <th class="p-4 text-center text-xl">Compétences</th>
@@ -35,15 +35,15 @@ Creation de projet
                 <tr class="border border-[#253da5]">
                     <td class="p-4 text-center">{{ elt[0] }}</td>
                     <td class="p-4 text-center">{{ elt[1] }}</td>
-                    <td>
+                    <td class="px-2">
                         <button onclick="openPopup('supp', '{{ elt[2] }}', null, '{{ elt[0] }}')" class="px-4 py-2 bg-red-600 hover:bg-red-800 text-white rounded-lg transition">✕</button>
                         <button onclick="openPopup('edit_comp', '{{ elt[2] }}', '{{ elt[1] }}', '{{ elt[0] }}')" class="px-4 py-2 bg-blue-600 hover:bg-blue-800 text-white rounded-lg transition">Modifier</button>
                     </td>
                 </tr>
                 {% endfor %}
                 <tr>
-                    <td colspan="2" class="p-4 text-center hover:bg-[#2e4394ff] cursor-pointer">
-                        <button onclick="openPopup('ajoutcompetences')" class="text-white">&#x271A; Ajouter</button>
+                    <td colspan="3" class="p-0 text-center hover:bg-[#2e4394ff] cursor-pointer">
+                        <button onclick="openPopup('ajoutcompetences')" class="text-white w-full h-full block py-4">&#x271A; Ajouter</button>
                 </tr>
             </tbody>
         </table>
@@ -89,16 +89,15 @@ Creation de projet
         <h2 class="text-white text-3xl mb-6">Ajout de compétences</h2>
         <form method="POST" action="{{ url_for('profil.competences_ajout') }}" class="text-white bg-[#00040D] rounded-b-lg space-y-6">
             <input type="hidden" name="id" value="{{ request.args.get('id') }}">
-            <input type="hidden" name="competence_name" id="competence_name_ajout" value="">
         
             <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">Compétences :</label>
             <div id="competences-container" class="space-y-3">
                 <div class="competence-item flex gap-3">
-                    <select name="competence" id="competence_select" onchange="updateCompetenceName()"
+                    <select name="competence" 
                             class="flex-1 px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
                         <option value="">-- Sélectionner --</option>
                         {% for c in listcompetences %}
-                            <option value="{{ c[0] }}" data-name="{{ c[1] }}">{{ c[1] }}</option>
+                            <option value="{{ c[0] }}">{{ c[1] }}</option>
                         {% endfor %}
                     </select>
                     <input type="number" name="note" min="0" max="10" placeholder="Note (0-10)"  
@@ -196,13 +195,6 @@ Creation de projet
     function closePopup(id) {
         document.getElementById(id).classList.remove('active');
         document.getElementById(id).classList.add('hidden');
-    }
-
-    function updateCompetenceName() {
-        const select = document.getElementById('competence_select');
-        const selectedOption = select.options[select.selectedIndex];
-        const competenceName = selectedOption.getAttribute('data-name') || selectedOption.text;
-        document.getElementById('competence_name_ajout').value = competenceName;
     }
 
 
