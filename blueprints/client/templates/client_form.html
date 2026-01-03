@@ -1,52 +1,57 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Formulaire client</title>
-</head>
+{% extends "index.html" %}
 
-<body>
-    <h1> Formulaire de création de compte </h1>
+{% block title %}Créer un nouveau client{% endblock %}
 
-    <fieldset>
-        <legend> Informations à inscrire </legend>
-    <form action="/submit_client" method="post">
-
-        <!-- Champs du formulaire -->
-
-        <!-- Nom de l'entreprise -->
-        <div class="form-group">
-            <label for="nom">Nom de l'entreprise :</label>
-            <input type="text" id="nom" name="nom" placeholder="John DOE" required>
-        </div>
-
-        <!-- Email à contacter -->
-        <div class="form-group">
-            <label for="email">Email :</label>
-            <input type="email" id="email" name="email" placeholder="johndoe@gmail.com" required>
-        </div>
+{% block content %}
+<div class="w-full mx-auto mt-6 px-4 max-w-2xl">
+    <div class="bg-[#00040D] border-2 border-[#253da5] rounded-lg p-6 mb-8">
+        <h1 class="text-5xl font-bold mb-6 text-white">Formulaire de création de client</h1>
         
-        <!-- Secteur d'activité -->
-        <div class="form-group">
-            <label for="secteur">Secteur d'activité :</label>
-            <input type="text" id="secteur" name="secteur" placeholder="Informatique" required>
-        </div>
-        <input type="hidden" name="action" value="formulaire">
-        <input type="submit" value="Envoyer">
-    </form>
+        <form action="{{ url_for('client.submit_client') }}" method="post" class="space-y-6">
+            <!-- Nom de l'entreprise -->
+            <div>
+                <label for="nom" class="block text-lg font-semibold text-[#1d4c9c] mb-2">Nom de l'entreprise :</label>
+                <input type="text" id="nom" name="nom" placeholder="John DOE" required
+                       class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+            </div>
 
-    <input type="button" value="Retour à l'accueil" onclick="window.location.href='/'">
-    
-    <div id="flash-message" class="alert">
-        {% with messages = get_flashed_messages() %}
-            {% if messages %}
-                {% for message in messages %}
-                    <p>{{ message }}</p>
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
+            <!-- Email à contacter -->
+            <div>
+                <label for="email" class="block text-lg font-semibold text-[#1d4c9c] mb-2">Email :</label>
+                <input type="email" id="email" name="email" placeholder="johndoe@gmail.com" required
+                       class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+            </div>
+            
+            <!-- Secteur d'activité -->
+            <div>
+                <label for="secteur" class="block text-lg font-semibold text-[#1d4c9c] mb-2">Secteur d'activité :</label>
+                <input type="text" id="secteur" name="secteur" placeholder="Informatique" required
+                       class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+            </div>
+
+            <input type="hidden" name="action" value="formulaire">
+            
+            <!-- Messages flash -->
+            <div id="flash-message">
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        {% for message in messages %}
+                            <p class="bg-green-600 text-white px-4 py-2 rounded-lg mb-4">{{ message }}</p>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+            </div>
+
+            <!-- Boutons -->
+            <div class="flex gap-3 pt-4">
+                <button type="submit" class="bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition">
+                    &#x2713; Envoyer
+                </button>
+                <a href="{{ url_for('client.clients') }}" class="inline-block bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg transition">
+                    &#x2190; Retour à la liste
+                </a>
+            </div>
+        </form>
     </div>
-    </fieldset>
-</body>
-</html>
+</div>
+{% endblock %}

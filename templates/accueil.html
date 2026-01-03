@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr">
+
+<body>  
+    <h1>accueil</h1>
+    
+    {% if session['uname'] %}
+        <p> <a href="{{ url_for('logout')}}">se déconnecter</a> </p>
+    {% else %}
+        <p> <a href="{{ url_for('login')}}">se connecter</a> </p>
+        <p> <a href="{{ url_for('register')}}">créer un compte</a> </p>
+    {% endif %}
+    
+</body>
+
+
+
+{% block content %}
+
+    {% if session['uname'] %}
+        <p> Bienvenue {{ session['uname'] }} </p>
+    {% else %}
+        <p> Bienvenue invité</p>
+
+    {% endif %}
+
+{% endblock %}
