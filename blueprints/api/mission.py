@@ -16,7 +16,7 @@ def ApiRecuperationInfoSurMission(IdMission):
     try:
         # Récupérer les infos de la mission
         c.execute("""
-            SELECT m.TitreMission, m.DescriptionMission, m.Deadline, m.ChargeHoraire, m.DriveMission, c.NomClient, m.IdClient
+            SELECT m.TitreMission, m.DescriptionMission, m.Deadline, m.ChargeHoraire, m.DriveMission, COALESCE(c.NomClient, 'Pas de client associé') AS NomClient, m.IdClient
             FROM Mission m
             LEFT JOIN Client c ON m.IdClient = c.IdClient
             WHERE m.IdMission = ?
@@ -41,7 +41,7 @@ def ApiRecuperationInfoSurMission(IdMission):
         c.execute("""
             SELECT comp.IdCompetence, comp.Nom, cr.Note
             FROM CompetencesRequises cr
-            JOIN Competences comp ON cr.IdCompetence = comp.IdCompetence
+            LEFT JOIN Competences comp ON cr.IdCompetence = comp.IdCompetence
             WHERE cr.IdMission = ?
         """, (IdMission,))
         for comp in c.fetchall():
@@ -94,7 +94,7 @@ def ApiRecuperationListeMission():
                     m.ChargeHoraire,
                     m.Deadline,
                     m.DriveMission,
-                    c.NomClient
+                    COALESCE(c.NomClient, 'Pas de client associé') AS NomClient
                 FROM Mission m
                 LEFT JOIN Client c ON c.IdClient = m.IdClient
                 ORDER BY m.IdMission DESC
@@ -109,7 +109,7 @@ def ApiRecuperationListeMission():
                     comp.Nom,
                     cr.Note
                 FROM CompetencesRequises cr
-                JOIN Competences comp ON cr.IdCompetence = comp.IdCompetence
+                LEFT JOIN Competences comp ON cr.IdCompetence = comp.IdCompetence
                 WHERE cr.IdMission = ?
             """, (idmission,))
             competences =[{'nom': competence[0], 'note': competence[1]} for competence in c.fetchall()]
