@@ -96,7 +96,7 @@ def ApiRecuperationListeMission():
                     m.DriveMission,
                     c.NomClient
                 FROM Mission m
-                JOIN Client c ON c.IdClient = m.IdClient
+                LEFT JOIN Client c ON c.IdClient = m.IdClient
                 ORDER BY m.IdMission DESC
             """)
         
@@ -226,3 +226,70 @@ def ApiSuppressionMission(IdMission):
     return jsonify({'message': 'Mission supprimée avec succès'}), 200
 
 @MissionApi.route('/modifier/<int:IdMission>', methods=['PUT'])
+def ApiModificationMission(IdMission):
+    donnees = request.get_json()
+    if not donnees:
+        return jsonify({'erreur': 'JSON manquant ou invalide'}), 400
+
+    try:
+        db = get_db()
+        curseur = db.cursor()
+
+        curseur.execute("""
+            UPDATE Mission
+            SET TitreMission = ?, DescriptionMission = ?, ChargeHoraire = ?, Deadline = ?, IdClient = ?, DriveMission = ?
+            WHERE IdMission = ?
+        """, (
+            donnees.get('TitreMission'),
+            donnees.get('DescriptionMission'),
+            donnees.get('ChargeHoraire'),
+            donnees.get('Deadline'),
+            donnees.get('IdClient'),
+            donnees.get('DriveMission'),
+            IdMission
+        ))
+
+        # Supprimer les compétences existantes
+        curseur.execute(
+            "DELETE FROM CompetencesRequises WHERE IdMission = ?",
+            (IdMission,)
+        )
+
+        # Ajouter les nouvelles compétences
+        for comp in donnees.get('Competences', []):
+            Nom = comp.get('Nom')
+            Note = comp.get('Note', 0)
+
+            curseur.execute(
+                "SELECT IdCompetence FROM Competences WHERE Nom = ?",
+                (Nom,)
+            )
+            ligne = curseur.fetchone()
+
+            if ligne:
+                IdCompetence = ligne[0]
+            else:
+                curseur.execute(
+                    "INSERT INTO Competences (Nom) VALUES (?)",
+                    (Nom,)
+                )
+                IdCompetence = curseur.lastrowid
+
+            curseur.execute("""
+                INSERT INTO CompetencesRequises
+                (IdMission, IdCompetence, Note)
+                VALUES (?, ?, ?)
+            """, (
+                IdMission,
+                IdCompetence,
+                Note
+            ))
+
+        db.commit()
+
+    except Exception as e:
+        return jsonify({'erreur base de donnees': str(e)}), 500
+    finally:
+        curseur.close()
+
+    return jsonify({'message': 'Mission modifiée avec succès'}), 200
