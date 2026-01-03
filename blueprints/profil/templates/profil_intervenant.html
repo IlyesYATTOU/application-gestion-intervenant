@@ -35,6 +35,10 @@ Creation de projet
                 <tr class="border border-[#253da5]">
                     <td class="p-4 text-center">{{ elt[0] }}</td>
                     <td class="p-4 text-center">{{ elt[1] }}</td>
+                    <td>
+                        <button onclick="openPopup('supp', '{{ elt[2] }}', null, '{{ elt[0] }}')" class="px-4 py-2 bg-red-600 hover:bg-red-800 text-white rounded-lg transition">✕</button>
+                        <button onclick="openPopup('edit_comp', '{{ elt[2] }}', '{{ elt[1] }}', '{{ elt[0] }}')" class="px-4 py-2 bg-blue-600 hover:bg-blue-800 text-white rounded-lg transition">Modifier</button>
+                    </td>
                 </tr>
                 {% endfor %}
                 <tr>
@@ -46,6 +50,79 @@ Creation de projet
     </div> 
 
 
+<!-- Popup supp compétence-->
+<div id="supp" class="popup-overlay hidden">
+    <div class="popup-content relative">
+        <form method="POST" action="{{ url_for('profil.competences_supp') }}">
+            <input type="hidden" name="id" value="{{ request.args.get('id') }}">
+            <input type="hidden" name="competence_id" id="supp_competence_id" value="">
+            <input type="hidden" name="competence_name" id="supp_competence_name" value="">
+            <h2 class="text-white text-3xl mb-6">Êtes-vous sûr de vouloir supprimer la compétence <span id="supp_competence_name_display"></span> ?</h2>
+            <button type="submit" class="bg-green-400 hover:bg-green-600 text-black font-bold py-2 px-4 rounded">Confirmer</button>
+            <button onclick="closePopup('supp')" type="button" class="cancelbtn bg-gray-200 hover:bg-gray-400 text-black font-bold py-2 px-4 rounded">Annuler</button>
+        </form>
+    </div>
+</div>
+
+<!-- Popup edit compétence-->
+<div id="edit_comp" class="popup-overlay hidden">
+    <div class="popup-content relative">
+        <form method="POST" action="{{ url_for('profil.competences_edit') }}">
+            <input type="hidden" name="id" value="{{ request.args.get('id') }}">
+            <input type="hidden" name="competence_id" id="edit_competence_id" value="">
+            <input type="hidden" name="competence" id="edit_competence_name" value="">
+
+            <div class="text-white text-center"> Modifier la note de <span id="edit_competence_name_display"></span>:</div>
+            <input type="number" name="note" id="edit_note" value="" min="0" max="10" placeholder="Note (0-10)"  
+                class="w-1/3 px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+
+            <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-800 text-white rounded-lg transition">Modifier</button>
+            <button onclick="closePopup('edit_comp')" class="cancelbtn bg-gray-200 hover:bg-gray-400 text-black font-bold py-2 px-4 rounded">Annuler</button>
+        </form>
+    </div>
+</div>
+             
+<!-- Popup Ajout compétences-->
+<div id="ajoutcompetences" class="popup-overlay hidden">
+    <div class="popup-content relative">
+        <button onclick="closePopup('ajoutcompetences')" class="absolute top-4 right-5 text-gray-400 text-4xl font-bold text-gray-400 hover:text-[#253da5] transition-colors cursor-pointer bg-transparent border-none">&times;</button>
+        <h2 class="text-white text-3xl mb-6">Ajout de compétences</h2>
+        <form method="POST" action="{{ url_for('profil.competences_ajout') }}" class="text-white bg-[#00040D] rounded-b-lg space-y-6">
+            <input type="hidden" name="id" value="{{ request.args.get('id') }}">
+            <input type="hidden" name="competence_name" id="competence_name_ajout" value="">
+        
+            <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">Compétences :</label>
+            <div id="competences-container" class="space-y-3">
+                <div class="competence-item flex gap-3">
+                    <select name="competence" id="competence_select" onchange="updateCompetenceName()"
+                            class="flex-1 px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+                        <option value="">-- Sélectionner --</option>
+                        {% for c in listcompetences %}
+                            <option value="{{ c[0] }}" data-name="{{ c[1] }}">{{ c[1] }}</option>
+                        {% endfor %}
+                    </select>
+                    <input type="number" name="note" min="0" max="10" placeholder="Note (0-10)"  
+                        class="w-1/3 px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+                </div>
+            </div>
+            
+            <button type="submit" class="mt-6 w-full bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition"> Confirmer </button>
+            <!-- Votre compétence n'apparaît pas ? -->
+            <div class="border-t border-[#253da5] pt-6">
+                <h2 class="text-lg font-semibold text-[#1d4c9c] mb-4">Votre compétence n'apparaît pas ? Créez-la :</h2>
+                
+                <input type="text" name="new_competence"
+                       placeholder="Ex : Python, Réseaux..." 
+                       class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c] mb-3">
+
+                <button type="submit" 
+                        class="w-full bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition">
+                    &#x271A; Ajouter la compétence
+                </button>
+        </div>
+        </form>
+    </div>
+</div>
 
 
 <!-- Popup Modification profil-->
@@ -87,40 +164,47 @@ Creation de projet
     </div>
 </div>
 
-<!-- Popup Ajout compétences-->
-<div id="modifprofil" class="popup-overlay hidden">
-    <div class="popup-content relative">
-        <button onclick="closePopup('modifprofil')" class="absolute top-4 right-5 text-gray-400 text-4xl font-bold text-gray-400 hover:text-[#253da5] transition-colors cursor-pointer bg-transparent border-none">&times;</button>
-        <h2 class="text-white text-3xl mb-6">Ajout de compétences</h2>
-        <form method="POST" action="{{ url_for('profil.competences_edit') }}" class="text-white bg-[#00040D] rounded-b-lg space-y-6">
-            <input type="hidden" name="id" value="{{ request.args.get('id') }}">
-            
-            <p>
-            <label for="nom"><b>Nom</b></label>
-            <input type="text" placeholder="Entrer le nom" name="nom" value="{{ data[0] }}" required class="w-full border border-[#253da5] rounded px-3 py-2">
-            </p>
-            <br>
-           <button type="submit" class="text-white bg-[#253da5] hover:bg-[#67a2d8ff] px-4 py-2 rounded">Enregistrer</button>
-        </form>
-    </div>
-</div>
+
+
 
 <!-- JS -->
 <script>
-    function openPopup(id) {
+    function openPopup(id, competenceId, note, competenceName) 
+    {
         document.getElementById(id).classList.add('active');
         document.getElementById(id).classList.remove('hidden');
+
+        if (id === 'supp' && competenceId) 
+            {
+            document.getElementById('supp_competence_id').value = competenceId;
+            if (competenceName) 
+                {document.getElementById('supp_competence_name').value = competenceName;
+                document.getElementById('supp_competence_name_display').innerText = competenceName;}
+            }
+
+        if (id === 'edit_comp' && competenceId) 
+            {document.getElementById('edit_competence_id').value = competenceId;
+            if (note) document.getElementById('edit_note').value = note;
+            if (competenceName) 
+                {document.getElementById('edit_competence_name').value = competenceName;
+                document.getElementById('edit_competence_name_display').innerText = competenceName;
+                }
+            }
+
     }
 
     function closePopup(id) {
         document.getElementById(id).classList.remove('active');
         document.getElementById(id).classList.add('hidden');
     }
-    function ouvrirModifierProjet() {
-        const select = document.getElementById('select-projet-modifier');
-        const IdProjet = select.value;
-        window.location.href = `/projet/modifier/${IdProjet}`;
+
+    function updateCompetenceName() {
+        const select = document.getElementById('competence_select');
+        const selectedOption = select.options[select.selectedIndex];
+        const competenceName = selectedOption.getAttribute('data-name') || selectedOption.text;
+        document.getElementById('competence_name_ajout').value = competenceName;
     }
+
 
     {% if PopUpCible %}
     openPopup('{{ PopUpCible }}');
@@ -148,7 +232,7 @@ Creation de projet
     .popup-content {
         background-color: #00040D;
         border-radius: 12px;
-        width: 30%;
+        width: 50%;
         height: auto;
         box-shadow: 0 20px 60px #0a228e;
         border: 2px solid #253da5;
