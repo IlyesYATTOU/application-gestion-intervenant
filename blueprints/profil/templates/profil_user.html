@@ -7,8 +7,9 @@ Profil Utilisateur
 {% block content %}
 
 
-<h1 class="text-4xl font-bold mb-6 text-white text-center mt-4">Profil Utilisateur de {{ current_user.prenom }} {{ current_user.nom }}</h1>
+<h1 class="text-4xl font-bold mb-6 text-white m-4">Profil Utilisateur de {{ current_user.prenom }} {{ current_user.nom }}</h1>
 
+<div class="m-4">
 <h2 class="text-3xl font-semibold mb-4 text-white">Informations personnelles</h2>
 
 <div>
@@ -19,6 +20,8 @@ Profil Utilisateur
 
 <div class="w-1/4 flex flex-col space-y-4">
     <button onclick="openPopup('modifprofil')" class="text-center text-white bg-[#00040D] border-2 border-[#253da5] hover:bg-[#0a1128] py-2 px-4 font-bold rounded-lg mt-4 w-auto cursor-pointer">Modifier le profil</button>
+</div>
+
 </div>
 
 <!-- Popup Modification profil-->

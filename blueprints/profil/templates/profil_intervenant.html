@@ -6,49 +6,55 @@ Creation de projet
 {% block content %}
 
 
-<h1 class="text-4xl font-bold mb-6 text-white text-center mt-4">Profil Intervenant</h1>
-<h2 class="text-3xl font-semibold mb-4 text-white">Informations personnelles</h2>
+<h1 class="text-4xl font-bold mb-6 text-white p-4">Profil Intervenant</h1>
 
-<div>
-    <p class="text-xl text-white"><strong>Nom :</strong> {{ data[0] }}</p>
-    <p class="text-xl text-white"><strong>Prénom :</strong> {{ data[1] }}</p>
-    <p class="text-xl text-white"><strong>Email :</strong> {{ data[3] }}</p>
-    <p class="text-xl text-white"><strong>Temps à consacrer (heures/semaine) :</strong> {{ data[2] }}</p> <!--changer avec projet en cours -->
-    <p class="text-xl text-white"><strong>Lien Drive :</strong> <a href="{{ data[4] }}" class="text-blue-500 underline">{{ data[4] }}</a></p>
+<div class="flex gap-1 m-4">
+
+<div class="flex-auto">
+    <h2 class="text-3xl font-semibold mb-4 text-white">Informations personnelles</h2>
+
+    <div>
+        <p class="text-xl text-white"><strong>Nom :</strong> {{ data[0] }}</p>
+        <p class="text-xl text-white"><strong>Prénom :</strong> {{ data[1] }}</p>
+        <p class="text-xl text-white"><strong>Email :</strong> {{ data[3] }}</p>
+        <p class="text-xl text-white"><strong>Temps à consacrer (heures/semaine) :</strong> {{ data[2] }}</p> <!--changer avec projet en cours -->
+        <p class="text-xl text-white"><strong>Lien Drive :</strong> <a href="{{ data[4] }}" class="text-blue-500 underline">{{ data[4] }}</a></p>
+    </div>
+
+    <div class="w-1/4 flex flex-col space-y-4">
+        <button onclick="openPopup('modifprofil')" class="text-center text-white bg-[#00040D] border-2 border-[#253da5] hover:bg-[#253da5] py-2 px-4 font-bold rounded-lg mt-4 w-auto cursor-pointer">Modifier le profil</button>
+    </div>
 </div>
 
-<div class="w-1/4 flex flex-col space-y-4">
-    <button onclick="openPopup('modifprofil')" class="text-center text-white bg-[#00040D] border-2 border-[#253da5] hover:bg-[#0a1128] py-2 px-4 font-bold rounded-lg mt-4 w-auto cursor-pointer">Modifier le profil</button>
+<div class="flex-auto">
+    <div class="flex w-full mt-4">
+        <div class="w-3/4">
+            <table class="bg-[#00040D] border-2 border-[#253da5] rounded-lg text-white border-separate border-spacing-0">
+                <thead>
+                    <tr>
+                        <th class="p-4 text-center text-xl">Compétences</th>
+                        <th class="p-4 text-center text-xl">Niveau</th>
+                <tbody>
+                    {% for elt in competences %}
+                    <tr class="border border-[#253da5]">
+                        <td class="p-4 text-center">{{ elt[0] }}</td>
+                        <td class="p-4 text-center">{{ elt[1] }}</td>
+                        <td class="flex px-2">
+                            <button onclick="openPopup('supp', '{{ elt[2] }}', null, '{{ elt[0] }}')" class="px-4 py-2 bg-red-600 hover:bg-red-800 text-white rounded-lg transition">✕</button>
+                            <button onclick="openPopup('edit_comp', '{{ elt[2] }}', '{{ elt[1] }}', '{{ elt[0] }}')" class="px-4 py-2 bg-blue-600 hover:bg-blue-800 text-white rounded-lg transition">Modifier</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    <tr>
+                        <td colspan="3" class="p-0 text-center hover:bg-[#2e4394ff] cursor-pointer">
+                            <button onclick="openPopup('ajoutcompetences')" class="text-white w-full h-full block py-4">&#x271A; Ajouter</button>
+                    </tr>
+                </tbody>
+            </table>
+        </div> 
 </div>
 
-
-
-<div class="flex w-full mt-4">
-    <div class="w-3/4">
-        <table class="bg-[#00040D] border-2 border-[#253da5] rounded-lg text-white border-separate border-spacing-0">
-            <thead>
-                <tr>
-                    <th class="p-4 text-center text-xl">Compétences</th>
-                    <th class="p-4 text-center text-xl">Niveau</th>
-            <tbody>
-                {% for elt in competences %}
-                <tr class="border border-[#253da5]">
-                    <td class="p-4 text-center">{{ elt[0] }}</td>
-                    <td class="p-4 text-center">{{ elt[1] }}</td>
-                    <td class="px-2">
-                        <button onclick="openPopup('supp', '{{ elt[2] }}', null, '{{ elt[0] }}')" class="px-4 py-2 bg-red-600 hover:bg-red-800 text-white rounded-lg transition">✕</button>
-                        <button onclick="openPopup('edit_comp', '{{ elt[2] }}', '{{ elt[1] }}', '{{ elt[0] }}')" class="px-4 py-2 bg-blue-600 hover:bg-blue-800 text-white rounded-lg transition">Modifier</button>
-                    </td>
-                </tr>
-                {% endfor %}
-                <tr>
-                    <td colspan="3" class="p-0 text-center hover:bg-[#2e4394ff] cursor-pointer">
-                        <button onclick="openPopup('ajoutcompetences')" class="text-white w-full h-full block py-4">&#x271A; Ajouter</button>
-                </tr>
-            </tbody>
-        </table>
-    </div> 
-
+</div>
 
 <!-- Popup supp compétence-->
 <div id="supp" class="popup-overlay hidden">
@@ -76,7 +82,7 @@ Creation de projet
             <input type="number" name="note" id="edit_note" value="" min="0" max="10" placeholder="Note (0-10)"  
                 class="w-1/3 px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
 
-            <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-800 text-white rounded-lg transition">Modifier</button>
+            <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-800 text-white rounded-lg transition">Confirmer</button>
             <button onclick="closePopup('edit_comp')" class="cancelbtn bg-gray-200 hover:bg-gray-400 text-black font-bold py-2 px-4 rounded">Annuler</button>
         </form>
     </div>
