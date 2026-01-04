@@ -63,7 +63,7 @@ def ajout_intervenant(nom, email): # En vrai c'est self-explanatory
     db.commit()
     db.close() 
 
-@intervenant.route('/intervenant_form.html')
+@intervenant.route('/intervenant_form')
 def intervenant_form():
     db = get_db()
     curseur = db.cursor()
@@ -77,14 +77,14 @@ def intervenant_form():
         competences=competences
     )
 
-@intervenant.route('/intervenants.html')
+@intervenant.route('/intervenants')
 def intervenants():
     db = get_db()
     curseur = db.cursor()
 
     curseur.execute("""
-    SELECT i.IdIntervenant, i.NomIntervenant, i.EmailIntervenant,
-           GROUP_CONCAT(c.nom || ' (' || ci.niveau || '/10)', ', ') AS competences
+    SELECT i.IdIntervenant, i.NomIntervenant, i.EmailIntervenant, i.TempsAConsacrer, i.LienDrive,
+           GROUP_CONCAT(c.nom || ' (' || ci.note || '/10)', ', ') AS competences
     FROM Intervenant i
     LEFT JOIN CompetencesIntervenant ci ON i.IdIntervenant = ci.IdIntervenant
     LEFT JOIN Competences c ON ci.IdCompetence = c.IdCompetence
@@ -103,6 +103,8 @@ def intervenants():
             'id': row['IdIntervenant'],
             'nom': row['NomIntervenant'],
             'email': row['EmailIntervenant'],
+            'temps_a_consacrer': row['TempsAConsacrer'],
+            'lien_drive': row['LienDrive'],
             'competences': competences_str # Ce qu'on a reçu du Group_concat
         })
 
@@ -113,15 +115,18 @@ def intervenants():
 def submit_intervenant():
     nom = request.form.get('nom')
     email = request.form.get('email')
+    disponibilite = request.form.get('disponibilite')
+    lien_drive = request.form.get('lien_drive')
     competence_ids = request.form.getlist('competence_id')
     niveaux = request.form.getlist('niveau')
 
     db = get_db()
     curseur = db.cursor()
     curseur.execute("""
-    INSERT INTO Intervenant (NomIntervenant, EmailIntervenant)
-    VALUES (?, ?)
-    """, (nom, email))
+    INSERT INTO Intervenant (NomIntervenant, EmailIntervenant, TempsAConsacrer, LienDrive)
+    VALUES (?, ?, ?, ?)
+    """, (nom, email, disponibilite, lien_drive))
+
     # On ajoute l'intervenant
     db.commit()
     id_intervenant = curseur.lastrowid
