@@ -2,15 +2,18 @@ from flask import Flask, g
 from dotenv import dotenv_values, load_dotenv
 from flask_bcrypt import Bcrypt
 import os
+<<<<<<< HEAD
+=======
 from datetime import timedelta
 from flask_wtf.csrf import CSRFProtect
 
 
+>>>>>>> origin/main
 # Load environment variables from .env file
 load_dotenv()  # charge .env depuis la racine du workspace
 
 config = dotenv_values('.env')
-app = Flask(__name__, template_folder='blueprints/templates')
+app = Flask(__name__, template_folder='blueprints/templates', instance_relative_config=True)
 
 # csrf = CSRFProtect(app) #token CSRF pour formulaires Flask-WTF
 
@@ -32,7 +35,9 @@ from blueprints.mission import mission
 from blueprints.projet import projet
 from blueprints.profil import profil
 from blueprints.Kanban import kanban
+from blueprints.api.client import ClientApi
 from blueprints.matching import matching
+from blueprints.api.mission import MissionApi
 
 authentification.bcrypt = bcrypt
 
@@ -51,6 +56,8 @@ app.register_blueprint(projet)
 app.register_blueprint(profil)
 app.register_blueprint(kanban)
 app.register_blueprint(matching)
+app.register_blueprint(ClientApi)
+app.register_blueprint(MissionApi)
 
 
 #config flask-login

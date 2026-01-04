@@ -20,8 +20,8 @@ class MatchingForm(FlaskForm):
 @matching.route('/matching', methods=['GET','POST'])
 def Matching():
     form = MatchingForm()
-    missions = requests.get(url_for("api.ApiRecuperationListeMission", _external=True)).json()
-    form.ChoixMission.choices = [(str(mission[0]), mission[1]) for mission in missions]
+    missions = requests.get(url_for("MissionApi.ApiRecuperationListeMission", _external=True)).json()
+    form.ChoixMission.choices = [(str(mission['IdMission']), mission['TitreMission']) for mission in missions]
     
 
     if form.validate_on_submit():
@@ -33,7 +33,7 @@ def Matching():
 
 @matching.route('/MatchingResultats/<int:IdMission>')
 def MatchingResultats(IdMission):
-    InfoMission = requests.get(url_for("api.ApiRecuperationInfoSurMission", IdMission=IdMission, _external=True)).json()
+    InfoMission = requests.get(url_for("MissionApi.ApiRecuperationInfoSurMission", IdMission=IdMission, _external=True)).json()
 
     #initialisation des raisons pour les echecs
     RaisonEchec = {
@@ -47,15 +47,18 @@ def MatchingResultats(IdMission):
         return "Mission introuvable", 404
     else:
         DataMission = {
-            'Titre': InfoMission[0][0],
-            'DescriptionMission': InfoMission[0][1],
-            'Deadline': InfoMission[0][2],
-            'ChargeHoraire': InfoMission[0][3],
+            'Titre': InfoMission['TitreMission'],
+            'DescriptionMission': InfoMission['DescriptionMission'],
+            'Deadline': InfoMission['Deadline'],
+            'ChargeHoraire': InfoMission['ChargeHoraire'],
             'Competences': []
         }
-        for Ligne in InfoMission:
-            DataMission['Competences'].append({'IdCompetences': Ligne[4],'Nom': Ligne[6], 'Note': Ligne[5]})
-        
+        for Ligne in InfoMission['Competences']:
+            DataMission['Competences'].append({
+            'IdCompetences': Ligne['IdCompetence'],
+            'Nom': Ligne['nom'],
+            'Note': Ligne['note']
+            })
     #Parsing des intervenants
     InfoIntervenants = requests.get(url_for("api.ApiRecuperationIntervenants", _external=True)).json()
     Intervenants = {}

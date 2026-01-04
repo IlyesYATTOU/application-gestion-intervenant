@@ -1,3 +1,11 @@
+<<<<<<< HEAD
+venv
+.env
+./__pycache__/
+*.pyc
+.venv/
+instance/
+=======
 __pycache__/
 *.pyc
 venv/
@@ -18,3 +26,4 @@ htmlcov/
 .pytest_cache/
 .coverage
 .coverage.
+>>>>>>> origin/main
