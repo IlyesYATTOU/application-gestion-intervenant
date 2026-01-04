@@ -176,6 +176,7 @@ Creation de projet
 
 
 
+
 <script>
     function openPopup(id) {
         document.getElementById(id).classList.add('active');
@@ -191,7 +192,6 @@ Creation de projet
         const IdProjet = select.value;
         window.location.href = `/projet/modifier/${IdProjet}`;
     }
-
     {% if PopUpCible %}
     openPopup('{{ PopUpCible }}');
     {% endif %}

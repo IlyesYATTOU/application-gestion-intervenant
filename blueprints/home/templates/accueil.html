@@ -58,20 +58,20 @@ Accueil - TNS Project Management
         <div class="overflow-x-auto">
             <table class="w-full bg-[#00040D] border-2 border-[#253da5] rounded-lg text-white border-separate border-spacing-0">
                 <thead>
-                    <tr class="bg-[#0a112e] text-gray-300">
-                        <th class="p-4 font-semibold border-b border-[#253da5]">Client</th>
-                        <th class="p-4 font-semibold border-b border-[#253da5]">Projet</th>
-                        <th class="p-4 font-semibold border-b border-[#253da5]">Avancement</th>
+                    <tr class="p-4 text-center text-xl">
+                        <th class="p-4 text-center font-semibold border-b border-[#253da5]">Client</th>
+                        <th class="p-4 text-center font-semibold border-b border-[#253da5]">Projet</th>
+                        <th class="p-4 text-center font-semibold border-b border-[#253da5]">Avancement</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#1d2d6e]">
                     {% if data %}
                         {% for elt in data %}
                         <tr class="hover:bg-[#101b4d] transition-colors duration-150">
-                            <td class="p-4 text-white font-medium">{{ elt[0] }}</td>
-                            <td class="p-4 text-gray-300">{{ elt[1] }}</td>
-                            <td class="p-4">
-                                <div class="flex items-center">
+                            <td class="p-4 text-center text-white font-medium">{{ elt[0] }}</td>
+                            <td class="p-4 text-center text-gray-300">{{ elt[1] }}</td>
+                            <td class="p-4 text-center">
+                                <div class="flex items-center justify-center">
                                     <span class="text-white mr-2">{{ elt[2] }}</span>
                                 </div>
                             </td>

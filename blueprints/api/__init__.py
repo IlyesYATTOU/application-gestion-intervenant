@@ -190,7 +190,7 @@ def ApiRecuperationClientProjetAvancement():
             COALESCE(p.NomProjet, 'Pas de projet'),
             CASE 
             WHEN COUNT(k.IdJalons) = 0 THEN 0 
-            ELSE SUM(k.StatusJalons)*100.0/COUNT(k.IdJalons) 
+            ELSE ROUND(SUM(k.StatusJalons)*100.0/COUNT(k.IdJalons), 1)
             END 
             FROM Client AS c LEFT JOIN Projet AS p ON p.IdClient = c.IdClient 
             LEFT JOIN Kanban AS k ON k.IdProjet = p.IdProjet 
