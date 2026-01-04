@@ -661,6 +661,9 @@ def modifcompetence():
         db.rollback()
         return ({'erreur bdd': str(e)}, 400)
     
+
+
+
 """profil utilisateur"""
 
 @api.route('/profil_user/modifier/<int:IdUtilisateur>', methods=['PUT'])
@@ -694,6 +697,89 @@ def ModifProfilUser(IdUtilisateur):
     except Exception as e:
         db.rollback()
         return ({'erreur bdd': str(e)}, 400)
+
+
+
+"""Disponibilités intervenants"""
+
+@api.route('/Intervenants/<int:IdUtilisateur>', methods=['PUT'])
+def ajout_disponibilite_intervenant(IdUtilisateur):
+    data = request.get_json()
+
+    if not data:
+        return ({'erreur': 'JSON requis'}, 400)
+    
+    date_debut = data.get('date_debut')
+    date_fin = data.get('date_fin')
+
+    try:
+        db = get_db()
+        c = db.cursor()
+
+        c.execute(
+            """
+            INSERT INTO DisponibiliteIntervenant (DateDebut, DateFin, IdIntervenant)
+            VALUES (?, ?, ?)
+            """,
+            (date_debut, date_fin, int(IdUtilisateur)),)
+
+        db.commit()
+        return ({'message': 'Disponibilité modifiée'}, 200)
+
+    except Exception as e:
+        db.rollback()
+        return ({'erreur bdd': str(e)}, 400)
+    
+@api.route('/disponibilites/<int:IdIntervenant>', methods=['GET'])
+def ApiRecuperationDisponibilitesIntervenant(IdIntervenant):
+    db = get_db()
+    c = db.cursor()
+    c.execute("""
+        SELECT DateDebut, DateFin
+        FROM DisponibiliteIntervenant
+        WHERE IdIntervenant = ?
+        ORDER BY DateDebut
+    """, (IdIntervenant,))
+    disponibilites = c.fetchall()
+    return jsonify(disponibilites), 200
+
+@api.route('/disponibilites', methods=['POST'])
+def ApiAjoutDisponibiliteIntervenant():
+
+    data = request.get_json()
+    id_intervenant = data.get('IdIntervenant')
+    date_debut = data.get('DateDebut')
+    date_fin = data.get('DateFin')
+    
+    if not all([id_intervenant, date_debut, date_fin]):
+        return jsonify({'error': 'Données manquantes'}), 400
+    
+    db = get_db()
+    c = db.cursor()
+    c.execute("""
+        INSERT INTO DisponibiliteIntervenant (IdIntervenant, DateDebut, DateFin)
+        VALUES (?, ?, ?)
+    """, (id_intervenant, date_debut, date_fin))
+    db.commit()
+    
+    return jsonify({'message': 'Disponibilité ajoutée', 'id': c.lastrowid}), 201
+
+@api.route('/disponibilites/<int:IdDisponibilite>', methods=['DELETE'])
+def ApiSuppressionDisponibilite(IdDisponibilite):
+    db = get_db()
+    c = db.cursor()
+    c.execute("DELETE FROM DisponibiliteIntervenant WHERE IdDisponibilite = ?", (IdDisponibilite,))
+    db.commit()
+    
+    if c.rowcount == 0:
+        return jsonify({'error': 'Disponibilité non trouvée'}), 404
+    
+    return jsonify({'message': 'Disponibilité supprimée'}), 200
+
+
+
+"----------------------------------------------------------"
+
 @api.route('/api/upload', methods=['POST'])
 def ApiUpload(file):
 

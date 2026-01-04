@@ -2,12 +2,16 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash
 from flask_login import login_required, current_user
 from blueprints.db import get_db
 import requests
+import sqlite3
+from blueprints.authentification import verif_mdp, hash_mdp
+import uuid
 
 
 profil = Blueprint('profil', __name__, template_folder='templates')
 
 
 """profil utilisateur"""
+
 @profil.route('/profil_user', methods=['GET'])
 @login_required
 def profil_user():
@@ -33,6 +37,60 @@ def utilisateur_edit():
         flash('Erreur lors de la mise à jour du profil.', 'error')
 
     return redirect(url_for('profil.profil_user'))
+
+@profil.route('/modif_mdp1', methods=['GET', 'POST'])
+@login_required
+def modif_mdp1():
+    if request.method == 'POST':
+        ancien_mdp = request.form.get('ancien_mdp')
+
+        db = get_db()
+        db.row_factory = sqlite3.Row
+        cur=db.cursor()
+        res = cur.execute('SELECT * FROM Utilisateur WHERE IdAlt = ?', (current_user.get_id(),))
+        user = res.fetchone()
+
+        if user is None:
+            flash('Erreur: utilisateur non trouvé.', 'error')
+            return render_template('modif_mdp1.html')
+
+        if verif_mdp(user['MdpUtilisateur'], ancien_mdp):
+            return redirect(url_for('profil.modif_mdp2'))
+        else:
+            flash('Mauvais mot de passe.', 'error')
+    return render_template('modif_mdp1.html')
+
+@profil.route('/modif_mdp2', methods=['GET', 'POST'])
+@login_required
+def modif_mdp2():
+    if request.method == 'POST':
+        nouveau_mdp = request.form.get('nouveau_mdp')
+        confirmer_mdp = request.form.get('confirmer_mdp')
+
+        if nouveau_mdp != confirmer_mdp:
+            flash('Les mots de passe ne correspondent pas.', 'error')
+            return render_template('modif_mdp2.html')
+
+        hashed_mdp = hash_mdp(nouveau_mdp)
+        new_idalt= str(uuid.uuid4())
+        
+        db = get_db()
+        c = db.cursor()
+        c.execute(
+            """
+            UPDATE Utilisateur  
+            SET MdpUtilisateur = ?, IdAlt =?
+            WHERE IdUtilisateur = ?
+            """,
+            (hashed_mdp, new_idalt, current_user.id))
+
+        db.commit()
+
+        flash('Mot de passe mis à jour avec succès !', 'success')
+        return redirect(url_for('authentification.login'))
+
+    return render_template('modif_mdp2.html')
+
 
 
 

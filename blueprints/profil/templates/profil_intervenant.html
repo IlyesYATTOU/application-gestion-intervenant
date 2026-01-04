@@ -36,12 +36,12 @@ Creation de projet
                         <th class="p-4 text-center text-xl">Niveau</th>
                 <tbody>
                     {% for elt in competences %}
-                    <tr class="border border-[#253da5]">
+                    <tr class="border border-[#253da5] hover:bg-[#0a0e27]">
                         <td class="p-4 text-center">{{ elt[0] }}</td>
                         <td class="p-4 text-center">{{ elt[1] }}</td>
-                        <td class="flex px-2">
-                            <button onclick="openPopup('supp', '{{ elt[2] }}', null, '{{ elt[0] }}')" class="px-4 py-2 bg-red-600 hover:bg-red-800 text-white rounded-lg transition">✕</button>
+                        <td class="flex px-2 gap-1">
                             <button onclick="openPopup('edit_comp', '{{ elt[2] }}', '{{ elt[1] }}', '{{ elt[0] }}')" class="px-4 py-2 bg-blue-600 hover:bg-blue-800 text-white rounded-lg transition">Modifier</button>
+                            <button onclick="openPopup('supp', '{{ elt[2] }}', null, '{{ elt[0] }}')" class="px-4 py-2 bg-red-600 hover:bg-red-800 text-white rounded-lg transition">✕</button>
                         </td>
                     </tr>
                     {% endfor %}

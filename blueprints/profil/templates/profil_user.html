@@ -18,11 +18,21 @@ Profil Utilisateur
     <p class="text-xl text-white"><strong>Email :</strong> {{ current_user.email }}</p>
 </div>
 
-<div class="w-1/4 flex flex-col space-y-4">
-    <button onclick="openPopup('modifprofil')" class="text-center text-white bg-[#00040D] border-2 border-[#253da5] hover:bg-[#0a1128] py-2 px-4 font-bold rounded-lg mt-4 w-auto cursor-pointer">Modifier le profil</button>
+<div class="flex-col mt-6">   
+    <div class="flex-1 space-y-4">
+        <button onclick="openPopup('modifprofil')" class="text-center text-white bg-[#00040D] border-2 border-[#253da5] hover:bg-[#253da5] py-2 px-4 font-bold rounded-lg mt-4 w-auto cursor-pointer">Modifier le profil</button>
+    </div>
+
+    <div class="w-full space-y-4">
+        <a href="{{ url_for('profil.modif_mdp1') }}" class="cancel-link">
+            <button type="button" class="text-center text-white bg-[#00040D] border-2 border-[#253da5] hover:bg-[#253da5] py-2 px-4 font-bold rounded-lg mt-4 w-auto cursor-pointer">Modifier le mot de passe</button>
+        </a>
+    </div>
 </div>
 
 </div>
+
+
 
 <!-- Popup Modification profil-->
 <div id="modifprofil" class="popup-overlay hidden">

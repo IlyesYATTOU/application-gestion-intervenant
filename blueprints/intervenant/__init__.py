@@ -120,12 +120,17 @@ def submit_intervenant():
     competence_ids = request.form.getlist('competence_id')
     niveaux = request.form.getlist('niveau')
 
+    dates_debut = request.form.getlist('date_debut')
+    dates_fin = request.form.getlist('date_fin')
+
+
     db = get_db()
     curseur = db.cursor()
     curseur.execute("""
     INSERT INTO Intervenant (NomIntervenant, EmailIntervenant, TempsAConsacrer, LienDrive)
     VALUES (?, ?, ?, ?)
     """, (nom, email, disponibilite, lien_drive))
+
 
     # On ajoute l'intervenant
     db.commit()
@@ -136,6 +141,15 @@ def submit_intervenant():
         # Zip fait des couples (competence_id, niveau) à chaque itération genre id1 avec niveau1 avec id1 = competence_ids[0] et niveau1 = niveaux[0]
         if competence_id and niveau:
             add_competence_to_intervenant(id_intervenant, int(competence_id), int(niveau), db)
+    
+    for date_debut, date_fin in zip(dates_debut, dates_fin):
+        if date_debut and date_fin:
+            data = {
+                'date_debut': date_debut,
+                'date_fin': date_fin
+            }
+            response = requests.put(url_for('api.ajout_disponibilite_intervenant', IdIntervenant=id_intervenant, _external=True), json=data)
+
 
     db.commit()
     db.close() # On oublie pas de fermer la db

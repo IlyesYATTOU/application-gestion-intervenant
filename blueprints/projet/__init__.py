@@ -35,7 +35,7 @@ def ListeProjets():
     form = ProjetForm()
     form.IdClient.choices = [(str(client[0]), client[1]) for client in requests.get(url_for("api.ApiRecuperationClients", _external=True)).json()]
     form.IdIntervenant.choices = [
-        (str(i[0]), i[1]+' '+i[2])
+        (str(i[0]), f"{i[1] or ''} {i[2] or ''}".strip())
         for i in requests.get(url_for("api.ApiRecuperationListeIntervenants", _external=True)).json()
     ]
     
