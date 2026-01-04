@@ -1,6 +1,29 @@
+<<<<<<< HEAD
 venv
 .env
 ./__pycache__/
 *.pyc
 .venv/
 instance/
+=======
+__pycache__/
+*.pyc
+venv/
+.venv/
+.env
+/venv
+Cahierdeschargesmatching.md
+instance/
+*.sqlite3
+.DS_Store
+.idea/
+.vscode/
+*.log
+coverage/
+htmlcov/
+.tox/
+.nox/
+.pytest_cache/
+.coverage
+.coverage.
+>>>>>>> origin/main
