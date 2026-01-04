@@ -1,0 +1,108 @@
+{% extends "index.html" %}
+
+{% block title%}
+Profil Utilisateur
+{% endblock %}
+
+{% block content %}
+
+
+<h1 class="text-4xl font-bold mb-6 text-white m-4">Profil Utilisateur de {{ current_user.prenom }} {{ current_user.nom }}</h1>
+
+<div class="m-4">
+<h2 class="text-3xl font-semibold mb-4 text-white">Informations personnelles</h2>
+
+<div>
+    <p class="text-xl text-white"><strong>Nom :</strong> {{ current_user.nom }}</p>
+    <p class="text-xl text-white"><strong>Prénom :</strong> {{ current_user.prenom }}</p>
+    <p class="text-xl text-white"><strong>Email :</strong> {{ current_user.email }}</p>
+</div>
+
+<div class="w-1/4 flex flex-col space-y-4">
+    <button onclick="openPopup('modifprofil')" class="text-center text-white bg-[#00040D] border-2 border-[#253da5] hover:bg-[#0a1128] py-2 px-4 font-bold rounded-lg mt-4 w-auto cursor-pointer">Modifier le profil</button>
+</div>
+
+</div>
+
+<!-- Popup Modification profil-->
+<div id="modifprofil" class="popup-overlay hidden">
+    <div class="popup-content relative">
+        <button onclick="closePopup('modifprofil')" class="absolute top-4 right-5 text-gray-400 text-4xl font-bold text-gray-400 hover:text-[#253da5] transition-colors cursor-pointer bg-transparent border-none">&times;</button>
+        <h2 class="text-white text-3xl mb-6">Modifier le profil</h2>
+
+        <form method="POST" action="{{ url_for('profil.utilisateur_edit') }}" class="text-white bg-[#00040D] rounded-b-lg space-y-6">
+            
+            <p>
+            <label for="nom"><b>Nom</b></label>
+            <input type="text" placeholder="Entrer le nom" name="nom" value="{{ current_user.nom }}" required class="w-full border border-[#253da5] rounded px-3 py-2">
+            </p>
+            <br>
+            <p>
+            <label for="prenom"><b>Prénom</b></label>
+            <input type="text" placeholder="Entrer le prénom" name="prenom" value="{{ current_user.prenom }}" required class="w-full border border-[#253da5] rounded px-3 py-2">
+            </p>
+            <br>
+            <p>
+            <label for="email"><b>Email</b></label>
+            <input type="email" placeholder="Entrer l'email" name="email" value="{{ current_user.email }}" required class="w-full border border-[#253da5] rounded px-3 py-2">
+            </p>
+            <br>
+            <button type="submit" class="text-white bg-[#253da5] hover:bg-[#67a2d8ff] px-4 py-2 rounded">Enregistrer</button>
+        </form>
+    </div>
+</div>
+
+
+
+<!-- JS -->
+<script>
+    function openPopup(id) 
+    {
+        document.getElementById(id).classList.add('active');
+        document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closePopup(id) 
+    {
+        document.getElementById(id).classList.remove('active');
+        document.getElementById(id).classList.add('hidden');
+    }
+
+
+    {% if PopUpCible %}
+    openPopup('{{ PopUpCible }}');
+    {% endif %}
+
+
+</script>
+
+<style>
+    .popup-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0, 0, 0, 0.9);
+        align-items: center;
+        justify-content: center;
+        z-index: 50;
+    }
+    .popup-overlay.active {
+        display: flex;
+    }
+    .popup-content {
+        background-color: #00040D;
+        border-radius: 12px;
+        width: 50%;
+        height: auto;
+        box-shadow: 0 20px 60px #0a228e;
+        border: 2px solid #253da5;
+        text-align: center;
+        padding: 2%;
+        z-index: 51;
+    }
+</style>
+
+{% endblock %}

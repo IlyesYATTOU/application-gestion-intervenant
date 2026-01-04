@@ -447,5 +447,251 @@ def ApiRecuperationIntervenants():
 
 
 
+"""Profil intervenant"""
+
+#afficher le profil (info)
+@api.route('/Intervenants/<int:IdIntervenant>', methods=['GET'])
+def infoIntervenant(IdIntervenant):
+    db = get_db()
+    c = db.cursor()
+    c.execute("""
+        SELECT NomIntervenant, PrenomIntervenant, TempsAConsacrer, EmailIntervenant, LienDrive
+        FROM Intervenant
+        WHERE IdIntervenant = ?
+        """, (IdIntervenant,))
+    data = c.fetchone()
+    return jsonify(data), 200
+
+@api.route('/competences/<int:id>', methods=['GET']) #competences d'un intervenant
+def getcompetences(id):
+    db = get_db()
+    c = db.cursor()
+    c.execute("""
+              SELECT Competences.Nom, CompetencesIntervenant.Note, Competences.IdCompetence
+              FROM Competences
+              LEFT JOIN CompetencesIntervenant 
+              ON Competences.IdCompetence = CompetencesIntervenant.IdCompetence
+              WHERE IdIntervenant = ?
+              """, (id,))
+    data = c.fetchall()
+    return (jsonify(data), 200)
 
 
+#modifier le profil intervenant
+@api.route('/profil_intervenant/modifier/<int:IdIntervenant>', methods=['PUT'])
+def ModifProfilIntervenant(IdIntervenant):
+
+    data = request.get_json()
+
+    if not data:
+        return ({'erreur': 'JSON requis'}, 400)
+    
+    nom = data.get('nom')
+    prenom = data.get('prenom')
+    email = data.get('email')
+    temps = data.get('temps')
+    lien = data.get('lien')
+
+    try:
+        db = get_db()
+        c = db.cursor()
+
+        c.execute(
+            """
+            UPDATE Intervenant  
+            SET NomIntervenant = ?, PrenomIntervenant = ?, EmailIntervenant = ?, TempsAConsacrer = ?, LienDrive = ?
+            WHERE IdIntervenant = ?
+            """,
+            (nom, prenom, email, temps, lien, int(IdIntervenant)),)
+
+        db.commit()
+        return ({'message': 'Profil modifié'}, 200)
+
+    except Exception as e:
+        db.rollback()
+        return ({'erreur bdd': str(e)}, 400)
+
+
+#modifier les competences
+
+@api.route('/listcompetences', methods=['GET']) #liste de toutes les competences 
+def list_competences():
+    db = get_db()
+    c = db.cursor()
+    c.execute("SELECT IdCompetence, Nom FROM Competences")
+    data = c.fetchall()
+    return (jsonify(data), 200)
+
+@api.route('/ajoutcompetence', methods=['POST'])  #ajout d'une competence a un intervenant
+def AjoutCompetenceIntervenant(): 
+    data = request.get_json()
+    IdIntervenant = data.get('IdIntervenant')
+    idcompetence = data.get('IdCompetence')
+    Note = data.get('Note')
+
+    db = get_db()
+    c = db.cursor()
+
+    
+    if idcompetence:
+        c.execute("INSERT INTO CompetencesIntervenant (IdIntervenant, IdCompetence, Note) VALUES (?, ?, ?)", (int(IdIntervenant), int(idcompetence), Note))
+        db.commit()
+        return ({'message': 'Compétence ajoutée'}, 200)
+    else:
+        return ({'erreur': 'Compétence non trouvée'}, 404)
+
+
+@api.route('/ajout_nouvelle_competence', methods=['POST']) #ajout d'une nouvelle competence dans bdd
+def ajout_nouvelle_competence():
+    data = request.get_json()
+    Nomcompetence = data.get('Nomcompetence')
+
+    db = get_db()
+    c = db.cursor()
+    try:
+        c.execute("INSERT INTO Competences (Nom) VALUES (?)", (Nomcompetence,))
+        db.commit()
+        return ({'message': 'Nouvelle compétence ajoutée'}, 200)
+    except Exception as e:
+        db.rollback()
+        return ({'erreur bdd': str(e)}, 400)
+
+
+@api.route('/delete_competence_intervenant', methods=['DELETE']) #suppression d'une competence a un intervenant
+def supp_competence():
+    try:
+        data = request.get_json()
+        IdIntervenant = data.get('IdIntervenant')
+        IdCompetence = data.get('IdCompetence')
+
+        db = get_db()
+        c = db.cursor()
+
+        c.execute("DELETE FROM CompetencesIntervenant WHERE IdIntervenant = ? AND IdCompetence = ?", (int(IdIntervenant), int(IdCompetence)))
+        db.commit()
+        db.close()
+        return {'message': 'Compétence supprimée'}, 200
+
+    except Exception as e:
+        db.rollback()
+        return {'erreur de base de donnees': str(e)}, 400
+
+
+@api.route('/competence_edit', methods=['PUT'])
+def modifcompetence():
+
+    data = request.get_json()
+
+    if not data:
+        return ({'erreur': 'JSON requis'}, 400)
+    
+    IdIntervenant = data.get('IdIntervenant')
+    idCompetence = data.get('IdCompetence')
+    Note = data.get('Note')
+
+    try:
+        db = get_db()
+        c = db.cursor()
+
+        c.execute(
+            """
+            UPDATE CompetencesIntervenant 
+            SET Note = ?
+            WHERE IdIntervenant = ? AND IdCompetence = ?
+            """,
+            (Note, int(IdIntervenant), int(idCompetence)),)
+
+        db.commit()
+        return ({'message': 'compétence modifiée'}, 200)
+
+    except Exception as e:
+        db.rollback()
+        return ({'erreur bdd': str(e)}, 400)
+    
+"""profil utilisateur"""
+
+@api.route('/profil_user/modifier/<int:IdUtilisateur>', methods=['PUT'])
+def ModifProfilUser(IdUtilisateur):
+
+    data = request.get_json()
+
+    if not data:
+        return ({'erreur': 'JSON requis'}, 400)
+    
+    nom = data.get('nom')
+    prenom = data.get('prenom')
+    email = data.get('email')
+
+
+    try:
+        db = get_db()
+        c = db.cursor()
+
+        c.execute(
+            """
+            UPDATE Utilisateur  
+            SET NomUtilisateur = ?, PrenomUtilisateur = ?, EmailUtilisateur = ?
+            WHERE IdUtilisateur = ?
+            """,
+            (nom, prenom, email, int(IdUtilisateur)),)
+
+        db.commit()
+        return ({'message': 'Profil modifié'}, 200)
+
+    except Exception as e:
+        db.rollback()
+        return ({'erreur bdd': str(e)}, 400)
+@api.route('/api/upload', methods=['POST'])
+def ApiUpload(file):
+
+    try:
+        file.stream.seek(0)
+        wrapper = TextIOWrapper(file.stream, encoding="utf-8", newline="")
+        csv.Sniffer().sniff(wrapper.read(2048))
+        # IMPORTANT
+        file.stream.seek(0)
+        message = ApiInsertCSV(file.stream)
+        return message
+    except Exception as e:
+        return jsonify({"error": True, "message": str(e)}), 400
+        
+def ApiInsertCSV(file):
+    headers = ["nomclient", "prenomclient", "emailclient", "secteurclient"]
+    delimiter = ";"
+    db = get_db()
+    c = db.cursor()
+    try:
+        wrapper = TextIOWrapper(file, encoding="utf-8", newline="")
+        reader = csv.DictReader(wrapper, delimiter=delimiter)
+        reader.fieldnames = [h.strip().lstrip("\ufeff").lower() for h in reader.fieldnames] 
+        if reader.fieldnames != headers:
+            raise ValueError(f"Entêtes invalides : {reader.fieldnames}")
+        c.execute("SELECT EmailClient FROM Client")
+        existing_emails = {row[0].lower() for row in c.fetchall()}
+        for line_num, row in enumerate(reader, start=2):
+            nom = row["nomclient"].strip().lower()
+            prenom = row["prenomclient"].strip().lower()
+            email = row["emailclient"].strip().lower()
+            secteur = row["secteurclient"].strip().lower()
+            if email in existing_emails:
+                continue
+            c.execute("INSERT INTO Client (NomClient, PrenomClient, EmailClient, SecteurClient) VALUES (?, ?, ?, ?)",(nom, prenom, email, secteur))
+            existing_emails.add(email)
+        db.commit()
+        c.close()
+        return jsonify({"success": True, "message": "Import réussi"}), 201
+    except Exception as e:
+        db.rollback()
+        return jsonify({"error":True,"message": str(e)}), 400
+    
+def ApiExport():
+    db = get_db()
+    c = db.cursor()
+    c.execute("SELECT NomClient, PrenomClient, EmailClient, SecteurClient FROM Client")
+    rows = c.fetchall()
+    with open('client.csv','w',newline='', encoding="utf-8") as f:
+        writer=csv.writer(f, delimiter=';')
+        writer.writerow([i[0] for i in c.description])
+        writer.writerows(rows)
+    c.close()
+    return jsonify({'success':True}),201
