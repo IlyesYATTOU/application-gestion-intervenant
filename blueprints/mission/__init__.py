@@ -11,6 +11,4 @@ mission = Blueprint('mission', __name__, template_folder='templates')
 
 @mission.route('/GestionMissions', methods=['GET'])
 def GestionMissions():
-    missions = requests.get(url_for("MissionApi.ApiRecuperationListeMission", _external=True)).json()
-    print(missions)
-    return render_template('GestionMission.html', missions=missions)
+    return render_template('GestionMission.html')
