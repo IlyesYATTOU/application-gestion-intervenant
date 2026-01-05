@@ -124,8 +124,7 @@ def MatchingResultats(IdMission):
         for CompetenceRequise in DataMission['Competences']:
             NomCompetenceRequise = CompetenceRequise['Nom']
             NoteCompetenceRequise = int(CompetenceRequise['Note'])
-
-                #get permet de recupere la valeur et si elle existe pas ca renvoie l'autre valeur donc 0 ici
+            #get permet de recupere la valeur et si elle existe pas ca renvoie l'autre valeur donc 0 ici
             NotesDuGroupe = [int(Intervenants[IdIntervenant]['Competences'].get(NomCompetenceRequise, 0)) for IdIntervenant in IdIntervenantTuple]
             NoteMaxIntervenant = max(NotesDuGroupe)
             
@@ -138,8 +137,8 @@ def MatchingResultats(IdMission):
             ScoreCompetences += NoteMaxIntervenant
             
             if NoteMaxIntervenant < NoteCompetenceRequise:
-                RaisonEchec['Manque de competences'][NomCompetenceRequise] = \
-                    RaisonEchec['Manque de competences'].get(NomCompetenceRequise, 0) + 1
+                
+                RaisonEchec['Manque de competences'][NomCompetenceRequise] = RaisonEchec['Manque de competences'].get(NomCompetenceRequise, 0) + 1
                 ToutesCompetences = False
                 
         if ToutesCompetences:

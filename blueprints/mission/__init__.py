@@ -7,8 +7,6 @@ import requests
 
 mission = Blueprint('mission', __name__, template_folder='templates')
 
-
-
 @mission.route('/GestionMissions', methods=['GET'])
 def GestionMissions():
     return render_template('GestionMission.html')

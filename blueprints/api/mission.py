@@ -81,6 +81,7 @@ def ApiRecuperationInfoSurMission(IdMission):
 #        "JavaScript"
 #    ]
 #]
+
 @MissionApi.route('/get', methods=['GET'])
 def ApiRecuperationListeMission():
     try:
