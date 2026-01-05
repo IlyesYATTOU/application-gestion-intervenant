@@ -43,7 +43,7 @@
         <button id="AjouterClient" class="mt-4 text-2xl text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-4 rounded-lg w-full">Ajouter Client</button>
         <button id="SupprimerClient" class="mt-4 text-2xl text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-4 rounded-lg w-full">Supprimer Client</button>
         <button id="ModifierClient" class="mt-4 text-2xl text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-4 rounded-lg w-full">Modifier Client</button>
-        <a href="{{ url_for('client.HistoriqueClient') }}" class="mt-4 text-center text-2xl text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-4 rounded-lg w-full">Aller à l'historique des clients</a>
+        <button id="HistoriqueClient" class="mt-4 text-2xl text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-4 rounded-lg w-full">Aller à l'historique des clients</button>
 
 
         <div class="mt-8 bg-[#00040D] border-2 border-[#253da5] rounded-lg p-4 flex flex-col space-y-4">
@@ -88,6 +88,20 @@
 
 
 
+
+<!-- Popup pour voir l'historique d'un client-->
+ <div id="ChoisirClientPopupHistorique" class='hidden popup-overlay'>
+    <div class="popup-content relative bg-[#00040D] border-2 border-[#253da5] rounded-lg p-6">
+        <h2 class="text-3xl font-bold mb-6 text-white">Choisir un client</h2>
+        <select id="ClientSelectHistorique" class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+            <!-- Ici on met les clients via JS -->
+        </select>
+        <div class="BoutonDansPopUp flex gap-3 pt-4">
+            <button id="ConfirmerChoixClientHistorique" class="bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition w-full">Confirmer</button>
+            <button id="AnnulerChoixClientHistorique" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg transition w-full">Annuler</button>
+        </div>
+    </div>
+ </div>
 
 <!-- Code concernant le contenue des Pop UP-->
 
@@ -185,6 +199,13 @@ document.addEventListener('DOMContentLoaded', () => { //DOMContentLoaded signifi
     const annulerChoixClientBtnModif = document.getElementById('AnnulerChoixClientModif');
     const modifierPopup = document.getElementById('ModifierClientPopUp');
     const modifierForm = document.getElementById('modifierForm');
+
+    //elt pour historique
+    const HistoriqueClient = document.getElementById('HistoriqueClient');
+    const clientSelectHistorique = document.getElementById('ClientSelectHistorique');
+    const ChoisirClientPopupHistorique = document.getElementById('ChoisirClientPopupHistorique');
+    const confirmerChoixClientBtnHistorique = document.getElementById('ConfirmerChoixClientHistorique');
+    const annulerChoixClientBtnHistorique = document.getElementById('AnnulerChoixClientHistorique');
 
     async function RecupClients() {
         try {
@@ -379,6 +400,44 @@ document.addEventListener('DOMContentLoaded', () => { //DOMContentLoaded signifi
         } catch (err) {
             console.error(err);
             alert(`Erreur lors de la modification du client: ${err.message}`);
+        }
+    });
+
+
+
+    // Gestion pour l'historique du client
+    HistoriqueClient.addEventListener('click', async (event) => {
+        try {
+            const reponse = await fetch('/api/client/get');
+            const clients = await reponse.json();
+            clientSelectHistorique.innerHTML = '';
+            clients.forEach(client => {
+                const option = document.createElement('option');
+                option.value = client.IdClient;
+                option.textContent = client.NomClient;
+                clientSelectHistorique.appendChild(option);
+            });
+            ChoisirClientPopupHistorique.classList.add('active');
+            ChoisirClientPopupHistorique.classList.remove('hidden');
+        } catch (err) {
+            console.error(err);
+            alert('Erreur lors de la récupération des clients');
+        }
+    });
+
+    annulerChoixClientBtnHistorique.addEventListener('click', () => {
+        ChoisirClientPopupHistorique.classList.remove('active');
+        ChoisirClientPopupHistorique.classList.add('hidden');
+    });
+
+    confirmerChoixClientBtnHistorique.addEventListener('click', async (event) => {
+        const clientId = clientSelectHistorique.value;
+        event.preventDefault();
+        try {
+            window.location.href = `/HistoriqueClient/${clientId}`;
+        } catch (err) {
+            console.error(err);
+            alert(`Erreur: ${err.message}`);
         }
     });
 
