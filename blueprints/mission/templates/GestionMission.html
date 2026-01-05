@@ -8,7 +8,7 @@
 
 
 
-<h1 class="text-center text-5xl font-bold text-white mb-6 mt-10">Gestion des <span class="text-[#253da5] text-7xl font-bold">missions</span></h1>
+<h1 class="text-center text-5xl font-bold text-white mb-6 mt-10">Gestion des <span class="text-[#253da5] text-7xl font-bold">Missions</span></h1>
 
 <div class="flex flex-row w-[98%] ml-[1%] mr-[1%] mt-4 gap-4">
     <div class="w-3/4">
@@ -22,32 +22,15 @@
                 <th class="p-4 text-center text-xl">ChargeHoraire</th>
                 <th class="p-4 text-center text-xl">Deadline</th>
                 <th class="p-4 text-center text-xl">Competences</th>
+                <th class="p-4 text-center text-xl">Drive</th>
 
             </tr>
         </thead>
     <tbody id="ClientTableBody">
-        {% for mission in missions %}
-        <tr class="border-t border-[#253da5] hover:bg-[#1d2a4cff]">
-            <td class="p-4 text-center text-xl text-white">{{ mission.IdMission }}</td>
-            <td class="p-4 text-center text-xl text-white">{{ mission.TitreMission }}</td>
-            <td class="p-4 text-center text-xl text-white">{{ mission.NomClient }}</td>
-            <td class="p-4 text-center text-xl text-white">{{ mission.DescriptionMission }}</td>
-            <td class="p-4 text-center text-xl text-white">{{ mission.ChargeHoraire }}</td>
-            <td class="p-4 text-center text-xl text-white ">{{ mission.Deadline }}</td>
-            <td class="p-4 text-center text-xl text-white">
-                {% if mission.Competences is none %}
-                    Aucune compétence requise
-                {% endif %}
-                {% for competence in mission.Competences %}
-                    {{ competence.nom }} : {{ competence.note }}/10{% if not loop.last %}, {% endif %}
-                {% endfor %}
-            </td>
-        </tr>
-        {% endfor %}
+        <!-- Les données des missions seront insérées ici via JavaScript -->
     </tbody>
     </table>
     </div>
-
     <div class="w-1/4 flex flex-col space-y-4">
         <button id="AjouterMission" class="mt-4 text-2xl text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-4 rounded-lg w-full">Ajouter Mission</button>
         <button id="SupprimerMission" class="mt-4 text-2xl text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-4 rounded-lg w-full">Supprimer Mission</button>
@@ -252,6 +235,37 @@ document.addEventListener('DOMContentLoaded', () => { //DOMContentLoaded signifi
     const closeBtn = document.getElementById('CloseAjouterMissionPopUp');
     const closeModifierBtn = document.getElementById('CloseModifierMissionPopUp');
 
+    async function RecupTableauMission() {
+            reponse = await fetch('/api/mission/get')
+            if (!reponse.ok) {throw new Error('Erreur lors de la récupération des clients'); //si la reponse est pas ok on lance une erreur response.ok permet de dire si 200–299 donc si c'est un sucess d'apres les code html 
+            }
+            const data = await reponse.json(); //on recupere les clients en json
+                tableBody.innerHTML = ''; //on vide le tableau avant de le remplir a nouveau
+                data.forEach(mission => { //pour chaque mission dans les donnees recuperees
+                    const row = document.createElement('tr'); //on cree une ligne 
+                    row.innerHTML = `
+                        <td class="p-4 text-center border-b border-gray-700">${mission.IdMission}</td>
+                        <td class="p-4 text-center border-b border-gray-700">${mission.TitreMission}</td>
+                        <td class="p-4 text-center border-b border-gray-700">${mission.NomClient}</td>
+                        <td class="p-4 text-center border-b border-gray-700">${mission.DescriptionMission}</td>
+                        <td class="p-4 text-center border-b border-gray-700">${mission.ChargeHoraire}</td>
+                        <td class="p-4 text-center border-b border-gray-700">${mission.Deadline}</td>
+                        <td class="p-4 text-center border-b border-gray-700">
+                            ${Array.isArray(mission.Competences) && mission.Competences.length > 0 ? mission.Competences.map(c => c.nom + ' : ' + c.note + '/10' + '<br>').join(' ') : 'Pas de competences'}
+                        </td>
+                        <td class="p-4 text-center border-b border-gray-700">${mission.DriveMission || 'Pas de drive associe'}</td>
+                    `;
+                    tableBody.appendChild(row); //on ajoute la ligne au tableau
+                });
+            }
+            RecupTableauMission()
+
+            .catch(err => {
+                console.error('Erreur lors de la récupération des missions:', err);
+            });
+
+
+
     function fermerTousLesPopups() {
     document.querySelectorAll('.popup-overlay').forEach(popup => {
         popup.classList.remove('active');
@@ -338,8 +352,7 @@ document.addEventListener('DOMContentLoaded', () => { //DOMContentLoaded signifi
                 Competences: Array.from(competencesContainer.children).map(div => ({
                     Nom: div.querySelector('input[name="CompetenceNom"]').value,
                     Note: parseInt(div.querySelector('input[name="CompetenceNote"]').value, 10)
-                })),
-                
+                })),  
             };
 
             try {
@@ -357,7 +370,7 @@ document.addEventListener('DOMContentLoaded', () => { //DOMContentLoaded signifi
 
                 form.reset(); //on reset le form
                 popup.classList.remove('active'); //on ferme la pop up
-
+                await RecupTableauMission(); //on recharge le tableau
             } catch (err) {
                 console.error(err); //on affiche l'erreur dans la console
                 alert(`Erreur lors de la création de la mission ${err.message}`); //on affiche l'erreur 
@@ -375,6 +388,7 @@ document.addEventListener('DOMContentLoaded', () => { //DOMContentLoaded signifi
                 MissionSelect.appendChild(option);
             });
             ChoisirClientPopupSupp.classList.add('active');
+            await RecupTableauMission();
         } catch (err) {
             console.error(err);
             alert('Erreur lors de la récupération des clients pour la suppression');
@@ -400,6 +414,7 @@ document.addEventListener('DOMContentLoaded', () => { //DOMContentLoaded signifi
                 throw new Error('Erreur lors de la suppression de la mission');
             }
             ChoisirClientPopupSupp.classList.remove('active');
+            await RecupTableauMission();
             
         } catch (err) {
             console.error(err);
@@ -480,8 +495,9 @@ ConfirmerChoixMissionBtnModif.addEventListener('click', async (event) => {
             event.target.parentElement.remove();
         }
     });
-        } else {
-            console.log("[DEBUG] Aucune compétence à afficher");
+        } else 
+        { 
+            alert('Pas de compétences associées à cette mission.');
         }
 
 
@@ -533,6 +549,7 @@ ConfirmerChoixMissionBtnModif.addEventListener('click', async (event) => {
             }
 
             modifierPopup.classList.remove('active');
+            await RecupTableauMission();
 
         } catch (err) {
             console.error(err);
