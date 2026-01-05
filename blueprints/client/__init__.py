@@ -15,9 +15,27 @@ client = Blueprint('client', __name__, template_folder='templates')
 def GestionClients():
     return render_template('GestionClients.html')
 
-@client.route('/HistoriqueClient', methods=['GET'])
-def HistoriqueClient():
-    return render_template('historique_client.html')
+@client.route('/HistoriqueClient/<int:client_id>', methods=['GET'])
+def HistoriqueClient(client_id):
+    db = get_db()
+    curseur = db.cursor()
+    
+    # Récupère les infos du client
+    curseur.execute("SELECT IdClient, NomClient, EmailClient, SecteurClient FROM Client WHERE IdClient = ?", (client_id,))
+    clients_list = curseur.fetchall()
+    
+    # Récupère les interactions textuelles du client
+    curseur.execute("""
+        SELECT DateInteraction, DateDeCreation, DerniereModification, Description, TypeInteraction, IdInteraction FROM Interactions
+        WHERE IdClient = ?
+        ORDER BY DateInteraction DESC
+    """, (client_id,))
+    interactions_list = curseur.fetchall()
+    
+    db.commit()
+    db.close()
+    return render_template('/historique_client.html', client=clients_list[0], interactions=interactions_list)
+
 
 
 
