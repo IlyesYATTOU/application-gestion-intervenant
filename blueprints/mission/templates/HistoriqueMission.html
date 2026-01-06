@@ -31,7 +31,7 @@ Historique
             <td class="p-4 text-center border-b border-gray-700"> {{m.DerniereModification}} </td>
             <td class="p-4 text-center border-b border-gray-700"> {{m.EmailClient}} </td>
             {% if m.DriveMission is none %}
-                <td class="p-4 text-center border-b border-gray-700">{{m.DriveMission}}</td>
+                <td class="p-4 text-center border-b border-gray-700">Pas de drive associé</td>
             {% else %}
                 <td class="p-4 text-center border-b border-gray-700"><a href="{{m.DriveMission}}">{{m.DriveMission}}</a></td>
             {% endif %}
