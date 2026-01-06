@@ -7,6 +7,7 @@ import requests
 from blueprints.db import get_db
 import datetime
 from itertools import combinations
+import json
 
 matching = Blueprint('matching', __name__, template_folder='templates')
 
@@ -29,12 +30,38 @@ def Matching():
         return redirect(url_for('matching.MatchingResultats', IdMission=id_mission))
     return render_template('matching.html', form = form)
 
+def RecupereJson(ChatResponse):
+    try:
+        start_index =  ChatResponse.index('{')
+        end_index = ChatResponse.rindex('}') + 1
+        json_str = ChatResponse[start_index:end_index]
+        return json.loads(json_str)
+    except (ValueError, json.JSONDecodeError):
+        return None 
 
 
 @matching.route('/MatchingResultats/<int:IdMission>')
 def MatchingResultats(IdMission):
     InfoMission = requests.get(url_for("MissionApi.ApiRecuperationInfoSurMission", IdMission=IdMission, _external=True)).json()
+    IaResponse = requests.post(url_for("ia.ia_chat", IdMission=IdMission, _external=True))
+    
+    SynonymesCompetences = None
+    try:
+        response_json = IaResponse.json()
+        if isinstance(response_json, dict) and 'choices' in response_json:
+             content = response_json['choices'][0]['message']['content']
+             SynonymesCompetences = RecupereJson(content)
+        elif isinstance(response_json, dict) and 'error' in response_json:
+             print(f"IA Error: {response_json['error']}")
+        else:
+             # Fallback if structure is different or direct JSON
+             SynonymesCompetences = RecupereJson(IaResponse.text)
+    except Exception as e:
+        print(f"Erreur du parsing avec l'IA: {e}")
 
+    if SynonymesCompetences is None:
+        SynonymesCompetences = {}
+    
     #initialisation des raisons pour les echecs
     RaisonEchec = {
         'Manque de competences': {},
@@ -74,7 +101,9 @@ def MatchingResultats(IdMission):
                 'Competences': {}
             }
         if Ligne[5]:
-            Intervenants[IdIntervenant]['Competences'][Ligne[5]]=Ligne[6]
+            competence_clean = Ligne[5].strip().lower()
+            Intervenants[IdIntervenant]['Competences'][competence_clean] = Ligne[6]
+    
 
     Succes = False #Afin de pouvoir gerer tout les cas
     #Il s'agit dans un premier temps de savoir est ce que cet intervenant peut faire la mission a temps 
@@ -125,7 +154,21 @@ def MatchingResultats(IdMission):
             NomCompetenceRequise = CompetenceRequise['Nom']
             NoteCompetenceRequise = int(CompetenceRequise['Note'])
             #get permet de recupere la valeur et si elle existe pas ca renvoie l'autre valeur donc 0 ici
-            NotesDuGroupe = [int(Intervenants[IdIntervenant]['Competences'].get(NomCompetenceRequise, 0)) for IdIntervenant in IdIntervenantTuple]
+            NotesDuGroupe = []
+            for IdIntervenant in IdIntervenantTuple:
+                NoteIntervenant = int(Intervenants[IdIntervenant]['Competences'].get(NomCompetenceRequise.lower(), 0))
+                #On verifie les synonymes
+                MaxScoreSynonyme = 0
+                competence_clean = NomCompetenceRequise.lower().strip()
+                if competence_clean and competence_clean in SynonymesCompetences:
+                    for synonyme, similaritescore in SynonymesCompetences[competence_clean]:
+                        synonyme_clean = synonyme.lower().strip()
+                        if synonyme_clean in Intervenants[IdIntervenant]['Competences']:
+                            NoteSynonyme = int(Intervenants[IdIntervenant]['Competences'][synonyme_clean])
+                            MaxScoreSynonyme = max(MaxScoreSynonyme, NoteSynonyme * similaritescore)
+                
+                NotesDuGroupe.append(max(NoteIntervenant, MaxScoreSynonyme))
+            
             NoteMaxIntervenant = max(NotesDuGroupe)
             
             CompetenceDetails.append({
