@@ -471,8 +471,7 @@ def ApiHistoriqueMission():
     c.execute('''SELECT M.TitreMission, M.DescriptionMission, M.ChargeHoraire, M.Deadline, M.DateDeCreation, M.DerniereModification, 
               M.DriveMission, C.EmailClient FROM Mission AS M LEFT JOIN Client AS C ON C.IdClient=M.IdClient WHERE M.Deadline < ?''', (date,))
     rows = c.fetchall() 
-    db.commit()
-    columns = [col[0] for col in c.description]
+    columns = [col[0] for col in c.description] if c.description else []
     historique =[dict(zip(columns,row)) for row in rows]
     db.close()
     return jsonify(historique),200

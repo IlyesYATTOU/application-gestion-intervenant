@@ -7,33 +7,33 @@ Historique
 <h1 class="text-center text-5xl font-bold text-white mb-6 mt-10">Historique des <span class="text-[#253da5] text-7xl font-bold">missions</span></h1>
 <div class="flex flex-row w-[98%] ml-[1%] mr-[1%] mt-4 gap-4 text-white">
     <div class="w-3/4">
-        <table class="text-center text-lg mt-8">
+        <table class="w-full bg-[#00040D] border-2 border-[#253da5] rounded-lg text-white border-separate border-spacing-0 mt-8.5">
         <thead>
             <tr>
-                <th class="border border-[#2e4394ff]"> Mission </th>
-                <th class="border border-[#2e4394ff]"> Description </th>
-                <th class="border border-[#2e4394ff]"> Charge </th>
-                <th class="border border-[#2e4394ff]"> Deadline </th>
-                <th class="border border-[#2e4394ff]"> Date de création </th>
-                <th class="border border-[#2e4394ff]"> Dernière modification </th>
-                <th class="border border-[#2e4394ff]"> Email client </th>
-                <th class="border border-[#2e4394ff]"> Lien Google Drive </th>
+                <th class="p-4 text-center text-xl"> Mission </th>
+                <th class="p-4 text-center text-xl"> Description </th>
+                <th class="p-4 text-center text-xl"> Charge </th>
+                <th class="p-4 text-center text-xl"> Deadline </th>
+                <th class="p-4 text-center text-xl"> Date de création </th>
+                <th class="p-4 text-center text-xl"> Dernière modification </th>
+                <th class="p-4 text-center text-xl"> Email client </th>
+                <th class="p-4 text-center text-xl"> Lien Google Drive </th>
             </tr>
         </thead>
     <tbody>
         {%for m in missions%}
         <tr>
-            <td class="border border-[#2e4394ff]"> {{m.TitreMission}} </td>
-            <td class="border border-[#2e4394ff]"> {{m.DescriptionMission}} </td>
-            <td class="border border-[#2e4394ff] w-24"> {{m.ChargeHoraire}} </td>
-            <td class="border border-[#2e4394ff] w-30"> {{m.Deadline}} </td>
-            <td class="border border-[#2e4394ff]"> {{m.DateDeCreation}} </td>
-            <td class="border border-[#2e4394ff]"> {{m.DerniereModification}} </td>
-            <td class="border border-[#2e4394ff]"> {{m.EmailClient}} </td>
+            <td class="p-4 text-center border-b border-gray-700"> {{m.TitreMission}} </td>
+            <td class="p-4 text-center border-b border-gray-700"> {{m.DescriptionMission}} </td>
+            <td class="p-4 text-center border-b border-gray-700"> {{m.ChargeHoraire}} </td>
+            <td class="p-4 text-center border-b border-gray-700"> {{m.Deadline}} </td>
+            <td class="p-4 text-center border-b border-gray-700"> {{m.DateDeCreation}} </td>
+            <td class="p-4 text-center border-b border-gray-700"> {{m.DerniereModification}} </td>
+            <td class="p-4 text-center border-b border-gray-700"> {{m.EmailClient}} </td>
             {% if m.DriveMission is none %}
-                <td class="border border-[#2e4394ff] w-30">{{m.DriveMission}}</td>
+                <td class="p-4 text-center border-b border-gray-700">{{m.DriveMission}}</td>
             {% else %}
-                <td class="border border-[#2e4394ff] w-30"><a href="{{m.DriveMission}}">{{m.DriveMission}}</a></td>
+                <td class="p-4 text-center border-b border-gray-700"><a href="{{m.DriveMission}}">{{m.DriveMission}}</a></td>
             {% endif %}
         </tr>
         {%endfor%}
@@ -54,3 +54,4 @@ Historique
     </div>
 </div>
 {%endblock%}
+
