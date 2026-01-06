@@ -22,11 +22,38 @@
 
     <div class="flex space-x-10">
         <a href="{{ url_for('home.accueil') }}" class="text-[#1d4c9c] text-lg hover:text-[#2e4394ff]">Accueil</a>
-        <a href="{{ url_for('authentification.login') }}" class="text-[#1d4c9c] text-lg hover:text-[#2e4394ff]">Se connecter</a>
+        {% if current_user.is_authenticated %}
+            <a href="{{ url_for('profil.profil_user')}}" class="text-[#1d4c9c] text-lg hover:text-[#2e4394ff]">Profil</a> 
+            <!-- idée: icone qui déroule un petit menu -->
+            <a href="{{ url_for('authentification.logout')}}" class="text-[#1d4c9c] text-lg hover:text-[#2e4394ff]">Déconnexion</a>
+        {% else %}
+            <a href="{{ url_for('authentification.login')}}" class="text-[#1d4c9c] text-lg hover:text-[#2e4394ff]">Connexion</a> 
+        {% endif %}
     </div>
 
     </div class="text-white">
     <hr>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="flashes-container">
+        {% for category, message in messages %}
+          {% set cls = {
+        'success': 'bg-green-200 text-green-800 text-center font-bold ',
+        'error': 'bg-red-200 text-red-800 text-center font-bold ',
+      }[category] if category in ['success','error']%}
+<!--style de ilyes 'items-center fixed top-20 left-1/2 -translate-x-1/2 text-white bg-green-600 p-4 rounded-lg text-xl shadow-lg z-1000' -->
+            <div class="alert alert-{{ category }} {{ cls }}">
+                <span>{{ message }}</span>
+                <button type="button" class="absolute right-2 text-gray-600" aria-label="Fermer" onclick="this.parentElement.remove()">
+                    &times;
+                </button>
+            </div>
+        {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
     {% block content%}
     {% endblock %}
 

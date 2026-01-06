@@ -1,9 +1,14 @@
-from flask import Blueprint, render_template, url_for
+from flask import Blueprint, render_template, url_for, redirect
 import requests
 
 home = Blueprint('home', __name__, template_folder='templates')
 
-@home.route('/', methods=['GET'])
+@home.route('/')
+def home_():
+    return redirect(url_for('home.accueil'))
+
+
+@home.route('/accueil', methods=['GET'])
 def accueil():
     data = requests.get(url_for("api.ApiRecuperationClientProjetAvancement", _external=True))
     data = data.json()

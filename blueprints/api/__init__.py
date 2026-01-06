@@ -3,7 +3,7 @@ from io import TextIOWrapper
 from flask import Blueprint, jsonify, request
 from blueprints.db import get_db
 from datetime import datetime
-
+from flask_limiter import Limiter
 
 api = Blueprint('api', __name__, template_folder='templates', url_prefix='/api')
 
@@ -117,6 +117,9 @@ def ApiRecuperationInfoProjetDetails(IdProjet):
     return jsonify(data), 200
 
 
+
+
+
 @api.route('/projet/modifier/<int:IdProjet>', methods=['PUT'])
 def ApiModificationProjet(IdProjet):
     data = request.get_json()
@@ -188,7 +191,7 @@ def ApiRecuperationClientProjetAvancement():
             COALESCE(p.NomProjet, 'Pas de projet'),
             CASE 
             WHEN COUNT(k.IdJalons) = 0 THEN 0 
-            ELSE SUM(k.StatusJalons)*100.0/COUNT(k.IdJalons) 
+            ELSE ROUND(SUM(k.StatusJalons)*100.0/COUNT(k.IdJalons), 1)
             END 
             FROM Client AS c LEFT JOIN Projet AS p ON p.IdClient = c.IdClient 
             LEFT JOIN Kanban AS k ON k.IdProjet = p.IdProjet 
@@ -414,7 +417,6 @@ def ApiCreerJalon(id_projet):
         db.rollback()
         return {'erreur de base de donnees': str(e)}, 400
 
-
 @api.route('/projet/<int:IdProjet>', methods=['DELETE'])
 def ApiSuppressionProjet(IdProjet):
     try:
@@ -428,45 +430,6 @@ def ApiSuppressionProjet(IdProjet):
         return {'erreur': str(e)}, 400
 
 
-@api.route('/Mission/<int:IdMission>', methods=['GET']) #Recupere les infos sur une mission
-def ApiRecuperationInfoSurMission(IdMission):
-    db = get_db()
-    c = db.cursor() 
-    c.execute("""
-        SELECT TitreMission, DescriptionMission, Deadline, ChargeHoraire, 
-            Competences.IdCompetence, Note, Nom
-        FROM Mission
-        JOIN CompetencesRequises ON Mission.IdMission = CompetencesRequises.IdMission
-        JOIN Competences ON CompetencesRequises.IdCompetence = Competences.IdCompetence
-        WHERE Mission.IdMission = ?
-    """, (IdMission,))
-    data = c.fetchall()
-    db.commit()
-    return jsonify(data), 200
-#FAIRE TRES ATTENTION LE FETCHALL RENVOIE PLUSIEURS FOIS LES MEME INFO QUAND IL Y A PLUSIEURS COMPETENCES
-#DONC IL FAUT FAIRE ATTENTION A CETTE API
-
-#Voici un exemple de l'output
-#[
-#    [
-#        "Développement Application Mobile",
-#        "Créer une application de suivi de projet sous React Native.",
-#        "2026-03-01",
-#        35,
-#        6,
-#        "8",
-#        "React Native"
-#    ],
-#    [
-#        "Développement Application Mobile",
-#        "Créer une application de suivi de projet sous React Native.",
-#        "2026-03-01",
-#        35,
-#        8,
-#        "7",
-#        "JavaScript"
-#    ]
-#]
 
 @api.route('/Intervenants', methods=['GET'])
 def ApiRecuperationIntervenants():
@@ -485,18 +448,19 @@ def ApiRecuperationIntervenants():
 
 
 
+"""Profil intervenant"""
 
-
-@api.route('/mission', methods=['GET'])
-def ApiRecuperationListeMission():
+#afficher le profil (info)
+@api.route('/Intervenants/<int:IdIntervenant>', methods=['GET'])
+def infoIntervenant(IdIntervenant):
     db = get_db()
     c = db.cursor()
     c.execute("""
-              SELECT IdMission, TitreMission
-              FROM Mission
-              """)
-    data = c.fetchall()
-    db.commit()
+        SELECT NomIntervenant, PrenomIntervenant, TempsAConsacrer, EmailIntervenant, LienDrive
+        FROM Intervenant
+        WHERE IdIntervenant = ?
+        """, (IdIntervenant,))
+    data = c.fetchone()
     return jsonify(data), 200
 
 @api.route('/historique_mission', methods=['GET'])
@@ -514,6 +478,185 @@ def ApiHistoriqueMission():
     return jsonify(historique),200
 
 
+@api.route('/competences/<int:id>', methods=['GET']) #competences d'un intervenant
+def getcompetences(id):
+    db = get_db()
+    c = db.cursor()
+    c.execute("""
+              SELECT Competences.Nom, CompetencesIntervenant.Note, Competences.IdCompetence
+              FROM Competences
+              LEFT JOIN CompetencesIntervenant 
+              ON Competences.IdCompetence = CompetencesIntervenant.IdCompetence
+              WHERE IdIntervenant = ?
+              """, (id,))
+    data = c.fetchall()
+    return (jsonify(data), 200)
+
+
+#modifier le profil intervenant
+@api.route('/profil_intervenant/modifier/<int:IdIntervenant>', methods=['PUT'])
+def ModifProfilIntervenant(IdIntervenant):
+
+    data = request.get_json()
+
+    if not data:
+        return ({'erreur': 'JSON requis'}, 400)
+    
+    nom = data.get('nom')
+    prenom = data.get('prenom')
+    email = data.get('email')
+    temps = data.get('temps')
+    lien = data.get('lien')
+
+    try:
+        db = get_db()
+        c = db.cursor()
+
+        c.execute(
+            """
+            UPDATE Intervenant  
+            SET NomIntervenant = ?, PrenomIntervenant = ?, EmailIntervenant = ?, TempsAConsacrer = ?, LienDrive = ?
+            WHERE IdIntervenant = ?
+            """,
+            (nom, prenom, email, temps, lien, int(IdIntervenant)),)
+
+        db.commit()
+        return ({'message': 'Profil modifié'}, 200)
+
+    except Exception as e:
+        db.rollback()
+        return ({'erreur bdd': str(e)}, 400)
+
+
+#modifier les competences
+
+@api.route('/listcompetences', methods=['GET']) #liste de toutes les competences 
+def list_competences():
+    db = get_db()
+    c = db.cursor()
+    c.execute("SELECT IdCompetence, Nom FROM Competences")
+    data = c.fetchall()
+    return (jsonify(data), 200)
+
+@api.route('/ajoutcompetence', methods=['POST'])  #ajout d'une competence a un intervenant
+def AjoutCompetenceIntervenant(): 
+    data = request.get_json()
+    IdIntervenant = data.get('IdIntervenant')
+    idcompetence = data.get('IdCompetence')
+    Note = data.get('Note')
+
+    db = get_db()
+    c = db.cursor()
+
+    
+    if idcompetence:
+        c.execute("INSERT INTO CompetencesIntervenant (IdIntervenant, IdCompetence, Note) VALUES (?, ?, ?)", (int(IdIntervenant), int(idcompetence), Note))
+        db.commit()
+        return ({'message': 'Compétence ajoutée'}, 200)
+    else:
+        return ({'erreur': 'Compétence non trouvée'}, 404)
+
+
+@api.route('/ajout_nouvelle_competence', methods=['POST']) #ajout d'une nouvelle competence dans bdd
+def ajout_nouvelle_competence():
+    data = request.get_json()
+    Nomcompetence = data.get('Nomcompetence')
+
+    db = get_db()
+    c = db.cursor()
+    try:
+        c.execute("INSERT INTO Competences (Nom) VALUES (?)", (Nomcompetence,))
+        db.commit()
+        return ({'message': 'Nouvelle compétence ajoutée'}, 200)
+    except Exception as e:
+        db.rollback()
+        return ({'erreur bdd': str(e)}, 400)
+
+
+@api.route('/delete_competence_intervenant', methods=['DELETE']) #suppression d'une competence a un intervenant
+def supp_competence():
+    try:
+        data = request.get_json()
+        IdIntervenant = data.get('IdIntervenant')
+        IdCompetence = data.get('IdCompetence')
+
+        db = get_db()
+        c = db.cursor()
+
+        c.execute("DELETE FROM CompetencesIntervenant WHERE IdIntervenant = ? AND IdCompetence = ?", (int(IdIntervenant), int(IdCompetence)))
+        db.commit()
+        db.close()
+        return {'message': 'Compétence supprimée'}, 200
+
+    except Exception as e:
+        db.rollback()
+        return {'erreur de base de donnees': str(e)}, 400
+
+
+@api.route('/competence_edit', methods=['PUT'])
+def modifcompetence():
+
+    data = request.get_json()
+
+    if not data:
+        return ({'erreur': 'JSON requis'}, 400)
+    
+    IdIntervenant = data.get('IdIntervenant')
+    idCompetence = data.get('IdCompetence')
+    Note = data.get('Note')
+
+    try:
+        db = get_db()
+        c = db.cursor()
+
+        c.execute(
+            """
+            UPDATE CompetencesIntervenant 
+            SET Note = ?
+            WHERE IdIntervenant = ? AND IdCompetence = ?
+            """,
+            (Note, int(IdIntervenant), int(idCompetence)),)
+
+        db.commit()
+        return ({'message': 'compétence modifiée'}, 200)
+
+    except Exception as e:
+        db.rollback()
+        return ({'erreur bdd': str(e)}, 400)
+    
+"""profil utilisateur"""
+
+@api.route('/profil_user/modifier/<int:IdUtilisateur>', methods=['PUT'])
+def ModifProfilUser(IdUtilisateur):
+
+    data = request.get_json()
+
+    if not data:
+        return ({'erreur': 'JSON requis'}, 400)
+    
+    nom = data.get('nom')
+    prenom = data.get('prenom')
+    email = data.get('email')
+
+
+    try:
+        db = get_db()
+        c = db.cursor()
+
+        c.execute(
+            """
+            UPDATE Utilisateur  
+            SET NomUtilisateur = ?, PrenomUtilisateur = ?, EmailUtilisateur = ?
+            WHERE IdUtilisateur = ?
+            """,
+            (nom, prenom, email, int(IdUtilisateur)),)
+
+        db.commit()
+        return ({'message': 'Profil modifié'}, 200)
+
+    except Exception as e:
+        db.rollback()
+        return ({'erreur bdd': str(e)}, 400)
 @api.route('/api/upload', methods=['POST'])
 def ApiUpload(file):
 

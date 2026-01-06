@@ -1,95 +1,129 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Création d'un intervenant</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/font.css') }}">
-</head>
+{% extends "index.html" %}
 
-<body>
+{% block title %}Créer un nouveau intervenant{% endblock %}
 
-<h1>Formulaire de création de compte intervenant</h1>
-
-<fieldset>
-    <legend>Informations à inscrire</legend>
-
-    <form action="/submit_intervenant" method="post">
-
-        <label>Nom de l'intervenant :</label><br>
-        <input type="text" name="nom" value="{{ nom }}" required><br><br>
-
-        <label>Email :</label><br>
-        <input type="email" name="email" value="{{ email }}" required><br><br>
-
-        <label>Compétences :</label><br>
-        <div id="competences-container">
-            <div class="competence-item">
-                <select name="competence_id" required>
-                    <option value="">-- Sélectionner --</option>
-                    {% for c in competences %}
-                        <option value="{{ c.IdCompetence }}">{{ c.nom }}</option>
-                    {% endfor %}
-                </select>
-                <input type="number" name="niveau" min="0" max="10" placeholder="Niveau (0-10)" required>
-                <button type="button" onclick="removeCompetence(this)">Supprimer</button>
+{% block content %}
+<div class="flex justify-center mt-6 px-4">
+    <div class="overflow-y-auto py-6">
+        <div class="w-full mx-auto max-w-2xl">
+            <div class="bg-[#00040D] border-2 border-[#253da5] rounded-lg p-6">
+                <h1 class="text-5xl font-bold mb-6 text-white">Formulaire de création d'intervenant</h1>
+        
+        <form action="{{ url_for('intervenant.submit_intervenant') }}" method="post" class="space-y-6">
+            
+            <!-- Nom de l'intervenant -->
+            <div>
+                <label for="nom" class="block text-lg font-semibold text-[#1d4c9c] mb-2">Nom de l'intervenant :</label>
+                <input type="text" id="nom" name="nom" placeholder="Jean Dupont" value="{{ nom }}" required
+                       class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
             </div>
-        </div>
-        <button type="button" onclick="addCompetence()">Ajouter une compétence</button><br><br>
 
-        <input type="hidden" name="action" value="formulaire">
+            <!-- Email -->
+            <div>
+                <label for="email" class="block text-lg font-semibold text-[#1d4c9c] mb-2">Email :</label>
+                <input type="email" id="email" name="email" placeholder="jean.dupont@email.com" value="{{ email }}" required
+                       class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+            </div>
 
-        <input type="submit" value="Envoyer le formulaire">
-    </form>
+            <!-- Disponibilité (par semaine)-->
+            <div>
+                <label for="disponibilite" class="block text-lg font-semibold text-[#1d4c9c] mb-2">Disponibilité (heures par semaine) :</label>
+                <input type="number" id="disponibilite" name="disponibilite" min="0" placeholder="Ex : 40" required
+                       class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+            </div>
 
-    <hr>
+            <!-- Lien drive -->
+            <div>
+                <label for="lien_drive" class="block text-lg font-semibold text-[#1d4c9c] mb-2">Lien Drive :</label>
+                <input type="url" id="lien_drive" name="lien_drive" placeholder="https://drive.google.com/..." value="{{ lien_drive }}"
+                       class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+            </div>
 
-    <p><strong>Votre compétence n'apparaît pas ? Créez-la :</strong></p>
+            <!-- Compétences -->
+            <div>
+                <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">Compétences :</label>
+                <div id="competences-container" class="space-y-3">
+                    <div class="competence-item flex gap-3">
+                        <select name="competence_id" required 
+                                class="flex-1 px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+                            <option value="">-- Sélectionner --</option>
+                            {% for c in competences %}
+                                <option value="{{ c.IdCompetence }}">{{ c.nom }}</option>
+                            {% endfor %}
+                        </select>
+                        <input type="number" name="niveau" min="0" max="10" placeholder="Niveau (0-10)" required 
+                               class="w-1/3 px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+                        <button type="button" onclick="removeCompetence(this)" 
+                                class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition">x</button>
+                    </div>
+                </div>
+                <button type="button" onclick="addCompetence()" 
+                        class="mt-3 px-4 py-2 bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white rounded-lg transition font-semibold">
+                    Ajouter une compétence
+                </button>
+            </div>
 
-    <form action="/ajout_competence" method="post">
+            <!-- Votre compétence n'apparaît pas ? -->
+            <div class="border-t border-[#253da5] pt-6">
+                <h2 class="text-lg font-semibold text-[#1d4c9c] mb-4">Votre compétence n'apparaît pas ? Créez-la :</h2>
+                
+                <input type="text" name="new_competence"
+                       placeholder="Ex : Python, Réseaux..." 
+                       class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c] mb-3">
 
-        <input type="text" name="new_competence"
-               placeholder="Ex : Python, Réseaux..." required>
+                <!-- On stocke les données pour les garder -->
+                <input type="hidden" name="nom" value="{{ nom }}">
+                <input type="hidden" name="email" value="{{ email }}">
+                <input type="hidden" name="lien_drive" value="{{ lien_drive }}">
+                <input type="hidden" name="disponibilite" value="{{ disponibilite }}">
+                <input type="hidden" name="action" value="formulaire">
 
-        <!-- On stocke les données pour les garder -->
-        <input type="hidden" name="nom" value="{{ nom }}">
-        <input type="hidden" name="email" value="{{ email }}">
+                <button type="button" onclick="submitCompetence()" 
+                        class="w-full bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition">
+                    Ajouter la compétence
+                </button>
+            </div>
 
-        <br><br>
-        <input type="submit" value="Ajouter la compétence">
-    </form>
+            <!-- Messages flash -->
+            <div id="flash-message">
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        {% for message in messages %}
+                            <p class="bg-green-600 text-white px-4 py-2 rounded-lg mb-4">{{ message }}</p>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+            </div>
 
-</fieldset>
+            <!-- Boutons -->
+            <div class="flex gap-3 pt-4">
+                <button type="submit" class="bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition">
+                    Envoyer
+                </button>
+                <a href="{{ url_for('intervenant.intervenants') }}" class="inline-block bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg transition">
+                    Retour à la liste
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
 
-<br>
-
-<input type="button" value="Retour à l'accueil"
-       onclick="window.location.href='/'">
-
-{% with messages = get_flashed_messages() %}
-    {% if messages %}
-        <ul>
-        {% for message in messages %}
-            <li>{{ message }}</li>
-        {% endfor %}
-        </ul>
-    {% endif %}
-{% endwith %}
-
+{% block script %}
 <script>
 function addCompetence() {
     const container = document.getElementById('competences-container');
     const newItem = document.createElement('div');
-    newItem.className = 'competence-item';
+    newItem.className = 'competence-item flex gap-3';
     newItem.innerHTML = `
-        <select name="competence_id" required>
+        <select name="competence_id" required class="flex-1 px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
             <option value="">-- Sélectionner --</option>
             {% for c in competences %}
                 <option value="{{ c.IdCompetence }}">{{ c.nom }}</option>
             {% endfor %}
         </select>
-        <input type="number" name="niveau" min="0" max="10" placeholder="Niveau (0-10)" required>
-        <button type="button" onclick="removeCompetence(this)">Supprimer</button>
+        <input type="number" name="niveau" min="0" max="10" placeholder="Niveau (0-10)" required class="w-24 px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+        <button type="button" onclick="removeCompetence(this)" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition">✕</button>
     `;
     container.appendChild(newItem);
 }
@@ -97,7 +131,9 @@ function addCompetence() {
 function removeCompetence(button) {
     button.parentElement.remove();
 }
-</script>
 
-</body>
-</html>
+function submitCompetence() {
+    document.querySelector("input[name='new_competence']").form.submit();
+}
+</script>
+{% endblock %}

@@ -92,12 +92,10 @@
     <!-- Boutons d'action -->
     <div class="flex gap-4 justify-center mb-8">
         <a href="/jalon/create/{{ projet.IdProjet }}" class="bg-[#253da5] hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg border-2 border-[#253da5] transition">
-            &#x2795; Créer un jalon 
-            <!-- &#x2795; met un emoji croix -->
+            Créer un jalon
         </a>
-        <a href="/accueil" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg border-2 border-gray-600 transition">
-            &#x2190; Retour à l'accueil
-            <!-- &#x2190; met un emoji flèche gauche -->
+        <a href="/accueil" class="bg-gray-600 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg border-2 border-gray-600 transition">
+            Retour à l'accueil
         </a>
     </div>
 </div>
@@ -105,9 +103,8 @@
 {% else %}
 <div class="bg-[#00040D] border-2 border-red-500 rounded-lg p-8 text-center text-white">
     <h1 class="text-4xl font-bold text-red-500">Projet non trouvé</h1>
-    <a href="/accueil" class="mt-4 inline-block bg-[#253da5] hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg border-2 border-[#253da5]">
-        &#x2190; Retour à l'accueil
-        <!-- &#x2190; met un emoji flèche gauche -->
+    <a href="/accueil" class="mt-4 inline-block bg-[#253da5] hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg border-2 border-[#253da5]">
+        Retour à l'accueil
     </a>
 </div>
 {% endif %}
@@ -119,12 +116,10 @@
         <p class="text-lg mb-6">Envoyer ce jalon dans le monde des ombres ? Cette action est irréversible.</p>
         <div class="flex gap-4 justify-center">
             <button onclick="confirmDelete()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-6 rounded-lg border-2 border-red-600 transition">
-                &#x1F5D1; Supprimer
-                <!-- &#x1F5D1; met un emoji poubelle -->
+                Supprimer
             </button>
             <button onclick="closeDeleteModal()" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg border-2 border-gray-600 transition">
-                &#x2190; Annuler
-                <!-- &#x2190; met une flèche gauche -->
+                Annuler
             </button>
         </div>
     </div>

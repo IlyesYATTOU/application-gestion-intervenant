@@ -77,3 +77,6 @@ def file_importmission():
     ApiExportMission()
     date = datetime.today().strftime('%Y-%m-%d')
     return send_file('mission.csv', as_attachment=True, download_name=f"Missions_{date}.csv", mimetype='text/csv')
+@mission.route('/GestionMissions', methods=['GET'])
+def GestionMissions():
+    return render_template('GestionMission.html')

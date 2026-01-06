@@ -3,3 +3,10 @@ __pycache__/
 venv
 .env
 Cahierdeschargesmatching.md
+venv
+.env
+./__pycache__/
+*.pyc
+.venv/
+instance/
+.env/
