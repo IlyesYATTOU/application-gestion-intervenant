@@ -101,9 +101,10 @@ def modif_mdp2():
 def profil_intervenant():
     intervenant_id = request.args.get('id')
     competences = requests.get(url_for("api.getcompetences",id=intervenant_id, _external=True)).json()
+    disponibilite = requests.get(url_for("api.get_dispo",id=intervenant_id, _external=True)).json()
     listcompetences = requests.get(url_for("api.list_competences", _external=True)).json()
     data=requests.get(url_for("api.infoIntervenant", IdIntervenant=intervenant_id, _external=True)).json()
-    return render_template('profil_intervenant.html', competences=competences, listcompetences=listcompetences, data=data)
+    return render_template('profil_intervenant.html', competences=competences, listcompetences=listcompetences, data=data, disponibilite=disponibilite)
 
 
 @profil.route('/intervenant_edit', methods=['POST'])
@@ -177,17 +178,15 @@ def competences_ajout():
 
     return redirect(url_for('profil.profil_intervenant', id=intervenant_id))
 
+
+
 @profil.route('/competences_supp', methods=['POST'])
 @login_required
 def competences_supp():
     intervenant_id = request.form.get('id')
-    idcompetence = request.form.get('competence_id')
-    competence = request.form.get('competence_name')
-    data = {
-    'IdIntervenant': intervenant_id,
-    'IdCompetence': idcompetence}
+    IdDisponibilite = request.form.get('IdDispo')
 
-    response = requests.delete(url_for('api.supp_competence', _external=True), json=data)
+    response = requests.delete(url_for('api.supp_competence', IdDisponibilite=IdDisponibilite, _external=True))
 
     if response.status_code == 200:
         flash(f'Compétence {competence} supprimée!', 'success')
@@ -195,6 +194,27 @@ def competences_supp():
         flash("Erreur lors de la suppression de la compétence.", 'error')
 
     return redirect(url_for('profil.profil_intervenant', id=intervenant_id))
+
+
+@profil.route('/dispo_supp', methods=['POST'])
+@login_required
+def dispo_supp():
+    intervenant_id = request.form.get('id')
+    debut = request.form.get('debut')
+    end = request.form.get('end')
+    data = {
+    }
+
+    response = requests.delete(url_for('api.supp_dispo', _external=True), json=data)
+
+    if response.status_code == 200:
+        flash(f'Compétence {competence} supprimée!', 'success')
+    else:
+        flash("Erreur lors de la suppression de la compétence.", 'error')
+
+    return redirect(url_for('profil.profil_intervenant', id=intervenant_id))
+
+
 
 @profil.route('/competence_edit', methods=['POST'])
 @login_required

@@ -8,7 +8,6 @@ Creation de projet
 
 <h1 class="text-4xl font-bold mb-6 text-white p-4">Profil Intervenant</h1>
 
-<div class="flex gap-1 m-4">
 
 <div class="flex-auto">
     <h2 class="text-3xl font-semibold mb-4 text-white">Informations personnelles</h2>
@@ -25,6 +24,8 @@ Creation de projet
         <button onclick="openPopup('modifprofil')" class="text-center text-white bg-[#00040D] border-2 border-[#253da5] hover:bg-[#253da5] py-2 px-4 font-bold rounded-lg mt-4 w-auto cursor-pointer">Modifier le profil</button>
     </div>
 </div>
+
+<div class="flex gap-1 m-4">
 
 <div class="flex-auto">
     <div class="flex w-full mt-4">
@@ -54,6 +55,33 @@ Creation de projet
         </div> 
 </div>
 
+<div class="flex-auto">
+    <div class="flex w-full mt-4">
+        <div class="w-3/4">
+            <table class="bg-[#00040D] border-2 border-[#253da5] rounded-lg text-white border-separate border-spacing-0">
+                <thead>
+                    <tr>
+                        <th class="p-4 text-center text-xl">Disponibilité</th>
+                <tbody>
+                    {% for elt in disponibilite %}
+                    <tr class="border border-[#253da5] hover:bg-[#0a0e27]">
+                        <td class="p-4 text-center">{{ elt[0] }}</td>
+                        <td class="p-4 text-center">{{ elt[1] }}</td>
+                        <td class="flex px-2 gap-1">
+                            <button onclick="openPopup('edit_dispo', null, null, null,'{{ elt[0] }}','{{ elt[1] }}', '{{ elt[2] }}')" class="px-4 py-2 bg-blue-600 hover:bg-blue-800 text-white rounded-lg transition">Modifier</button>
+                            <button onclick="openPopup('supp_dispo', null, null, null,'{{ elt[0] }}','{{ elt[1] }}', '{{ elt[2] }}')" class="px-4 py-2 bg-red-600 hover:bg-red-800 text-white rounded-lg transition">✕</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    <tr>
+                        <td colspan="3" class="p-0 text-center hover:bg-[#2e4394ff] cursor-pointer">
+                            <button onclick="openPopup('ajoutcompetences')" class="text-white w-full h-full block py-4">&#x271A; Ajouter</button>
+                    </tr>
+                </tbody>
+            </table>
+        </div> 
+</div>
+
 </div>
 
 <!-- Popup supp compétence-->
@@ -70,6 +98,19 @@ Creation de projet
     </div>
 </div>
 
+<!-- Popup supp disponibilité-->
+<div id="supp_dispo" class="popup-overlay hidden">
+    <div class="popup-content relative">
+        <form method="POST" action="{{ url_for('profil.dispo_supp') }}">
+            <input type="hidden" name="id" value="{{ request.args.get('id') }}">
+            <input type="hidden" name="IdDispo" id="supp_iddispo" value="">
+            <h2 class="text-white text-3xl mb-6">Êtes-vous sûr de vouloir supprimer le créneau de disponibilité de <span id="supp_debut_display"></span> à <span id="supp_end_display"></span> ?</h2>
+            <button type="submit" class="bg-green-400 hover:bg-green-600 text-black font-bold py-2 px-4 rounded">Confirmer</button>
+            <button onclick="closePopup('supp_dispo')" type="button" class="cancelbtn bg-gray-200 hover:bg-gray-400 text-black font-bold py-2 px-4 rounded">Annuler</button>
+        </form>
+    </div>
+</div>
+
 <!-- Popup edit compétence-->
 <div id="edit_comp" class="popup-overlay hidden">
     <div class="popup-content relative">
@@ -79,6 +120,23 @@ Creation de projet
             <input type="hidden" name="competence" id="edit_competence_name" value="">
 
             <div class="text-white text-center"> Modifier la note de <span id="edit_competence_name_display"></span>:</div>
+            <input type="number" name="note" id="edit_note" value="" min="0" max="10" placeholder="Note (0-10)"  
+                class="w-1/3 px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+
+            <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-800 text-white rounded-lg transition">Confirmer</button>
+            <button onclick="closePopup('edit_comp')" class="cancelbtn bg-gray-200 hover:bg-gray-400 text-black font-bold py-2 px-4 rounded">Annuler</button>
+        </form>
+    </div>
+</div>
+
+<!-- Popup edit dispo-->
+<div id="edit_dispo" class="popup-overlay hidden">
+    <div class="popup-content relative">
+        <form method="POST" action="{{ url_for('profil.dispo_edit') }}">
+            <input type="hidden" name="competence_id" id="edit_competence_id" value="">
+            <input type="hidden" name="competence" id="edit_competence_name" value="">
+
+            <div class="text-white text-center"> Modifier le créneau de <span id="edit_debut_display"></span> à <span id="edit_fin_display"></span>:</div>
             <input type="number" name="note" id="edit_note" value="" min="0" max="10" placeholder="Note (0-10)"  
                 class="w-1/3 px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
 
@@ -174,7 +232,7 @@ Creation de projet
 
 <!-- JS -->
 <script>
-    function openPopup(id, competenceId, note, competenceName) 
+    function openPopup(id, competenceId, note, competenceName, debut, fin, IdDispo) 
     {
         document.getElementById(id).classList.add('active');
         document.getElementById(id).classList.remove('hidden');
@@ -194,6 +252,15 @@ Creation de projet
                 {document.getElementById('edit_competence_name').value = competenceName;
                 document.getElementById('edit_competence_name_display').innerText = competenceName;
                 }
+            }
+
+        if (id === 'supp_dispo' && IdDispo) 
+            {document.getElementById('supp_dispo_id').value = IdDispo;
+            if (debut) 
+                {document.getElementById('supp_debut_display').innerText = debut;}
+            if (fin) 
+                {document.getElementById('supp_fin_display').innerText = fin;}            
+                
             }
 
     }

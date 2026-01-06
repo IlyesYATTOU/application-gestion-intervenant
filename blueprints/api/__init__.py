@@ -731,11 +731,11 @@ def ajout_disponibilite_intervenant(IdUtilisateur):
         return ({'erreur bdd': str(e)}, 400)
     
 @api.route('/disponibilites/<int:IdIntervenant>', methods=['GET'])
-def ApiRecuperationDisponibilitesIntervenant(IdIntervenant):
+def get_dispo(IdIntervenant):
     db = get_db()
     c = db.cursor()
     c.execute("""
-        SELECT DateDebut, DateFin
+        SELECT DateDebut, DateFin, IdDisponibilite
         FROM DisponibiliteIntervenant
         WHERE IdIntervenant = ?
         ORDER BY DateDebut
@@ -744,7 +744,7 @@ def ApiRecuperationDisponibilitesIntervenant(IdIntervenant):
     return jsonify(disponibilites), 200
 
 @api.route('/disponibilites', methods=['POST'])
-def ApiAjoutDisponibiliteIntervenant():
+def add_disponibilite():
 
     data = request.get_json()
     id_intervenant = data.get('IdIntervenant')
@@ -765,7 +765,7 @@ def ApiAjoutDisponibiliteIntervenant():
     return jsonify({'message': 'Disponibilité ajoutée', 'id': c.lastrowid}), 201
 
 @api.route('/disponibilites/<int:IdDisponibilite>', methods=['DELETE'])
-def ApiSuppressionDisponibilite(IdDisponibilite):
+def supp_dispo(IdDisponibilite):
     db = get_db()
     c = db.cursor()
     c.execute("DELETE FROM DisponibiliteIntervenant WHERE IdDisponibilite = ?", (IdDisponibilite,))
