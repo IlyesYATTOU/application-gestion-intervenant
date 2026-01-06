@@ -781,3 +781,258 @@ class TestApiRecuperationInfoSurMission:
         mock_get_db.return_value.cursor.assert_called() 
         assert mock_cursor.execute.call_count == 2  # Une pour la mission, une pour les compétences
         mock_cursor.close.assert_called_once()
+
+class TestApiRecuperationListeMission:
+    @patch('blueprints.api.mission.get_db')
+    def test_recuperation_liste_mission(self, mock_get_db, client):
+        # On simule la base de données avec un payload fictif
+        mock_cursor = mock_get_db.return_value.cursor.return_value
+        
+        # Premier fetchall pour les missions
+        # Deuxième et troisième fetchall pour les compétences (vides pour ce test)
+        mock_cursor.fetchall.side_effect = [
+            [
+                (1, 'Mission A', 'aaa', 100.0, '2025-12-31', 'http://drive.google.com/a', 'Client A'),
+                (2, 'Mission B', 'bbb', 150.0, '2026-01-15', 'http://drive.google.com/b', 'Client B'),
+            ],
+            [('JavaScript', 8)],  # Compétences pour Mission 1
+            [('Python', 5)],      # Compétences pour Mission 2
+        ]
+
+        # On envoie la requête GET
+        response = client.get('/api/mission/get')
+
+        # On vérifie qu'elle passe bien
+        assert response.status_code == 200
+        # On vérifie que les données retournées sont correctes
+        expected_data = [
+            {
+                'IdMission': 1,
+                'TitreMission': 'Mission A',
+                'DescriptionMission': 'aaa',
+                'ChargeHoraire': 100.0,
+                'Deadline': '2025-12-31',
+                'DriveMission': 'http://drive.google.com/a',
+                'NomClient': 'Client A', 
+                'Competences': [{'nom': 'JavaScript', 'note': 8}]
+            },
+            {
+                'IdMission': 2,
+                'TitreMission': 'Mission B',
+                'DescriptionMission': 'bbb',
+                'ChargeHoraire': 150.0,
+                'Deadline': '2026-01-15',
+                'DriveMission': 'http://drive.google.com/b',
+                'NomClient': 'Client B',
+                'Competences': [{'nom': 'Python', 'note': 5}]
+            }
+        ]
+        assert response.json == expected_data   
+
+        # On vérifie que les bonnes méthodes ont été appelées
+        mock_get_db.return_value.cursor.assert_called() 
+        mock_cursor.execute.assert_called()
+        mock_cursor.close.assert_called_once()
+
+    @patch('blueprints.api.mission.get_db')
+    def test_recuperation_liste_mission_exception(self, mock_get_db, client):
+        # On simule ici une exception lors de la récupération en base de données
+        mock_cursor = mock_get_db.return_value.cursor.return_value
+        mock_cursor.execute.side_effect = Exception("Erreur SQL")
+        
+        # On envoie la requête GET
+        response = client.get('/api/mission/get')
+
+        # On vérifie qu'elle renvoie une erreur 500
+        assert response.status_code == 500
+        assert 'erreur base de donnees' in response.json
+        assert 'Erreur SQL' in response.json['erreur base de donnees'] # message d'erreur choisi si Exception
+        
+        # On vérifie que les bonnes méthodes ont été appelées
+        mock_get_db.return_value.cursor.assert_called()
+        mock_cursor.execute.assert_called()
+        mock_cursor.close.assert_called_once()
+
+class TestApiCreationMission:
+    @patch('blueprints.api.mission.get_db')
+    def test_creation_mission(self, mock_get_db, client):
+        # On teste si la mission se crée dans la db
+        # On simule la db avec un mock
+        mock_cursor = mock_get_db.return_value.cursor.return_value
+        
+        # On propose un jeu de test valide, un payload JSON
+        payload = {
+            'titre': 'Mission Test',
+            'description': 'Description de la mission test',
+            'deadline': '2026-03-01',
+            'charge_horaire': 35,
+            'drive': 'http://drive.google.com/mission_test',
+            'id_client': 7,
+            'competences': [
+                {'nom': 'JavaScript', 'note': 8}
+            ]
+        }
+        # On envoie la requête POST
+        response = client.post('/api/mission/create',
+                              json=payload,
+                              content_type='application/json')
+        # On vérifie qu'elle passe bien
+        assert response.status_code == 201 # message de réussite
+        assert response.json == {'message': 'Mission créée avec succès'}  
+
+        # On vérifie que les bonnes méthodes ont été appelées, et qu'il n'y a pas eu d'erreur
+        mock_get_db.return_value.cursor.assert_called()
+        mock_cursor.execute.assert_called()
+        mock_get_db.return_value.commit.assert_called_once()
+
+    @patch('blueprints.api.mission.get_db')
+    def test_creation_mission_exception(self, mock_get_db, client):
+        # On simule ici une exception lors de l'insertion en base de données
+        mock_cursor = mock_get_db.return_value.cursor.return_value
+        mock_cursor.execute.side_effect = Exception("Erreur SQL")
+        
+        payload = {
+            'titre': 'Mission Test',
+            'description': 'Description de la mission test',
+            'deadline': '2026-03-01',
+            'charge_horaire': 35,
+            'drive': 'http://drive.google.com/mission_test',
+            'id_client': 7,
+            'competences': [
+                {'nom': 'JavaScript', 'note': 8}
+            ]
+        }
+
+        # On envoie la requête POST
+        response = client.post('/api/mission/create',
+                              json=payload,
+                              content_type='application/json')
+        # On vérifie qu'elle renvoie une erreur 500
+        assert response.status_code == 500
+        assert 'erreur base de donnees' in response.json
+        assert 'Erreur SQL' in response.json['erreur base de donnees'] # message d'erreur choisi si Exception
+        # On vérifie que rollback a été appelé ou que les méthodes appropriées ont été appelées
+        mock_get_db.return_value.cursor.assert_called()
+        mock_cursor.execute.assert_called()
+        mock_cursor.close.assert_called_once()
+
+    @patch('blueprints.api.mission.get_db')
+    def test_creation_mission_no_json(self, mock_get_db, client):
+        # On simule une requête sans payload JSON
+
+        response = client.post('/api/mission/create')
+        
+        # On vérifie qu'elle renvoie une erreur 415 (Unsupported Media Type)
+        assert response.status_code == 415
+
+class TestApiSuppressionMission:
+    @patch('blueprints.api.mission.get_db')
+    def test_suppression_mission(self, mock_get_db, client):
+        # On simule la db avec un mock
+        mock_cursor = mock_get_db.return_value.cursor.return_value
+        
+        # On envoie la requête DELETE pour supprimer la mission
+        response = client.delete('/api/mission/delete/1')
+        
+        # On vérifie qu'elle passe bien
+        assert response.status_code == 200
+        assert response.json == {'message': 'Mission supprimée avec succès'}
+        
+        # On vérifie que les bonnes méthodes ont été appelées
+        mock_get_db.return_value.cursor.assert_called()
+        mock_cursor.execute.assert_called()
+        mock_get_db.return_value.commit.assert_called_once()
+        mock_cursor.close.assert_called_once()
+
+    @patch('blueprints.api.mission.get_db')
+    def test_suppression_mission_exception(self, mock_get_db, client):
+        # On simule la base de données avec une erreur
+        mock_cursor = mock_get_db.return_value.cursor.return_value
+        mock_cursor.execute.side_effect = Exception("Erreur SQL")
+
+        # On envoie la requête DELETE pour supprimer la mission
+        response = client.delete('/api/mission/delete/1')
+
+        # On vérifie qu'il y a bien une erreur 500
+        assert response.status_code == 500
+
+        assert 'erreur base de donnees' in response.json
+        assert 'Erreur SQL' in response.json['erreur base de donnees'] # message d'erreur choisi si Exception
+        
+        # On vérifie que les bonnes méthodes ont été appelées
+        mock_get_db.return_value.cursor.assert_called()
+        mock_cursor.execute.assert_called()
+        mock_cursor.close.assert_called_once()
+
+class TestApiModificationMission:
+    @patch('blueprints.api.mission.get_db')
+    def test_modification_mission(self, mock_get_db, client):
+        # On simule la db avec un mock
+        mock_cursor = mock_get_db.return_value.cursor.return_value
+        
+        # On propose un jeu de test valide, un payload JSON
+        payload = {
+            'TitreMission': 'Mission Modifiée',
+            'DescriptionMission': 'Description modifiée',
+            'ChargeHoraire': 50,
+            'Deadline': '2026-06-01',
+            'IdClient': 5,
+            'DriveMission': 'http://drive.google.com/modified',
+            'Competences': [
+                {'Nom': 'Python', 'Note': 9}
+            ]
+        }
+        # On envoie la requête PUT
+        response = client.put('/api/mission/modifier/1',
+                              json=payload,
+                              content_type='application/json')
+        # On vérifie qu'elle passe bien
+        assert response.status_code == 200 # message de réussite
+        assert response.json == {'message': 'Mission modifiée avec succès'}
+
+        # On vérifie que les bonnes méthodes ont été appelées, et qu'il n'y a pas eu d'erreur
+        mock_get_db.return_value.cursor.assert_called()
+        mock_cursor.execute.assert_called()
+        mock_get_db.return_value.commit.assert_called_once()
+
+    @patch('blueprints.api.mission.get_db')
+    def test_modification_mission_exception(self, mock_get_db, client):
+        # On simule ici une exception lors de la modification en base de données
+        mock_cursor = mock_get_db.return_value.cursor.return_value
+        mock_cursor.execute.side_effect = Exception("Erreur SQL")
+        
+        payload = {
+            'TitreMission': 'Mission Modifiée',
+            'DescriptionMission': 'Description modifiée',
+            'ChargeHoraire': 50,
+            'Deadline': '2026-06-01',
+            'IdClient': 5,
+            'DriveMission': 'http://drive.google.com/modified',
+            'Competences': [
+                {'Nom': 'Python', 'Note': 9}
+            ]
+        }
+        # On envoie la requête PUT
+        response = client.put('/api/mission/modifier/1',
+                              json=payload,
+                              content_type='application/json')
+        # On vérifie qu'elle renvoie une erreur 500
+        assert response.status_code == 500
+        assert 'erreur base de donnees' in response.json
+        assert 'Erreur SQL' in response.json['erreur base de donnees'] # message d'erreur choisi si Exception
+        
+        # On vérifie que les bonnes méthodes ont été appelées
+        mock_get_db.return_value.cursor.assert_called()
+        mock_cursor.execute.assert_called()
+        mock_cursor.close.assert_called_once()
+
+    @patch('blueprints.api.mission.get_db')
+    def test_modification_mission_no_json(self, mock_get_db, client):
+        # On simule une requête sans payload JSON
+
+        response = client.put('/api/mission/modifier/1')
+        
+        # On vérifie qu'elle renvoie une erreur 415 (Unsupported Media Type)
+        assert response.status_code == 415
+
+        
