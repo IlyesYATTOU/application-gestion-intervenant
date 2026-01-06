@@ -1,13 +1,32 @@
 import requests
 import json
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, url_for
 
 Ia = Blueprint("Ia", __name__,url_prefix="/api/ia")
 
 
 @Ia.route('/SynonymeCompetences/<int:IdMission>', methods=['POST']) #on se propose d'utiliser l'ia pour le matching
 def ia_chat(IdMission):
-    Competences
+    mission = requests.get(
+        url_for("MissionApi.ApiRecuperationInfoSurMission",
+                IdMission=IdMission,
+                _external=True)
+    ).json()
+
+    intervenants = requests.get(url_for("api.ApiRecuperationIntervenants",_external=True)).json()
+
+    # Extraction
+    CompetencesRequises = [
+        c['nom'].lower() for c in mission['Competences']
+    ]
+
+    CompetencesIntervenants = list({
+        ligne[5].lower()
+        for ligne in intervenants
+        if ligne[5]
+    })
+
+    DescriptionMission = mission['DescriptionMission']
 
     prompt = f"""Tu es un expert IT
 ton role est de : avec les competences requirses {CompetencesRequises} par la mission et les competences des intervenants {CompetencesIntervenants} de proposer des synonyyme des competences requises qui pourrait etre existante dans les intervenants
