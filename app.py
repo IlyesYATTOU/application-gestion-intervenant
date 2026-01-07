@@ -17,13 +17,7 @@ app = Flask(__name__, template_folder='blueprints/templates', instance_relative_
 
 app.url_map.strict_slashes = False
 app.config['TEMPLATES_AUTO_RELOAD'] = True
-
-# Secret key fallback to avoid NoneType issues
-_secret = config.get('SECRET_TOKEN') or os.environ.get('SECRET_TOKEN')
-if not _secret:
-    _secret = os.urandom(32)
-app.secret_key = _secret
-app.config['SECRET_KEY'] = _secret
+app.secret_key = 'A_CONFIGURER'
 
 bcrypt = Bcrypt(app)
 app.config['REMEMBER_COOKIE_DURATION'] = timedelta(days=30)
