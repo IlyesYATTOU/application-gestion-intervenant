@@ -39,8 +39,8 @@ Creation de projet
                         <td class="p-4 text-center">{{ elt[0] }}</td>
                         <td class="p-4 text-center">{{ elt[1] }}</td>
                         <td class="flex gap-2 justify-center px-2 py-2">
-                            <button onclick="openPopup('supp', '{{ elt[2] }}', null, '{{ elt[0] }}')" class="px-3 py-2 bg-red-600 hover:bg-red-800 text-white rounded-lg transition">✕</button>
                             <button onclick="openPopup('edit_comp', '{{ elt[2] }}', '{{ elt[1] }}', '{{ elt[0] }}')" class="px-3 py-2 bg-blue-600 hover:bg-blue-800 text-white rounded-lg transition">Modifier</button>
+                            <button onclick="openPopup('supp', '{{ elt[2] }}', null, '{{ elt[0] }}')" class="px-3 py-2 bg-red-600 hover:bg-red-800 text-white rounded-lg transition">✕</button>
                         </td>
                     </tr>
                     {% endfor %}
@@ -72,8 +72,8 @@ Creation de projet
                         <td class="p-4 text-center">{{ elt[0] }}</td>
                         <td class="p-4 text-center">{{ elt[1] }}</td>
                         <td class="flex gap-2 justify-center px-2 py-2">
-                            <button onclick="openPopup('supp_dispo', null, null, null, '{{ elt[0] }}','{{ elt[1] }}','{{ elt[2] }}')" class="px-3 py-2 bg-red-600 hover:bg-red-800 text-white rounded-lg transition">✕</button>
                             <button onclick="openPopup('edit_dispo', null, null, null, '{{ elt[0] }}','{{ elt[1] }}','{{ elt[2] }}')" class="px-3 py-2 bg-blue-600 hover:bg-blue-800 text-white rounded-lg transition">Modifier</button>
+                            <button onclick="openPopup('supp_dispo', null, null, null, '{{ elt[0] }}','{{ elt[1] }}','{{ elt[2] }}')" class="px-3 py-2 bg-red-600 hover:bg-red-800 text-white rounded-lg transition">✕</button>
                         </td>
                     </tr>
                     {% endfor %}
@@ -296,6 +296,11 @@ Creation de projet
 
         if (id === 'supp_dispo' && IdDispo) 
             {document.getElementById('supp_IdDispo').value = IdDispo;
+            if (debut) {
+                document.getElementById('supp_debut_display').innerText = debut; }
+            if (fin) {
+                document.getElementById('supp_fin_display').innerText = fin; 
+            }
             }
         
         

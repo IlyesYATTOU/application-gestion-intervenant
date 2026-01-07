@@ -72,10 +72,7 @@ def intervenant_form():
     # On trie les compétences par ordre alphabétique pour afficher proprement
     db.close()
 
-    return render_template(
-        'intervenant_form.html',
-        competences=competences
-    )
+    return render_template('intervenant_form.html',competences=competences)
 
 @intervenant.route('/intervenants')
 def intervenants():
