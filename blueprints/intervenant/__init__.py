@@ -1,14 +1,9 @@
 from flask import Blueprint, render_template, url_for
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 import sqlite3
-
+from blueprints.db import get_db
 
 intervenant = Blueprint('intervenant', __name__, template_folder='templates')
-
-def get_db():
-    db = sqlite3.connect('static/database/BDD_PP2I.db')
-    db.row_factory = sqlite3.Row
-    return db
 
 def create_or_get_competence(nom_competence, db=None):
     close_db = False
@@ -23,7 +18,7 @@ def create_or_get_competence(nom_competence, db=None):
 
     if row: # Si la compétence existe déjà, alors on peut ajouter son Id et on ferme la db
         if close_db:
-            db.close()
+            curseur.close()
         return row['IdCompetence']
 
     curseur.execute('INSERT INTO Competences (nom) VALUES (?)', (nom_competence,))
@@ -33,10 +28,10 @@ def create_or_get_competence(nom_competence, db=None):
     # Ca renvoie l'id de la dernière compétence
     
     if close_db:
-        db.close() # Toujours fermer TT 
+        curseur.close() # Toujours fermer TT 
     return competence_id
 
-def add_competence_to_intervenant(IdIntervenant, competence_id, niveau, db=None):
+def add_competence_to_intervenant(IdIntervenant, competence_id, note, db=None):
     close_db = False
     if db is None: # idem que pour la fonction create_or_get_competence
         db = get_db()
@@ -45,14 +40,14 @@ def add_competence_to_intervenant(IdIntervenant, competence_id, niveau, db=None)
     curseur = db.cursor()
     
     curseur.execute("""
-    INSERT INTO CompetencesIntervenant (IdIntervenant, IdCompetence, niveau)
+    INSERT INTO CompetencesIntervenant (IdIntervenant, IdCompetence, Note)
     VALUES (?, ?, ?)
-    """, (IdIntervenant, competence_id, niveau)) 
+    """, (IdIntervenant, competence_id, note)) 
     # On vient d'ajouter la compétence et son niveau à l'intervenant 
 
     if close_db:
         db.commit()
-        db.close() # On oublie pas...
+        curseur.close() # On oublie pas...
     return True
 
 
@@ -61,7 +56,7 @@ def ajout_intervenant(nom, email): # En vrai c'est self-explanatory
     curseur = db.cursor()
     curseur.execute("INSERT INTO Intervenant (NomIntervenant, EmailIntervenant) VALUES (?, ?)", (nom, email))
     db.commit()
-    db.close() 
+    curseur.close() 
 
 @intervenant.route('/intervenant_form')
 def intervenant_form():
@@ -70,7 +65,7 @@ def intervenant_form():
     curseur.execute("SELECT IdCompetence, nom FROM Competences ORDER BY nom")
     competences = curseur.fetchall()
     # On trie les compétences par ordre alphabétique pour afficher proprement
-    db.close()
+    curseur.close()
 
     return render_template(
         'intervenant_form.html',
@@ -80,11 +75,12 @@ def intervenant_form():
 @intervenant.route('/intervenants')
 def intervenants():
     db = get_db()
+    db.row_factory=sqlite3.Row
     curseur = db.cursor()
 
     curseur.execute("""
     SELECT i.IdIntervenant, i.NomIntervenant, i.EmailIntervenant, i.TempsAConsacrer, i.LienDrive,
-           GROUP_CONCAT(c.nom || ' (' || ci.note || '/10)', ', ') AS competences
+           GROUP_CONCAT(c.nom || ' (' || ci.Note || '/10)', ', ') AS competences
     FROM Intervenant i
     LEFT JOIN CompetencesIntervenant ci ON i.IdIntervenant = ci.IdIntervenant
     LEFT JOIN Competences c ON ci.IdCompetence = c.IdCompetence
@@ -94,8 +90,7 @@ def intervenants():
     # Group_concat permet de rassembler les compétences sous la forme "Compétence (niveau/10), Compétence2 (niveau2/10), etc."
     
     rows = curseur.fetchall()
-    db.close()
-
+    curseur.close()
     intervenants_list = []
     for row in rows:
         competences_str = row['competences'] if row['competences'] else "Aucune"
@@ -107,7 +102,6 @@ def intervenants():
             'lien_drive': row['LienDrive'],
             'competences': competences_str # Ce qu'on a reçu du Group_concat
         })
-
     return render_template('intervenants.html', intervenants=intervenants_list)
 
 
@@ -118,7 +112,7 @@ def submit_intervenant():
     disponibilite = request.form.get('disponibilite')
     lien_drive = request.form.get('lien_drive')
     competence_ids = request.form.getlist('competence_id')
-    niveaux = request.form.getlist('niveau')
+    niveaux = request.form.getlist('note')
 
     db = get_db()
     curseur = db.cursor()
@@ -132,13 +126,13 @@ def submit_intervenant():
     id_intervenant = curseur.lastrowid
     # On récupère son Id qui a été auto-généré
 
-    for competence_id, niveau in zip(competence_ids, niveaux):
+    for competence_id, note in zip(competence_ids, niveaux):
         # Zip fait des couples (competence_id, niveau) à chaque itération genre id1 avec niveau1 avec id1 = competence_ids[0] et niveau1 = niveaux[0]
-        if competence_id and niveau:
-            add_competence_to_intervenant(id_intervenant, int(competence_id), int(niveau), db)
+        if competence_id and note:
+            add_competence_to_intervenant(id_intervenant, int(competence_id), int(note), db)
 
     db.commit()
-    db.close() # On oublie pas de fermer la db
+    curseur.close() # On oublie pas de fermer la db
     return redirect(url_for('home.accueil'))
 
     
@@ -159,7 +153,7 @@ def ajout_competence():
     curseur.execute("SELECT IdCompetence, nom FROM Competences ORDER BY nom")
     # On trie les compétences par ordre alphabétique pour afficher proprement, comme avant
     competences = curseur.fetchall()
-    db.close()
+    curseur.close()
     
     return render_template(
         'intervenant_form.html',

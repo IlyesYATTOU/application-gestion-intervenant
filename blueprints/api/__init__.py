@@ -21,7 +21,7 @@ def ApiAjoutIntervenantProjet():
         (data['IdProjet'], data['IdIntervenant'])
     )
     db.commit()
-
+    c.close()
     return {'message': 'Intervenant ajouté au projet'}, 201
 
 @api.route('/projets', methods=['POST'])
@@ -47,6 +47,7 @@ def ApiCreationProjet():
                 c.execute("INSERT INTO Intervention (IdProjet, IdIntervenant) VALUES (?, ?)", (projet_id, intervenant_id))
         
         db.commit()
+        c.close()
         return {'message': 'Projet ajouté'}, 201
     
 
@@ -83,6 +84,7 @@ def ApiRecuperationInfoProjet():
         GROUP BY p.IdProjet
     """)
     data = c.fetchall()
+    c.close()
     return jsonify(data), 200
 
 
@@ -111,6 +113,7 @@ def ApiRecuperationInfoProjetDetails(IdProjet):
         """,
         (IdProjet,),
     )
+    c.close()
     intervenants = [row[0] for row in c.fetchall()]
 
     data = [projet[0], projet[1], projet[2], projet[3], projet[4], intervenants]
@@ -150,6 +153,7 @@ def ApiModificationProjet(IdProjet):
             )
 
         db.commit()
+        c.close()
         return {'message': 'Projet modifié'}, 200
 
     except Exception as e:
@@ -168,6 +172,7 @@ def ApiRecuperationClients():
               """)
     data = c.fetchall()
     db.commit()
+    c.close()
     return jsonify(data), 200
 
 @api.route('/intervenantsliste', methods=['GET'])
@@ -176,6 +181,7 @@ def ApiRecuperationListeIntervenants():
     c = db.cursor()
     c.execute("SELECT IdIntervenant, NomIntervenant, PrenomIntervenant FROM Intervenant")
     data = c.fetchall()
+    c.close()
     return jsonify(data), 200
 
 
@@ -200,6 +206,7 @@ def ApiRecuperationClientProjetAvancement():
 
     data = c.fetchall() #recupere les lignes de la commande sql dans c 
     db.commit() #commmit ca enregistre les changements dans la bdd (useless ici mais je prends l'habitude)
+    c.close()
     return jsonify(data), 200  #200 c ok (jsonify fait ce que tu penses) (je dois remettre le 200 quand j'aurais deja fait marche sans) 
 
     #btw ici ca me retourne une liste de liste du genre : 
@@ -221,7 +228,7 @@ def ApiAfficherProjets():
 
     # On récupère aussi le nom du client pour afficher le bon commanditaire
     projets = c.fetchall()
-    db.close()
+    c.close()
     projets_list = []
     for projet in projets:
         projets_list.append({
@@ -258,7 +265,7 @@ def ApiKanbanProjet(id_projet):
         ORDER BY StatusJalons ASC, DatePrevue ASC
     """, (id_projet,))
     jalons = c.fetchall()
-    db.close()
+    c.close()
     
     # On fait 3 listes différentes selon le statut
     jalons_par_statut = {
@@ -304,7 +311,7 @@ def ApiGetJalon(id_jalon):
     c = db.cursor()
     c.execute("SELECT IdJalons, NomJalons, StatusJalons, DatePrevue, IdProjet FROM kanban WHERE IdJalons = ?", (id_jalon,))
     jalon = c.fetchone()
-    db.close()
+    c.close()
     
     if jalon:
         jalon_dict = {
@@ -351,7 +358,7 @@ def ApiModifierJalon(id_jalon):
         
         c.execute("SELECT IdProjet FROM kanban WHERE IdJalons = ?", (id_jalon,))
         projet_id = c.fetchone()[0]
-        db.close()
+        c.close()
         
         return {'message': 'Jalon modifié', 'IdProjet': projet_id}, 200
     except Exception as e:
@@ -371,7 +378,7 @@ def ApiSupprimerJalon(id_jalon):
         
         c.execute("DELETE FROM kanban WHERE IdJalons = ?", (id_jalon,))
         db.commit()
-        db.close()
+        c.close()
         
         if projet_id:
             return {'message': 'Jalon supprimé', 'IdProjet': projet_id}, 200
@@ -410,7 +417,7 @@ def ApiCreerJalon(id_projet):
             VALUES (?, ?, ?, ?)
         """, (nom, status_jalons, date, id_projet))
         db.commit()
-        db.close()
+        c.close()
         
         return {'message': 'Jalon créé', 'IdProjet': id_projet}, 201
     except Exception as e:
@@ -473,7 +480,7 @@ def ApiHistoriqueMission():
     rows = c.fetchall() 
     columns = [col[0] for col in c.description] if c.description else []
     historique =[dict(zip(columns,row)) for row in rows]
-    db.close()
+    c.close()
     return jsonify(historique),200
 
 
@@ -584,7 +591,7 @@ def supp_competence():
 
         c.execute("DELETE FROM CompetencesIntervenant WHERE IdIntervenant = ? AND IdCompetence = ?", (int(IdIntervenant), int(IdCompetence)))
         db.commit()
-        db.close()
+        c.close()
         return {'message': 'Compétence supprimée'}, 200
 
     except Exception as e:

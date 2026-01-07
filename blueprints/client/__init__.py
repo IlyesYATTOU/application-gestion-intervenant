@@ -32,7 +32,7 @@ def HistoriqueClient(client_id):
     interactions_list = curseur.fetchall()
     
     db.commit()
-    db.close()
+    curseur.close()
     return render_template('/historique_client.html', client=clients_list[0], interactions=interactions_list)
 
 @client.route('/file_upload', methods=['GET', 'POST'])
@@ -77,7 +77,7 @@ def historique_client(IdClient):
     interactions_list = curseur.fetchall()
     
     db.commit()
-    db.close()
+    curseur.close()
     return render_template('/historique_client.html', client=clients_list[0], interactions=interactions_list)
 
 @client.route('/ajout_interaction/<int:IdClient>', methods=['POST']) # Formulaire d'ajout d'une interaction associée à un client spécifique
@@ -98,7 +98,7 @@ def ajout_interaction(IdClient):
         """, (id_interaction + 1, IdClient, date_interaction, description, type_interaction))
         
         db.commit()
-        db.close()
+        curseur.close()
         
         return redirect(url_for('client.historique_client', IdClient=IdClient))
 
@@ -118,7 +118,7 @@ def modification_interaction(IdInteraction):
     interaction = curseur.fetchone()
     
     db.commit()
-    db.close()
+    curseur.close()
     
     return render_template('modification_interaction.html', interaction=interaction)
 
@@ -138,14 +138,10 @@ def soumettre_modification_interaction(IdInteraction):
     """, (date_interaction, description, type_interaction, IdInteraction))
     
     db.commit()
-    db.close()
-    
-    # Récupérer l'IdClient pour rediriger vers l'historique du client
-    db = get_db()
-    curseur = db.cursor()
+
     curseur.execute("SELECT IdClient FROM Interactions WHERE IdInteraction = ?", (IdInteraction,))
     IdClient = curseur.fetchone()[0]
-    db.close()
+    curseur.close()
     
     return redirect(url_for('client.historique_client', IdClient=IdClient))
 
@@ -155,7 +151,7 @@ def suppression_interaction(IdClient):
     curseur = db.cursor()
     curseur.execute("SELECT DateInteraction, DateDeCreation, DerniereModification, Description, TypeInteraction, IdInteraction FROM Interactions WHERE IdClient = ?", (IdClient,))
     interactions = curseur.fetchall()
-    db.close()
+    curseur.close()
     return render_template('suppression_interaction.html', IdClient=IdClient, interactions=interactions)
 
 @client.route('/suppression_interaction/<int:IdClient>', methods=['POST']) # Supprime une interaction
@@ -168,6 +164,6 @@ def suppression_interaction_post(IdClient):
     curseur.execute("DELETE FROM Interactions WHERE IdInteraction = ?", (IdInteraction,))
     
     db.commit()
-    db.close()
+    curseur.close()
     
     return redirect(url_for('client.historique_client', IdClient=IdClient))
