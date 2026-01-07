@@ -1,0 +1,21 @@
+{% extends "index.html" %}
+{% block title%}
+Import Export mission
+{% endblock %}
+
+{% block content%}
+
+<h1 class="text-white ml-2 mt-2 text-2xl" p-2>File upload missions</h1><br>
+<form method="POST" action="{{ url_for('mission.file_uploadmission') }}" enctype="multipart/form-data">
+    <input class="text-white rounded-lg p-2 ml-3 text-xl bg-[#253da5]" type="file" name="file" accept=".csv">
+    <input class="text-white rounded-lg p-2 ml-5 text-xl bg-[#253da5]" type="submit" value="Upload File">
+</form>
+
+<br><br><br>
+
+<h1 class="text-white ml-2 mt-2 text-2xl" p-2>Download missions</h1><br>
+<a href="{{ url_for('mission.file_importmission')}}" class="text-white rounded-lg p-2 m-5 text-xl bg-[#253da5]">Download</a>
+<br><br><br>
+<a href="{{ url_for('mission.historique')}}" class="text-white rounded-lg p-2 ml-5 mt-50 text-xl bg-[#253da5]">Retour Historique Mission</a>
+
+{%endblock%}
