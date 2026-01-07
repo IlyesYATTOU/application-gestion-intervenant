@@ -110,7 +110,7 @@ def MatchingResultats(IdMission):
     #Verifie que les intervenants peuvent consacrer assez de temps pour finir a temps
     IntervenantsPossibles = []
     CoeeficientEfficacite = [1, 0.9, 0.8, 0.7, 0.6] #Remi bachelet l'a dit 
-    CoeficientScore = [1,0.95,0.8,0.7,0.6] #Je voudrais diminuer le score plus il y a des membres pour favoriser les petits groupes
+    CoeficientScore = [1,0.90,0.8,0.7,0.6] #Je voudrais diminuer le score plus il y a des membres pour favoriser les petits groupes
     
     for i in range(1, 6): #On verifie pour des groupes de 1 a 5 intervenants
         for TupleIdIntervenant in combinations(Intervenants.keys(), r=i):
