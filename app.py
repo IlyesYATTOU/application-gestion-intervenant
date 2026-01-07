@@ -24,6 +24,7 @@ if not _secret:
     _secret = os.urandom(32)
 app.secret_key = _secret
 app.config['SECRET_KEY'] = _secret
+
 bcrypt = Bcrypt(app)
 app.config['REMEMBER_COOKIE_DURATION'] = timedelta(days=30)
 
