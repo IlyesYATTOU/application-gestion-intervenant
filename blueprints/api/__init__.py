@@ -522,6 +522,22 @@ def list_competences():
     data = c.fetchall()
     return (jsonify(data), 200)
 
+@api.route('/ajout_nouvelle_competence', methods=['POST']) #ajout d'une nouvelle competence dans bdd
+def ajout_nouvelle_competence():
+    data = request.get_json()
+    Nomcompetence = data.get('Nomcompetence')
+
+    db = get_db()
+    c = db.cursor()
+    try:
+        c.execute("INSERT INTO Competences (Nom) VALUES (?)", (Nomcompetence,))
+        db.commit()
+        return ({'message': 'Nouvelle compétence ajoutée'}, 200)
+    except Exception as e:
+        db.rollback()
+        return ({'erreur bdd': str(e)}, 400)
+
+
 @api.route('/ajoutcompetence', methods=['POST'])  #ajout d'une competence a un intervenant
 def AjoutCompetenceIntervenant(): 
     data = request.get_json()
@@ -539,22 +555,6 @@ def AjoutCompetenceIntervenant():
         return ({'message': 'Compétence ajoutée'}, 200)
     else:
         return ({'erreur': 'Compétence non trouvée'}, 404)
-
-
-@api.route('/ajout_nouvelle_competence', methods=['POST']) #ajout d'une nouvelle competence dans bdd
-def ajout_nouvelle_competence():
-    data = request.get_json()
-    Nomcompetence = data.get('Nomcompetence')
-
-    db = get_db()
-    c = db.cursor()
-    try:
-        c.execute("INSERT INTO Competences (Nom) VALUES (?)", (Nomcompetence,))
-        db.commit()
-        return ({'message': 'Nouvelle compétence ajoutée'}, 200)
-    except Exception as e:
-        db.rollback()
-        return ({'erreur bdd': str(e)}, 400)
 
 
 @api.route('/delete_competence_intervenant', methods=['DELETE']) #suppression d'une competence a un intervenant
@@ -607,7 +607,90 @@ def modifcompetence():
     except Exception as e:
         db.rollback()
         return ({'erreur bdd': str(e)}, 400)
+
+
+"""Disponibilités intervenants"""
+
+@api.route('/edit_disponibilites/<int:IdDispo>', methods=['PUT'])
+def edit_dispo(IdDispo):
+
+    data = request.get_json()
+
+    if not data:
+        return ({'erreur': 'JSON requis'}, 400)
     
+    debut = data.get('debut')
+    fin = data.get('fin')
+
+    try:
+        db = get_db()
+        c = db.cursor()
+
+        c.execute(
+            """
+            UPDATE DisponibiliteIntervenant 
+            SET DateDebut = ?, DateFin = ?
+            WHERE IdDisponibilite = ?
+            """,
+            (debut, fin, int(IdDispo)),)
+        db.commit()
+        return ({'message': 'créneau modifié'}, 200)
+
+    except Exception as e:
+        db.rollback()
+        return ({'erreur bdd': str(e)}, 400)
+
+    
+@api.route('/get_disponibilites/<int:IdIntervenant>', methods=['GET'])
+def get_dispo(IdIntervenant):
+    db = get_db()
+    c = db.cursor()
+    c.execute("""
+        SELECT DateDebut, DateFin, IdDisponibilite
+        FROM DisponibiliteIntervenant
+        WHERE IdIntervenant = ?
+        ORDER BY DateDebut""", (IdIntervenant,))
+    disponibilites = c.fetchall()
+    return jsonify(disponibilites), 200
+
+
+@api.route('/add_disponibilites', methods=['POST'])
+def add_dispo():
+
+    data = request.get_json()
+    debut = data.get('debut')
+    fin = data.get('fin')
+    intervenant_id = data.get('intervenant_id')
+    
+    if not data:
+        return jsonify({'erreur': 'JSON requis'}), 400
+    
+    db = get_db()
+    c = db.cursor()
+    
+    c.execute("""
+        INSERT INTO DisponibiliteIntervenant (DateDebut, DateFin, IdIntervenant)
+        VALUES (?, ?, ?)
+    """, (debut, fin, intervenant_id))
+    db.commit()
+    
+    return jsonify({'message': 'créneau modifié'}), 201
+    
+
+@api.route('/supp_disponibilites/<int:IdDispo>', methods=['DELETE'])
+def supp_dispo(IdDispo):
+    db = get_db()
+    c = db.cursor()
+    c.execute("DELETE FROM DisponibiliteIntervenant WHERE IdDisponibilite = ?", (IdDispo,))
+    db.commit()
+    
+    if c.rowcount == 0:
+        return jsonify({'error': 'Disponibilité non trouvée'}), 404
+    
+    return jsonify({'message': 'Disponibilité supprimée'}), 200
+
+
+
 """profil utilisateur"""
 
 @api.route('/profil_user/modifier/<int:IdUtilisateur>', methods=['PUT'])
@@ -641,6 +724,10 @@ def ModifProfilUser(IdUtilisateur):
     except Exception as e:
         db.rollback()
         return ({'erreur bdd': str(e)}, 400)
+
+
+"----------------------------------------------------------"
+
 @api.route('/api/upload', methods=['POST'])
 def ApiUpload(file):
 

@@ -7,7 +7,7 @@ Profil Utilisateur
 {% block content %}
 
 
-<h1 class="text-4xl font-bold mb-6 text-white m-4">Profil Utilisateur de {{ current_user.prenom }} {{ current_user.nom }}</h1>
+<h1 class="text-4xl font-bold mb-6 text-white m-4">Profil Utilisateur de {{ current_user.nom }}</h1>
 
 <div class="m-4">
 <h2 class="text-3xl font-semibold mb-4 text-white">Informations personnelles</h2>
@@ -18,11 +18,21 @@ Profil Utilisateur
     <p class="text-xl text-white"><strong>Email :</strong> {{ current_user.email }}</p>
 </div>
 
-<div class="w-1/4 flex flex-col space-y-4">
-    <button onclick="openPopup('modifprofil')" class="text-center text-white bg-[#00040D] border-2 border-[#253da5] hover:bg-[#0a1128] py-2 px-4 font-bold rounded-lg mt-4 w-auto cursor-pointer">Modifier le profil</button>
+<div class="flex-col mt-6">   
+    <div class="flex-1 space-y-4">
+        <button onclick="openPopup('modifprofil')" class="text-center text-white bg-[#00040D] border-2 border-[#253da5] hover:bg-[#253da5] py-2 px-4 font-bold rounded-lg mt-4 w-auto cursor-pointer">Modifier le profil</button>
+    </div>
+
+    <div class="w-full space-y-4">
+        <a href="{{ url_for('profil.modif_mdp1') }}" class="cancel-link">
+            <button type="button" class="text-center text-white bg-[#00040D] border-2 border-[#253da5] hover:bg-[#253da5] py-2 px-4 font-bold rounded-lg mt-4 w-auto cursor-pointer">Modifier le mot de passe</button>
+        </a>
+    </div>
 </div>
 
 </div>
+
+
 
 <!-- Popup Modification profil-->
 <div id="modifprofil" class="popup-overlay hidden">
@@ -47,7 +57,7 @@ Profil Utilisateur
             <input type="email" placeholder="Entrer l'email" name="email" value="{{ current_user.email }}" required class="w-full border border-[#253da5] rounded px-3 py-2">
             </p>
             <br>
-            <button type="submit" class="text-white bg-[#253da5] hover:bg-[#67a2d8ff] px-4 py-2 rounded">Enregistrer</button>
+            <button type="submit" class="text-white bg-[#253da5] hover:bg-[#67a2d8ff] px-4 py-2 rounded w-full">Enregistrer</button>
         </form>
     </div>
 </div>

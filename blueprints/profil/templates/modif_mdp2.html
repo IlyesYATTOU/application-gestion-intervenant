@@ -1,0 +1,45 @@
+{% extends "index.html" %}
+
+{% block title%}
+Modifier le mot de passe
+{% endblock %}
+
+{% block content %}
+
+
+<div class="bg-[#00040D] border-2 border-[#253da5] shadow-xl/100 shadow-[#0a228e] flex flex-col gap-2 p-10 sm:items-center sm:py-10 rounded-lg w-[600px] mx-auto mt-8">
+
+  <h2 class="text-white text-3xl mb-6">Changement de mot de passe</h2>
+
+  
+  <form action="{{ url_for('profil.modif_mdp2') }}" method="POST" class="text-white w-full bg-[#00040D] rounded-b-lg space-y-6">
+
+  <p> 
+  <label for="nouveau_mdp"><b>Nouveau mot de passe</b></label>
+  <input type="password" placeholder="Entrer le mot de passe" name="nouveau_mdp" required class="w-full border border-[#253da5] rounded px-3 py-2">
+  
+</p>
+
+<p> 
+  <label for="confirmer_mdp"><b>Confirmer le nouveau mot de passe</b></label>
+  <input type="password" placeholder="Confirmer le mot de passe" name="confirmer_mdp" required class="w-full border border-[#253da5] rounded px-3 py-2">
+  </p>
+
+  <div class="space-y-4">
+
+    <p>
+    <button class="w-full bg-[#253da5] hover:bg-blue-900 text-white font-bold py-2 px-4 rounded" type="submit">Valider</button>
+    </p>
+
+    <p>
+      <a href="{{ url_for('profil.profil_user') }}" class="cancel-link">
+        <button type="button" class="cancelbtn bg-gray-200 hover:bg-gray-400 text-black font-bold py-2 px-4 rounded">Retour</button>
+      </a>
+    </p>
+
+  </div> 
+ 
+</form>
+
+{% endblock %}
+

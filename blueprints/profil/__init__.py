@@ -2,12 +2,16 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash
 from flask_login import login_required, current_user
 from blueprints.db import get_db
 import requests
+import sqlite3
+from blueprints.authentification import verif_mdp, hash_mdp
+import uuid
 
 
 profil = Blueprint('profil', __name__, template_folder='templates')
 
 
 """profil utilisateur"""
+
 @profil.route('/profil_user', methods=['GET'])
 @login_required
 def profil_user():
@@ -34,6 +38,60 @@ def utilisateur_edit():
 
     return redirect(url_for('profil.profil_user'))
 
+@profil.route('/modif_mdp1', methods=['GET', 'POST'])
+@login_required
+def modif_mdp1():
+    if request.method == 'POST':
+        ancien_mdp = request.form.get('ancien_mdp')
+
+        db = get_db()
+        db.row_factory = sqlite3.Row
+        cur=db.cursor()
+        res = cur.execute('SELECT * FROM Utilisateur WHERE IdAlt = ?', (current_user.get_id(),))
+        user = res.fetchone()
+
+        if user is None:
+            flash('Erreur: utilisateur non trouvé.', 'error')
+            return render_template('modif_mdp1.html')
+
+        if verif_mdp(user['MdpUtilisateur'], ancien_mdp):
+            return redirect(url_for('profil.modif_mdp2'))
+        else:
+            flash('Mauvais mot de passe.', 'error')
+    return render_template('modif_mdp1.html')
+
+@profil.route('/modif_mdp2', methods=['GET', 'POST'])
+@login_required
+def modif_mdp2():
+    if request.method == 'POST':
+        nouveau_mdp = request.form.get('nouveau_mdp')
+        confirmer_mdp = request.form.get('confirmer_mdp')
+
+        if nouveau_mdp != confirmer_mdp:
+            flash('Les mots de passe ne correspondent pas.', 'error')
+            return render_template('modif_mdp2.html')
+
+        hashed_mdp = hash_mdp(nouveau_mdp)
+        new_idalt= str(uuid.uuid4())
+        
+        db = get_db()
+        c = db.cursor()
+        c.execute(
+            """
+            UPDATE Utilisateur  
+            SET MdpUtilisateur = ?, IdAlt =?
+            WHERE IdUtilisateur = ?
+            """,
+            (hashed_mdp, new_idalt, current_user.id))
+
+        db.commit()
+
+        flash('Mot de passe mis à jour avec succès !', 'success')
+        return redirect(url_for('authentification.login'))
+
+    return render_template('modif_mdp2.html')
+
+
 
 
 """profil intervenant"""
@@ -43,9 +101,10 @@ def utilisateur_edit():
 def profil_intervenant():
     intervenant_id = request.args.get('id')
     competences = requests.get(url_for("api.getcompetences",id=intervenant_id, _external=True)).json()
+    disponibilite = requests.get(url_for("api.get_dispo",IdIntervenant=intervenant_id, _external=True)).json()
     listcompetences = requests.get(url_for("api.list_competences", _external=True)).json()
     data=requests.get(url_for("api.infoIntervenant", IdIntervenant=intervenant_id, _external=True)).json()
-    return render_template('profil_intervenant.html', competences=competences, listcompetences=listcompetences, data=data)
+    return render_template('profil_intervenant.html', competences=competences, listcompetences=listcompetences, data=data, disponibilite=disponibilite)
 
 
 @profil.route('/intervenant_edit', methods=['POST'])
@@ -74,7 +133,7 @@ def intervenant_edit():
 
     return redirect(url_for('profil.profil_intervenant', id=intervenant_id))
 
-
+"""competences"""
 @profil.route('/competences_ajout', methods=['POST'])
 @login_required
 def competences_ajout():
@@ -119,17 +178,19 @@ def competences_ajout():
 
     return redirect(url_for('profil.profil_intervenant', id=intervenant_id))
 
+
 @profil.route('/competences_supp', methods=['POST'])
 @login_required
 def competences_supp():
     intervenant_id = request.form.get('id')
-    idcompetence = request.form.get('competence_id')
+    IdCompetence = request.form.get('competence_id')
     competence = request.form.get('competence_name')
-    data = {
-    'IdIntervenant': intervenant_id,
-    'IdCompetence': idcompetence}
 
-    response = requests.delete(url_for('api.supp_competence', _external=True), json=data)
+    data = { 'IdIntervenant': intervenant_id,
+    'IdCompetence': IdCompetence
+    }
+
+    response = requests.delete(url_for('api.supp_competence', _external=True), json=data )
 
     if response.status_code == 200:
         flash(f'Compétence {competence} supprimée!', 'success')
@@ -137,6 +198,7 @@ def competences_supp():
         flash("Erreur lors de la suppression de la compétence.", 'error')
 
     return redirect(url_for('profil.profil_intervenant', id=intervenant_id))
+
 
 @profil.route('/competence_edit', methods=['POST'])
 @login_required
@@ -150,7 +212,7 @@ def competences_edit():
         'IdIntervenant': intervenant_id,
         'IdCompetence': idcompetence,
         'Note': note}
-    print(donnees)
+
     response = requests.put(url_for('api.modifcompetence', _external=True), json=donnees)
 
     if response.status_code == 200:
@@ -160,9 +222,66 @@ def competences_edit():
     else:
         flash(f'Erreur lors de la mise à jour de la compétence {competence}.', 'error')
         return redirect(url_for('profil.profil_intervenant', id=intervenant_id))
+   
 
-    
+"""disponibilites"""
+
+@profil.route('/dispo_ajout', methods=['POST'])
+@login_required
+def dispo_ajout(): 
+    intervenant_id = request.form.get('id') 
+    date_debut = request.form.get('debut')
+    date_fin = request.form.get('fin')
+
+    donnees = {
+        'intervenant_id': intervenant_id,
+        'debut': date_debut,
+        'fin': date_fin}
+
+    response = requests.post(url_for('api.add_dispo', _external=True), json=donnees)
+
+    if response.status_code == 201:
+        flash('Créneau ajouté!', 'success')
+    else:
+        flash("Erreur lors de l'ajout du créneau.", 'error')
+
+    return redirect(url_for('profil.profil_intervenant', id=intervenant_id))
+
+     
+@profil.route('/dispo_supp', methods=['POST'])
+@login_required
+def dispo_supp():
+    intervenant_id = request.form.get('id')
+    IdDispo = request.form.get('iddispo')
+
+    response = requests.delete(url_for('api.supp_dispo', IdDispo=IdDispo, _external=True))
+
+    if response.status_code == 200:
+        flash('Créneau supprimée!', 'success')
+    else:
+        flash("Erreur lors de la suppression du créneau.", 'error')
+
+    return redirect(url_for('profil.profil_intervenant', id=intervenant_id))
 
 
+@profil.route('/dispo_edit', methods=['POST'])
+@login_required
+def dispo_edit():
+    intervenant_id = request.form.get('id')
+    IdDispo = request.form.get('iddispo')
+    debut = request.form.get('debut')
+    fin = request.form.get('fin')
 
+    donnees = {
+        'debut': debut,
+        'fin': fin}
 
+    response = requests.put(url_for('api.edit_dispo',IdDispo=IdDispo, _external=True), json=donnees)
+
+    if response.status_code == 200:
+        flash('Créneau modifié !', 'success')
+        return redirect(url_for('profil.profil_intervenant', id=intervenant_id))      
+
+    else:
+        flash(f'Erreur lors de la mise à jour du créneau.', 'error')
+        return redirect(url_for('profil.profil_intervenant', id=intervenant_id))

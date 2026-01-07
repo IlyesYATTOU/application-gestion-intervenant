@@ -35,9 +35,9 @@ def init_login_manager(login_manager):
         cur=db.cursor()
         res = cur.execute('SELECT * FROM Utilisateur WHERE IdAlt = ?', (idalt,))
         user = res.fetchone()  
-        print(idalt)
+        cur.close()
         if user:
-            return User(user['IdUtilisateur'],user['NomUtilisateur'],user['PrenomUtilisateur'],user['EmailUtilisateur'], user['IdAlt'])
+            return User(user['IdUtilisateur'], user['NomUtilisateur'], user['PrenomUtilisateur'], user['EmailUtilisateur'], user['IdAlt'])
         return None
 
 
@@ -79,7 +79,12 @@ def login():
 
     return render_template('login.html')
 
+def verif_mdp(mdp_hash, mdp):
+    return authentification.bcrypt.check_password_hash(mdp_hash, mdp)
 
+def hash_mdp(mdp):
+    return authentification.bcrypt.generate_password_hash(mdp).decode('utf-8')
+    
 @authentification.route('/register', methods=['GET','POST'])
 
 def register():

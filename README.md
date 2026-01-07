@@ -107,3 +107,8 @@ https://etienner.github.io/application-crud-en-javascript/ => pareil que la lign
 https://docs.djangoproject.com/fr/6.0/ref/csrf/ => J'essaye d'apprendre comment securiser notre sites et api
 
 https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Event_bubbling => permet de comprendre comment faire des choses avec les parents de nos target
+
+Pour tester la classe TestApiRecuperationClients (par exemple) :
+python -m pytest ./blueprints/api/test_init.py::TestApiRecuperationClients -v
+
+https://youtu.be/EgpLj86ZHFQ?si=C0AfAJCq-yZ31-sY => m'a permis de comprendre comment simuler une base de données pour les pytest
