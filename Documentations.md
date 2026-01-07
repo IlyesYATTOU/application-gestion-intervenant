@@ -268,7 +268,7 @@ Après validation, la compétence est ajoutée à la base de données et appara�
 
 #### ii) Supprimer une compétence
 Pour supprimer une compétence, cliquez sur **"X"**.
-La compétence choisie sera alors retirée de la base de données et du tableau des compétences de l'intervenant.
+Une **pop-up** s'affiche pour confirmer la suppression ou non. Si oui, la compétence choisie sera alors retirée de la base de données et du tableau des compétences de l'intervenant.
 
 #### iii) Modifier une compétence
 Pour modifier une compétence, cliquez sur le bouton **"Modifier"**.
@@ -285,7 +285,7 @@ Après validation, la disponibilité est ajoutée à la base de données et appa
 
 #### v) Supprimer une disponibilité
 Pour supprimer une disponibilité, cliquez sur **"X"**.
-La disponibilité choisie sera alors retirée de la base de données et du tableau des disponibilités de l'intervenant.
+Après validation via une **pop-up**, la disponibilité choisie sera alors retirée de la base de données et du tableau des disponibilités de l'intervenant.
 
 #### vi) Modifier une disponibilité
 Pour modifier une disponibilité, cliquez sur le bouton **"Modifier"**.
@@ -297,7 +297,8 @@ Après validation, les modifications sont sauvegardées dans la base de données
 #### vii) Modifier les informations de l'intervenant
 Pour modifier les informations de l'intervenant, cliquez sur le bouton **"Modifier le profil"**.
 Les informations actuelles de l'intervenant s'affichent dans un formulaire. Vous pouvez alors modifier :
-- Nom de l'intervenant  
+- Nom de l'intervenant
+- Prenom de l'intervenant  
 - Email de l'intervenant 
 - Temps à consacrer (heures/semaine)
 - Période de disponibilité (date de début et date de fin)
@@ -311,7 +312,7 @@ Après validation, les modifications sont sauvegardées dans la base de données
 
 Lors de la connexion à l'application, l'utilisateur doit cliquer sur le bouton **"Connexion"** pour se connecter.
 
-Sur la page de connexion, l'utilisateur doit entrer son nom d'utilisateur et son mot de passe ou créer un nouveau compte s'il n'en possède pas encore.
+Sur la page de connexion, l'utilisateur doit entrer son email et son mot de passe ou créer un nouveau compte s'il n'en possède pas encore.
 
 Après une connexion réussie, l'utilisateur est redirigé vers la page d'accueil de l'application et **"Profil"**apparaît en haut à droite de la page, et **"Connexion"** est remplacé par **"Déconnexion"**.
 
@@ -330,3 +331,4 @@ En cliquant sur **"Profil"**, l'utilisateur accède à sa page personnelle où i
 - Tous les formulaires disposent de validations pour s'assurer que les champs obligatoires sont remplis.  
 - L'avancement d'un projet est calculé automatiquement et affiché en pourcentage. 
 - L'avancement se calcule par rapport au kanban (en comptant le nombre de jalons realise) 
+- Si l'utilisateur essaye d'accéder à une page protégée sans être connecté, il sera renvoyé à la page login.
