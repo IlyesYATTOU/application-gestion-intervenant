@@ -183,9 +183,14 @@ def competences_ajout():
 @login_required
 def competences_supp():
     intervenant_id = request.form.get('id')
-    IdDisponibilite = request.form.get('IdDispo')
+    IdCompetence = request.form.get('competence_id')
+    competence = request.form.get('competence_name')
 
-    response = requests.delete(url_for('api.supp_competence', IdDisponibilite=IdDisponibilite, _external=True))
+    data = { 'IdIntervenant': intervenant_id,
+    'IdCompetence': IdCompetence
+    }
+
+    response = requests.delete(url_for('api.supp_competence', _external=True), json=data )
 
     if response.status_code == 200:
         flash(f'Compétence {competence} supprimée!', 'success')

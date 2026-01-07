@@ -7,7 +7,7 @@ Profil Utilisateur
 {% block content %}
 
 
-<h1 class="text-4xl font-bold mb-6 text-white m-4">Profil Utilisateur de {{ current_user.prenom }} {{ current_user.nom }}</h1>
+<h1 class="text-4xl font-bold mb-6 text-white m-4">Profil Utilisateur de {{ current_user.nom }}</h1>
 
 <div class="m-4">
 <h2 class="text-3xl font-semibold mb-4 text-white">Informations personnelles</h2>
@@ -57,7 +57,7 @@ Profil Utilisateur
             <input type="email" placeholder="Entrer l'email" name="email" value="{{ current_user.email }}" required class="w-full border border-[#253da5] rounded px-3 py-2">
             </p>
             <br>
-            <button type="submit" class="text-white bg-[#253da5] hover:bg-[#67a2d8ff] px-4 py-2 rounded">Enregistrer</button>
+            <button type="submit" class="text-white bg-[#253da5] hover:bg-[#67a2d8ff] px-4 py-2 rounded w-full">Enregistrer</button>
         </form>
     </div>
 </div>
