@@ -92,12 +92,15 @@ Creation de projet
 <div id="supp" class="popup-overlay hidden">
     <div class="popup-content relative">
         <form method="POST" action="{{ url_for('profil.competences_supp') }}">
+        <button type="button" onclick="closePopup('supp')" class="cancelbtn absolute top-4 right-5 text-gray-400 text-4xl font-bold cursor-pointer">&times;</button>
             <input type="hidden" name="id" value="{{ request.args.get('id') }}">
             <input type="hidden" name="competence_id" id="supp_competence_id" value="">
             <input type="hidden" name="competence_name" id="supp_competence_name" value="">
-            <h2 class="text-white text-3xl mb-6">Êtes-vous sûr de vouloir supprimer la compétence <span id="supp_competence_name_display"></span> ?</h2>
-            <button type="submit" class="bg-green-400 hover:bg-green-600 text-black font-bold py-2 px-4 rounded">Confirmer</button>
-            <button onclick="closePopup('supp')" type="button" class="cancelbtn bg-gray-200 hover:bg-gray-400 text-black font-bold py-2 px-4 rounded">Annuler</button>
+            <h2 class="text-3xl font-bold mb-6 text-white">Êtes-vous sûr de vouloir supprimer la compétence <span id="supp_competence_name_display" class="text-red-800"></span> ?</h2>
+            <div class="flex gap-4 justify-center mt-4">
+            <button type="submit" class="bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition w-1/2">Confirmer</button>
+            <button onclick="closePopup('supp')" type="button" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg transition w-1/2">Annuler</button>
+            </div>
         </form>
     </div>
 </div>
@@ -107,11 +110,15 @@ Creation de projet
 <div id="supp_dispo" class="popup-overlay hidden">
     <div class="popup-content relative">
         <form method="POST" action="{{ url_for('profil.dispo_supp') }}">
+            <button type="button" onclick="closePopup('supp_dispo')" class="cancelbtn absolute top-4 right-5 text-gray-400 text-4xl font-bold cursor-pointer">&times;</button>
             <input type="hidden" name="iddispo" id="supp_IdDispo" value="">
             <input type="hidden" name="id" value="{{ request.args.get('id') }}">
-            <h2 class="text-white text-3xl mb-6">Êtes-vous sûr de vouloir supprimer le créneau de disponibilité de <span id="supp_debut_display"></span> à <span id="supp_fin_display"></span> ?</h2>
-            <button type="submit" class="bg-green-400 hover:bg-green-600 text-black font-bold py-2 px-4 rounded">Confirmer</button>
-            <button onclick="closePopup('supp_dispo')" type="button" class="cancelbtn bg-gray-200 hover:bg-gray-400 text-black font-bold py-2 px-4 rounded">Annuler</button>
+            <h2 class="text-3xl font-bold mb-6 text-white">Êtes-vous sûr de vouloir supprimer le créneau de disponibilité de 
+                <br> <span id="supp_debut_display" class="text-red-800"></span> à <span id="supp_fin_display" class="text-red-800"></span> ?</h2>
+            <div class="flex gap-4 justify-center mt-4">
+            <button type="submit" class="bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition w-1/2">Confirmer</button>
+            <button onclick="closePopup('supp_dispo')" type="button" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg transition w-1/2">Annuler</button>
+            </div>
         </form>
     </div>
 </div>
@@ -120,17 +127,20 @@ Creation de projet
 <div id="edit_comp" class="popup-overlay hidden">
     <div class="popup-content relative">
         <form method="POST" action="{{ url_for('profil.competences_edit') }}">
+        <button type="button" onclick="closePopup('edit_comp')" class="cancelbtn absolute top-4 right-5 text-gray-400 text-4xl font-bold cursor-pointer">&times;</button>
             <input type="hidden" name="id" value="{{ request.args.get('id') }}">
             <input type="hidden" name="competence_id" id="edit_competence_id" value="">
             <input type="hidden" name="competence" id="edit_competence_name" value="">
 
-            <div class="text-white text-center"> Modifier la note de <span id="edit_competence_name_display"></span>:</div>
+            <div class="text-3xl font-bold mb-6 text-white"> Modifier la note de <span class="text-red-800" id="edit_competence_name_display"></span>:</div>
             <input type="number" name="note" id="edit_note" value="" min="0" max="10" placeholder="Note (0-10)"  
                 class="w-1/3 px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
-
-            <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-800 text-white rounded-lg transition">Confirmer</button>
-            <button onclick="closePopup('edit_comp')" class="cancelbtn bg-gray-200 hover:bg-gray-400 text-black font-bold py-2 px-4 rounded">Annuler</button>
-        </form>
+            
+            <div class="flex gap-4 justify-center mt-4">
+            <button type="submit" class="bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition w-1/2">Confirmer</button>
+            <button onclick="closePopup('edit_comp')" type="button" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg transition w-1/2">Annuler</button>
+            </div>
+          </form>
     </div>
 </div>
 
@@ -138,17 +148,30 @@ Creation de projet
 <div id="edit_dispo" class="popup-overlay hidden">
     <div class="popup-content relative">
         <form method="POST" action="{{ url_for('profil.dispo_edit') }}">
+        <button type="button" onclick="closePopup('edit_dispo')" class="cancelbtn absolute top-4 right-5 text-gray-400 text-4xl font-bold cursor-pointer">&times;</button>
             <input type="hidden" name="iddispo" id="edit_iddispo" value="">
             <input type="hidden" name="debut1" id="edit_debut" value="">
             <input type="hidden" name="fin1" id="edit_fin" value="">
             <input type="hidden" name="id" value="{{ request.args.get('id') }}">
 
-            <div class="text-white text-center"> Modifier le créneau de <span id="edit_debut_display"></span> à <span id="edit_fin_display"></span>:</div>
-            <input type="date" name="debut" id="edit_debut_input" required class="px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white focus:outline-none focus:border-[#2e4394ff]">
-            <input type="date" name="fin" id="edit_fin_input" required class="px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white focus:outline-none focus:border-[#2e4394ff]">
-
-            <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-800 text-white rounded-lg transition">Confirmer</button>
-            <button onclick="closePopup('edit_dispo')" class="cancelbtn bg-gray-200 hover:bg-gray-400 text-black font-bold py-2 px-4 rounded">Annuler</button>
+            <div class="text-3xl font-bold mb-6 text-white"> Modifier le créneau de <br> <span class="text-red-800" id="edit_debut_display"></span> à <span class="text-red-800" id="edit_fin_display"></span>:</div>
+            
+            <div class="flex gap-10 justify-center">
+                <div>
+                <span class="text-white">De :</span>
+                <input type="date" name="debut" id="edit_debut_input" required class="px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white focus:outline-none focus:border-[#2e4394ff]">
+                </div>
+                <div>
+                <span class="text-white">À :</span>
+                <input type="date" name="fin" id="edit_fin_input" required class="px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white focus:outline-none focus:border-[#2e4394ff]">
+                </div>
+            </div>
+            
+            <div class="flex gap-4 justify-center mt-4">
+            <button type="submit" class="bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition w-1/2">Confirmer</button>
+            <button onclick="closePopup('edit_dispo')" type="button" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg transition w-1/2">Annuler</button>
+            </div>
+  
         </form>
     </div>
 </div>
@@ -157,8 +180,9 @@ Creation de projet
 <div id="ajoutcompetences" class="popup-overlay hidden">
     <div class="popup-content relative">
         <button onclick="closePopup('ajoutcompetences')" class="absolute top-4 right-5 text-gray-400 text-4xl font-bold text-gray-400 hover:text-[#253da5] transition-colors cursor-pointer bg-transparent border-none">&times;</button>
-        <h2 class="text-white text-3xl mb-6">Ajout de compétences</h2>
+        <h2 class="text-3xl font-bold mb-6 text-white">Ajout de compétences</h2>
         <form method="POST" action="{{ url_for('profil.competences_ajout') }}" class="text-white bg-[#00040D] rounded-b-lg space-y-6">
+        <button type="button" onclick="closePopup('ajoutcompetences')" class="cancelbtn absolute top-4 right-5 text-gray-400 text-4xl font-bold cursor-pointer">&times;</button>
             <input type="hidden" name="id" value="{{ request.args.get('id') }}">
         
             <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">Compétences :</label>
@@ -176,7 +200,7 @@ Creation de projet
                 </div>
             </div>
             
-            <button type="submit" class="mt-6 w-full bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition"> Confirmer </button>
+            <button type="submit" class="w-full bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition"> Confirmer </button>
             <!-- Votre compétence n'apparaît pas ? -->
             <div class="border-t border-[#253da5] pt-6">
                 <h2 class="text-lg font-semibold text-[#1d4c9c] mb-4">Votre compétence n'apparaît pas ? Créez-la :</h2>
@@ -199,16 +223,26 @@ Creation de projet
 <div id="add_dispo" class="popup-overlay hidden">
     <div class="popup-content relative">
         <button onclick="closePopup('add_dispo')" class="absolute top-4 right-5 text-gray-400 text-4xl font-bold text-gray-400 hover:text-[#253da5] transition-colors cursor-pointer bg-transparent border-none">&times;</button>
-        <h2 class="text-white text-3xl mb-6">Ajout d'un créneau de disponibilité</h2>
+        <h2 class="text-3xl font-bold mb-6 text-white">Ajout d'un créneau de disponibilité</h2>
         <form method="POST" action="{{ url_for('profil.dispo_ajout') }}" class="text-white bg-[#00040D] rounded-b-lg space-y-6">
             <input type="hidden" name="id" value="{{ request.args.get('id') }}">
 
-            <input type="date" name="debut" required class="px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white focus:outline-none focus:border-[#2e4394ff]">
-            <input type="date" name="fin" required class="px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white focus:outline-none focus:border-[#2e4394ff]">
+            <div class="flex gap-10 justify-center">
+                <div>
+                <span class="text-white">De :</span>
+                <input type="date" name="debut" required class="px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white focus:outline-none focus:border-[#2e4394ff]">
+                </div>
+                <div>
+                <span class="text-white">À :</span>
+                <input type="date" name="fin" required class="px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white focus:outline-none focus:border-[#2e4394ff]">
+                </div>
+            </div>
 
-            <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-800 text-white rounded-lg transition">Confirmer</button>
-            <button onclick="closePopup('add_dispo')" class="cancelbtn bg-gray-200 hover:bg-gray-400 text-black font-bold py-2 px-4 rounded">Annuler</button>
-
+            <div class="flex gap-4 justify-center mt-4">
+            <button type="submit" class="bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition w-1/2">Confirmer</button>
+            <button onclick="closePopup('add_dispo')" type="button" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg transition w-1/2">Annuler</button>
+            </div>
+  
         </div>
         </form>
     </div>
@@ -218,7 +252,7 @@ Creation de projet
 <div id="modifprofil" class="popup-overlay hidden">
     <div class="popup-content relative">
         <button onclick="closePopup('modifprofil')" class="absolute top-4 right-5 text-gray-400 text-4xl font-bold text-gray-400 hover:text-[#253da5] transition-colors cursor-pointer bg-transparent border-none">&times;</button>
-        <h2 class="text-white text-3xl mb-6">Modifier le profil</h2>
+        <h2 class="text-3xl font-bold mb-6 text-white"> Modifier le profil</h2>
 
         <form method="POST" action="{{ url_for('profil.intervenant_edit') }}" class="text-white bg-[#00040D] rounded-b-lg space-y-6">
             <input type="hidden" name="id" value="{{ request.args.get('id') }}">
@@ -248,7 +282,12 @@ Creation de projet
             <input type="url" placeholder="Lien Drive" name="lien" value="{{ data[4] }}" class="w-full border border-[#253da5] rounded px-3 py-2">
             </p>
             <br>
-            <button type="submit" class="text-white bg-[#253da5] hover:bg-[#67a2d8ff] px-4 py-2 rounded">Enregistrer</button>
+
+            <div class="flex gap-4 justify-center">
+            <button type="submit" class="bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition w-1/2">Enregistrer</button>
+            <button onclick="closePopup('modifprofil')" type="button" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg transition w-1/2">Annuler</button>
+            </div>
+
         </form>
     </div>
 </div>
