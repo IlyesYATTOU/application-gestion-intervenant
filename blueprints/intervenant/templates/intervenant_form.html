@@ -48,7 +48,7 @@
                                 class="flex-1 px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
                             <option value="">-- Sélectionner --</option>
                             {% for c in competences %}
-                                <option value="{{ c.IdCompetence }}">{{ c.nom }}</option>
+                                <option value="{{ c[0] }}">{{ c[1] }}</option>
                             {% endfor %}
                         </select>
                         <input type="number" name="niveau" min="0" max="10" placeholder="Niveau (0-10)" required 

@@ -451,9 +451,39 @@ def ApiRecuperationIntervenants():
         LEFT JOIN Competences AS comp ON ci.IdCompetence = comp.IdCompetence
     """)
     data = c.fetchall()
+    
+    c.close()
     return jsonify(data), 200
 
+@api.route('/Intervenants/get', methods=['GET'])
+def ApiGetIntervenants():
+    try:
+        db = get_db()
+        c = db.cursor()
+        c.execute("SELECT IdIntervenant, NomIntervenant FROM Intervenant")
+        intervenants = c.fetchall()
+        data = [{
+                'IdIntervenant': intervenant[0],
+                'NomIntervenant': intervenant[1]} 
+                for intervenant in intervenants]
+    except Exception as e:
+        return jsonify({'erreur base de donnees': str(e)}), 500
+    finally:
+        c.close()
+    return jsonify(data), 200
 
+@api.route('/Intervenant/delete/<int:IdIntervenant>', methods=['DELETE'])
+def ApiSuppressionIntervenant(IdIntervenant):
+    try:
+        db = get_db()
+        c = db.cursor()
+        c.execute("DELETE FROM Intervenant WHERE IdIntervenant = ?", (IdIntervenant,))
+        db.commit()
+        c.close()
+        return {'message': 'Intervenant supprimé'}, 200
+    except Exception as e:
+        db.rollback()
+        return {'erreur': str(e)}, 400
 
 """Profil intervenant"""
 
@@ -468,6 +498,7 @@ def infoIntervenant(IdIntervenant):
         WHERE IdIntervenant = ?
         """, (IdIntervenant,))
     data = c.fetchone()
+    c.close()
     return jsonify(data), 200
 
 @api.route('/historique_mission', methods=['GET'])
@@ -496,6 +527,7 @@ def getcompetences(id):
               WHERE IdIntervenant = ?
               """, (id,))
     data = c.fetchall()
+    c.close()
     return (jsonify(data), 200)
 
 
@@ -527,6 +559,7 @@ def ModifProfilIntervenant(IdIntervenant):
             (nom, prenom, email, temps, lien, int(IdIntervenant)),)
 
         db.commit()
+        c.close()
         return ({'message': 'Profil modifié'}, 200)
 
     except Exception as e:
@@ -542,6 +575,7 @@ def list_competences():
     c = db.cursor()
     c.execute("SELECT IdCompetence, Nom FROM Competences")
     data = c.fetchall()
+    c.close()
     return (jsonify(data), 200)
 
 @api.route('/ajoutcompetence', methods=['POST'])  #ajout d'une competence a un intervenant
@@ -558,6 +592,7 @@ def AjoutCompetenceIntervenant():
     if idcompetence:
         c.execute("INSERT INTO CompetencesIntervenant (IdIntervenant, IdCompetence, Note) VALUES (?, ?, ?)", (int(IdIntervenant), int(idcompetence), Note))
         db.commit()
+        c.close()
         return ({'message': 'Compétence ajoutée'}, 200)
     else:
         return ({'erreur': 'Compétence non trouvée'}, 404)
@@ -573,6 +608,7 @@ def ajout_nouvelle_competence():
     try:
         c.execute("INSERT INTO Competences (Nom) VALUES (?)", (Nomcompetence,))
         db.commit()
+        c.close()
         return ({'message': 'Nouvelle compétence ajoutée'}, 200)
     except Exception as e:
         db.rollback()
@@ -624,6 +660,7 @@ def modifcompetence():
             (Note, int(IdIntervenant), int(idCompetence)),)
 
         db.commit()
+        c.close()
         return ({'message': 'compétence modifiée'}, 200)
 
     except Exception as e:
@@ -658,11 +695,13 @@ def ModifProfilUser(IdUtilisateur):
             (nom, prenom, email, int(IdUtilisateur)),)
 
         db.commit()
+        c.close()
         return ({'message': 'Profil modifié'}, 200)
 
     except Exception as e:
         db.rollback()
         return ({'erreur bdd': str(e)}, 400)
+    
 @api.route('/api/upload', methods=['POST'])
 def ApiUpload(file):
 

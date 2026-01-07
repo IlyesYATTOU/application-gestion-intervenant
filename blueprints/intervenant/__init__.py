@@ -1,5 +1,10 @@
 from flask import Blueprint, render_template, url_for
 from flask import Flask, render_template, request, redirect, url_for, session, flash
+from flask_wtf import FlaskForm
+from wtforms import StringField, SelectField, DateField, SubmitField, SelectMultipleField
+from wtforms.validators import DataRequired, ValidationError
+import requests
+
 import sqlite3
 from blueprints.db import get_db
 
@@ -64,6 +69,7 @@ def intervenant_form():
     curseur = db.cursor()
     curseur.execute("SELECT IdCompetence, nom FROM Competences ORDER BY nom")
     competences = curseur.fetchall()
+    print(competences)
     # On trie les compétences par ordre alphabétique pour afficher proprement
     curseur.close()
 
@@ -159,3 +165,21 @@ def ajout_competence():
         'intervenant_form.html',
         competences=competences,
     )
+
+class DeleteIntervenantForm(FlaskForm):
+    IdIntervenant = SelectField("Intervenant à supprimer", choices=[], validators=[DataRequired()])
+    submit = SubmitField("Supprimer l'intervenant")
+
+@intervenant.route('/intervenant/supprimer', methods=['POST'])
+def SuppressionIntervenant():
+    form = DeleteIntervenantForm()
+    form.IdIntervenant.choices = [(str(intervenant[0]), intervenant[1]) for intervenant in requests.get(url_for("api.ApiRecuperationIntervenant", _external=True)).json()]
+    
+    if form.validate_on_submit():
+        IdIntervenantPy = int(form.IdIntervenant.data)
+        requests.delete(url_for("api.ApiSuppressionIntervenant", IdIntervenant=IdIntervenantPy, _external=True))
+        flash('Intervenant supprimé !', 'success')
+    else:
+        flash("Erreur lors de la suppression de l'intervenant", 'error')
+        
+    return redirect(url_for('intervenant.intervenants'))
