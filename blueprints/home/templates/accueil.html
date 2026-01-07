@@ -1,38 +1,92 @@
 
 {% extends "index.html" %}
 
-{% block title%}
-Accueil
+{% block title %}
+Accueil - TNS Project Management
 {% endblock %}
 
 {% block content %}
-    {% if current_user.is_authenticated %}
-        <p class="text-white text-2xl"> Bienvenue {{ current_user.prenom }} ! </p>
-    {% else %}
-        <p class="text-white text-2xl text-center"> Bienvenue invité !</p>
-    {% endif %}
+<div class="container mx-auto px-4 py-8">
+    <div class="text-center mb-12">
+        <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">
+            Bienvenue sur <span class="text-[#253da5]">TNS PROJECT MANAGEMENT</span>
+        </h1>
+        <p class="text-gray-400 text-lg max-w-2xl mx-auto">
+            Platforme de gestion des projets de Telecom Nancy Services. 
+        </p>
+    </div>
 
-<table class="w-[55%] mx-[1%] mt-[1%] bg-[#00040D] border-2 border-[#253da5] rounded-lg text-white">
-    <tr>
-        <th class="text-white mt-10 text-5xl text-center font-bold bg-[#00040D] ml-170 rounded-lg p-4 mr-160">Client</th>
-        <th class="text-white mt-10 text-5xl text-center font-bold bg-[#00040D] ml-170 rounded-lg p-4 mr-160">Projet</th>
-        <th class="text-white mt-10 text-5xl text-center font-bold bg-[#00040D] ml-170 rounded-lg p-4 mr-160">Avance</th>
-    </tr>
-    {% for elt in data %}
-    <tr class="border-1 border-[#253da5] hover:bg-[#101b4d]">
-        <td class="text-white text-2xl mt-10 text-center" > {{ elt[0] }}</td>
-        <td class="text-white text-2xl mt-10 text-center" > {{ elt[1] }}</td>
-        <td class="text-white text-2xl mt-10 text-center" > {{ elt[2] }}</td>
 
-    </tr>
-    {% endfor %}
+    <div class="mb-12">
+    <h2 class="text-4xl font-bold text-white mb-6 text-center">Outils :</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+        <a href="{{ url_for('projet.ListeProjets') }}" class="group block p-6 bg-[#00040D] border border-[#253da5] rounded-xl hover:bg-[#101b4d] transition-all duration-300 transform hover:-translate-y-1 shadow-lg shadow-[#253da5]/20">
+            <div class="flex items-center mb-4">
+                <h3 class="text-xl font-bold text-white group-hover:text-[#4d69ff]">Projets</h3>
+            </div>
+            <p class="text-gray-400 text-sm  text-center">Consultez et gérez les projets</p>
+        </a>
 
-    <a href="{{ url_for('projet.ListeProjets') }}"
-    class ="absolute top-40 left-[60%] text-white rounded-lg p-2 mx-2 font-bold border-3 border-[#253da5]">Gestion des projets</a> 
-    <a href="{{ url_for('matching.Matching') }}"
-    class ="absolute top-60 left-[60%] text-white rounded-lg p-2 mx-2 font-bold border-3 border-[#253da5]">Matching</a>
-    <a href="{{ url_for('projet.CreationDeProjet') }}"
-    class ="absolute top-80 left-[60%] text-white rounded-lg p-2 mx-2 font-bold border-3 border-[#253da5]">Dashboard</a>
 
+        <a href="{{ url_for('matching.Matching') }}" class="group block p-6 bg-[#00040D] border border-[#253da5] rounded-xl hover:bg-[#101b4d] transition-all duration-300 transform hover:-translate-y-1 shadow-lg shadow-[#253da5]/20">
+            <div class="flex items-center mb-4">
+                <h3 class="text-xl font-bold text-white group-hover:text-[#4d69ff]">Matching</h3>
+            </div>
+            <p class="text-gray-400 text-sm  text-center">Trouvez les intervenants qu'il faut pour la mission qui vous interesse.</p>
+        </a>
+
+
+        <a href="{{ url_for('client.GestionClients') }}" class="group block p-6 bg-[#00040D] border border-[#253da5] rounded-xl hover:bg-[#101b4d] transition-all duration-300 transform hover:-translate-y-1 shadow-lg shadow-[#253da5]/20">
+            <div class="flex items-center mb-4  ">
+                <h3 class="text-xl  text-center font-bold text-white group-hover:text-[#4d69ff]">Clients</h3>
+            </div>
+            <p class="text-gray-400 text-sm  text-center">Consultez et gerez les clients</p>
+        </a>
+
+        <a href="{{ url_for('mission.GestionMissions') }}" class="group block p-6 bg-[#00040D] border border-[#253da5] rounded-xl hover:bg-[#101b4d] transition-all duration-300 transform hover:-translate-y-1 shadow-lg shadow-[#253da5]/20">
+            <div class="flex items-center mb-4">
+                <h3 class="text-xl font-bold text-white group-hover:text-[#4d69ff]">Missions</h3>
+            </div>
+            <p class="text-gray-400 text-sm  text-center">Consultez et gérez les missions</p>
+        </a>
+    </div>
+
+    <br><br><br>
+
+    <div class="mb-12">
+        <h2 class="text-4xl font-bold text-white mb-6 text-center">Projets en cours</h2>
+        <div class="overflow-x-auto">
+            <table class="w-full bg-[#00040D] border-2 border-[#253da5] rounded-lg text-white border-separate border-spacing-0">
+                <thead>
+                    <tr class="p-4 text-center text-xl">
+                        <th class="p-4 text-center font-semibold border-b border-[#253da5]">Client</th>
+                        <th class="p-4 text-center font-semibold border-b border-[#253da5]">Projet</th>
+                        <th class="p-4 text-center font-semibold border-b border-[#253da5]">Avancement</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-[#1d2d6e]">
+                    {% if data %}
+                        {% for elt in data %}
+                        <tr class="hover:bg-[#101b4d] transition-colors duration-150">
+                            <td class="p-4 text-center text-white font-medium">{{ elt[0] }}</td>
+                            <td class="p-4 text-center text-gray-300">{{ elt[1] }}</td>
+                            <td class="p-4 text-center">
+                                <div class="flex items-center justify-center">
+                                    <span class="text-white mr-2">{{ elt[2] }}</span>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="3" class="p-8 text-center text-gray-500 italic">
+                                Aucun projet en cours pour le moment.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
 {% endblock %}
-</table>

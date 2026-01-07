@@ -1,0 +1,517 @@
+{% extends "index.html" %}
+
+{% block title %}Gestion des Clients{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/CreationDeProjet.css') }}">
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div id="flash-message" class="items-center fixed top-20 left-1/2 -translate-x-1/2 text-white bg-green-600 p-4 rounded-lg text-xl shadow-lg z-1000">
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+
+
+
+
+<h1 class="text-center text-5xl font-bold text-white mb-6 mt-10">Gestion des <span class="text-[#253da5] text-7xl font-bold">Clients</span></h1>
+
+<div class="flex flex-row w-[98%] ml-[1%] mr-[1%] mt-4 gap-4">
+    <div class="w-3/4">
+    <table id="Client" class="w-full bg-[#00040D] border-2 border-[#253da5] rounded-lg text-white border-separate border-spacing-0">
+        <thead>
+            <tr>
+                <th class="p-4 text-center text-xl">IdClient</th>
+                <th class="p-4 text-center text-xl">NomClient</th>
+                <th class="p-4 text-center text-xl">EmailClient</th>
+                <th class="p-4 text-center text-xl">SecteurClient</th>
+                <th class="p-4 text-center text-xl">Derniere Modification</th>
+            </tr>
+        </thead>
+    <tbody id="ClientTableBody">
+        <!-- c'est ici que le java script dois rendre les informations du tableau -->
+    </tbody>
+    </table>
+    </div>
+
+    <div class="w-1/4 flex flex-col space-y-4">
+        <button id="AjouterClient" class="mt-4 text-2xl text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-4 rounded-lg w-full">Ajouter Client</button>
+        <button id="SupprimerClient" class="mt-4 text-2xl text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-4 rounded-lg w-full">Supprimer Client</button>
+        <button id="ModifierClient" class="mt-4 text-2xl text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-4 rounded-lg w-full">Modifier Client</button>
+        <button id="HistoriqueClient" class="mt-4 text-2xl text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-4 rounded-lg w-full">Aller à l'historique des clients</button>
+
+
+        <div class="mt-8 bg-[#00040D] border-2 border-[#253da5] rounded-lg p-4 flex flex-col space-y-4">
+            <h1 class="text-white text-2xl">File upload</h1>
+            <form method="POST" action="{{ url_for('client.file_upload') }}" enctype="multipart/form-data" class="flex flex-col space-y-3">
+                <input class="text-white rounded-lg p-2 text-xl bg-[#253da5] hover:bg-[#67a2d8ff]" type="file" name="file" accept=".csv">
+                <input class="text-white rounded-lg p-2 text-xl bg-[#253da5] hover:bg-[#67a2d8ff] cursor-pointer" type="submit" value="Upload File">
+            </form>
+
+            <h1 class="text-white text-2xl mt-4">Download database</h1>
+            <a href="{{ url_for('client.file_import')}}" class="inline-block text-white rounded-lg p-2 text-xl bg-[#253da5] hover:bg-[#67a2d8ff] text-center">Download</a>     
+    </div>
+</div>
+
+<!-- Popup pour choisir le client-->
+ <div id="ChoisirClientPopupSupp" class='hidden popup-overlay'>
+    <div class="popup-content relative bg-[#00040D] border-2 border-[#253da5] rounded-lg p-6">
+        <h2 class="text-3xl font-bold mb-6 text-white">Choisir un client</h2>
+        <select id="ClientSelect" class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+            <!-- Ici on met les clients via JS -->
+        </select>
+        <div class="BoutonDansPopUp flex gap-3 pt-4">
+            <button id="ConfirmerChoixClient" class="bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition w-full">Confirmer</button>
+            <button id="AnnulerChoixClient" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg transition w-full">Annuler</button>
+        </div>
+    </div>
+ </div>
+
+<!-- Popup pour choisir le client-->
+ <div id="ChoisirClientPopupModif" class='hidden popup-overlay'>
+    <div class="popup-content relative bg-[#00040D] border-2 border-[#253da5] rounded-lg p-6">
+        <h2 class="text-3xl font-bold mb-6 text-white">Choisir un client</h2>
+        <select id="ClientSelectModif" class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+            <!-- Ici on met les clients via JS -->
+        </select>
+        <div class="BoutonDansPopUp flex gap-3 pt-4">
+            <button id="ConfirmerChoixClientModif" class="bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition w-full">Confirmer</button>
+            <button id="AnnulerChoixClientModif" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg transition w-full">Annuler</button>
+        </div>
+    </div>
+ </div>
+
+
+
+
+<!-- Popup pour voir l'historique d'un client-->
+ <div id="ChoisirClientPopupHistorique" class='hidden popup-overlay'>
+    <div class="popup-content relative bg-[#00040D] border-2 border-[#253da5] rounded-lg p-6">
+        <h2 class="text-3xl font-bold mb-6 text-white">Choisir un client</h2>
+        <select id="ClientSelectHistorique" class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+            <!-- Ici on met les clients via JS -->
+        </select>
+        <div class="BoutonDansPopUp flex gap-3 pt-4">
+            <button id="ConfirmerChoixClientHistorique" class="bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition w-full">Confirmer</button>
+            <button id="AnnulerChoixClientHistorique" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg transition w-full">Annuler</button>
+        </div>
+    </div>
+ </div>
+
+<!-- Code concernant le contenue des Pop UP-->
+
+<!-- Pop up Ajouter Client -->
+<div id="AjouterClientPopUp" class="hidden popup-overlay">
+    <div class="popup-content bg-[#00040D] border-2 border-[#253da5] rounded-lg p-6">
+        <h2 class="text-3xl font-bold mb-6 text-white text-center">Ajouter Client</h2>
+
+        <form id="AjouterClientForm" class="space-y-6">
+            <div>
+                <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">
+                    Nom du Client :
+                </label>
+                <input type="text" name="NomClient" required class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+            </div>
+            <div>
+                <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">
+                    Email du Client :
+                </label>
+                <input type="email" name="EmailClient" required class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+            </div>
+            <div>
+                <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">
+                    Secteur du Client :
+                </label>
+                <input type="text" name="SecteurClient" required class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+            </div>
+            <div class="BoutonDansPopUp flex gap-3 pt-4">
+                <button type="submit" class="bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition w-full">Ajouter</button>
+                <button type="button" id="CloseAjouterClientPopUp" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg transition w-full">Annuler</button>
+            </div>
+        </form>
+    </div>
+ </div>
+
+ <!-- Pop up Modifier Client -->
+    <div id="ModifierClientPopUp" class="hidden popup-overlay">
+    <div class="popup-content bg-[#00040D] border-2 border-[#253da5] rounded-lg p-6">
+        <h2 class="text-3xl font-bold mb-6 text-white">Modifier Client</h2>
+        <form id="modifierForm" class="space-y-6">
+            <input type="hidden" name="IdClient">
+
+            <div>
+                <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">
+                    Nom du Client:
+                </label>
+                <input type="text" name="NomClient" required class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+            </div>
+            <div>
+                <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">
+                    Email du Client:
+                </label>
+                <input type="email" name="EmailClient" required class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+            </div>
+            <div>
+                <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">
+                    Secteur du Client:
+                </label>
+                <input type="text" name="SecteurClient" required class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+            </div>
+            <div class="BoutonDansPopUp flex gap-3 pt-4">
+                <button type="submit" class="bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition w-full">Modifier</button>
+                <button type="button" id="CloseModifierClientPopUp" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg transition w-full">Annuler</button>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+
+
+
+{% endblock %}
+{% block script %}
+<script>
+document.addEventListener('DOMContentLoaded', () => { //DOMContentLoaded signifit que la page est integralement chargee
+//tableau initial    
+    const tableBody = document.getElementById('ClientTableBody'); //je recup le tableau (const est une variable qui ne changera pas)
+//Element pour ajouter
+    const form = document.getElementById('AjouterClientForm');
+
+    //Element pour supp
+    const SupprimerClient = document.getElementById('SupprimerClient');
+    const clientSelect = document.getElementById('ClientSelect');
+    const ChoisirClientPopupSupp = document.getElementById('ChoisirClientPopupSupp');
+    const confirmerChoixClientBtn = document.getElementById('ConfirmerChoixClient');
+    const annulerChoixClientBtn = document.getElementById('AnnulerChoixClient');
+
+
+    //elt pour modifier
+    const ModifierClient = document.getElementById('ModifierClient');
+    const clientSelectModif = document.getElementById('ClientSelectModif');
+    const ChoisirClientPopupModif = document.getElementById('ChoisirClientPopupModif');
+    const confirmerChoixClientBtnModif = document.getElementById('ConfirmerChoixClientModif');
+    const annulerChoixClientBtnModif = document.getElementById('AnnulerChoixClientModif');
+    const modifierPopup = document.getElementById('ModifierClientPopUp');
+    const modifierForm = document.getElementById('modifierForm');
+
+    //elt pour historique
+    const HistoriqueClient = document.getElementById('HistoriqueClient');
+    const clientSelectHistorique = document.getElementById('ClientSelectHistorique');
+    const ChoisirClientPopupHistorique = document.getElementById('ChoisirClientPopupHistorique');
+    const confirmerChoixClientBtnHistorique = document.getElementById('ConfirmerChoixClientHistorique');
+    const annulerChoixClientBtnHistorique = document.getElementById('AnnulerChoixClientHistorique');
+
+    async function RecupClients() {
+        try {
+            const reponse = await fetch('/api/client/get'); //fetch fait appel a l'api  await le goat nous permet de s'active quand il a la rep (permet de faire plus court)
+            if (!reponse.ok) {throw new Error('Erreur lors de la récupération des clients'); //si la reponse est pas ok on lance une erreur response.ok permet de dire si 200–299 donc si c'est un sucess d'apres les code html 
+            }
+            const clients = await reponse.json(); //on recupere les clients en json
+            tableBody.innerHTML = ''; // importer de vider si on veut reload avec des donnees mises a jour 
+            clients.forEach(client=> { //pour chaque client on cree une ligne
+                const tr = document.createElement('tr'); //creation d'une ligne
+                tr.className = "border border-[#253da5] hover:bg-[#101b4d] fade-in";
+                tr.innerHTML = `
+                    <td class="p-4 text-center">${client.IdClient}</td>
+                    <td class="p-4 text-center">${client.NomClient}</td>
+                    <td class="p-4 text-center">${client.EmailClient}</td>
+                    <td class="p-4 text-center">${client.SecteurClient}</td>
+                    <td class="p-4 text-center">${client.DerniereModification}</td>
+                `; //on ajoute les donnees du client dans la ligne
+                tableBody.appendChild(tr); //on ajoute la ligne au tableau
+            });
+
+        } catch (err) { // c'est l'equivalent du except en python
+            console.error(err); //ca renvoie l'erreur dans la console
+        }
+    }
+    // Gestion de la pop-up Ajouter Client
+    const popup = document.getElementById('AjouterClientPopUp');
+    const openBtn = document.getElementById('AjouterClient');
+    const closeBtn = document.getElementById('CloseAjouterClientPopUp');
+    const closeModifierBtn = document.getElementById('CloseModifierClientPopUp');
+
+    openBtn.addEventListener('click', () => {
+        popup.classList.add('active');
+        popup.classList.remove('hidden');
+    });
+
+    closeBtn.addEventListener('click', () => {
+        popup.classList.remove('active');
+        popup.classList.add('hidden');
+    });
+
+    closeModifierBtn.addEventListener('click', () => {
+        modifierPopup.classList.remove('active');
+        modifierPopup.classList.add('hidden');
+    });
+
+    form.addEventListener('submit', async (event) => {
+            event.preventDefault(); //empeche de recharger la page quand on click sur le form
+            const formData = new FormData(form); //on recupere les donnees du form mais en gardant les methods qui s'applique a la class form 
+
+            const data = {
+                NomClient: formData.get('NomClient'),
+                EmailClient: formData.get('EmailClient'),
+                SecteurClient: formData.get('SecteurClient') //,get recupere les donnees du form 
+            };
+
+            try {
+                const reponse = await fetch('/api/client/create', {
+                    method:'POST',
+                    headers: {
+                        'Content-Type': 'application/json' //on precise qu'on envoie du json 
+                    },
+                    body: JSON.stringify(data) //on envoie les donnees en json
+                });
+
+                if (!reponse.ok) {
+                    throw new Error('Erreur lors de la creation du client');
+                }
+
+                form.reset(); //on reset le form
+                popup.classList.add('hidden'); //on ferme la pop up
+                RecupClients(); //on recharge le tableau
+            } catch (err) {
+                console.error(err); //on affiche l'erreur dans la console
+                alert(`Erreur lors de la création du client ${err.message}`); //on affiche l'erreur 
+            }
+    });
+    SupprimerClient.addEventListener('click', async (event) => {
+        try {
+            const reponse = await fetch('/api/client/get');
+            const clients = await reponse.json();
+            clientSelect.innerHTML = '';
+            clients.forEach(client => {
+                const option = document.createElement('option');
+                option.value = client.IdClient; // valeur l'id 
+                option.textContent = client.NomClient; // le text est le nom
+                clientSelect.appendChild(option);
+            });
+            ChoisirClientPopupSupp.classList.add('active');
+            ChoisirClientPopupSupp.classList.remove('hidden');
+        } catch (err) {
+            console.error(err);
+            alert('Erreur lors de la récupération des clients pour la suppression');
+        }
+    })
+    annulerChoixClientBtn.addEventListener('click', () => {
+        ChoisirClientPopupSupp.classList.remove('active');
+        ChoisirClientPopupSupp.classList.add('hidden');
+    });
+
+    confirmerChoixClientBtn.addEventListener('click', async (event) => {
+        const clientId = clientSelect.value;
+        event.preventDefault();
+        try {
+            const reponse = await fetch(`/api/client/delete/${clientId}`, {
+                method: 'DELETE'
+            });
+            if (!reponse.ok) {
+                throw new Error('Erreur lors de la suppression du client');
+            }
+            ChoisirClientPopupSupp.classList.remove('active');
+            ChoisirClientPopupSupp.classList.add('hidden');
+            RecupClients();
+
+        } catch (err) {
+            console.error(err);
+            alert(`Erreur lors de la suppression du client: ${err.message}`);
+        }
+    });
+    //on fait maintenant pour modifier 
+
+    ModifierClient.addEventListener('click', async (event) => {
+        try {
+            const reponse = await fetch('/api/client/get');
+            const clients = await reponse.json();
+            clientSelectModif.innerHTML = '';
+            clients.forEach(client => {
+                const option = document.createElement('option');
+                option.value = client.IdClient; // valeur l'id 
+                option.textContent = client.NomClient; // le text est le nom
+                clientSelectModif.appendChild(option);
+            });
+            ChoisirClientPopupModif.classList.add('active');
+            ChoisirClientPopupModif.classList.remove('hidden');
+        } catch (err) {
+            console.error(err);
+            alert('Erreur lors de la récupération des clients pour la modification');
+        }
+    });
+    annulerChoixClientBtnModif.addEventListener('click', () => {
+        ChoisirClientPopupModif.classList.remove('active');
+        ChoisirClientPopupModif.classList.add('hidden');
+    });
+    confirmerChoixClientBtnModif.addEventListener('click', async (event) => {
+        const clientId = clientSelectModif.value;
+        event.preventDefault();
+        try {
+            const reponse = await fetch(`/api/client/get/${clientId}`, {
+                method: 'GET' //c'est par default get mais bon 
+            });
+            const client = await reponse.json();
+            modifierForm.IdClient.value = client.IdClient;
+            modifierForm.NomClient.value = client.NomClient;
+            modifierForm.EmailClient.value = client.EmailClient;
+            modifierForm.SecteurClient.value = client.SecteurClient;
+
+            ChoisirClientPopupModif.classList.remove('active');
+            ChoisirClientPopupModif.classList.add('hidden');
+            modifierPopup.classList.add('active');
+            modifierPopup.classList.remove('hidden');
+        } catch (err) {
+            console.error(err);
+            alert(`Erreur lors de la récupération des informations du client: ${err.message}`);
+        }
+    });
+
+    modifierForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const formData = new FormData(modifierForm);
+        const clientId = formData.get('IdClient');
+        const data = {
+            NomClient: formData.get('NomClient'),
+            EmailClient: formData.get('EmailClient'),
+            SecteurClient: formData.get('SecteurClient')
+        };
+        try {
+            console.log("Données envoyées :", data);
+            const reponse = await fetch(`/api/client/modifier/${clientId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            });
+            if (!reponse.ok) {
+                throw new Error('Erreur lors de la modification du client');
+            }
+            modifierPopup.classList.remove('active');
+            modifierPopup.classList.add('hidden');
+            RecupClients();
+
+        } catch (err) {
+            console.error(err);
+            alert(`Erreur lors de la modification du client: ${err.message}`);
+        }
+    });
+
+
+
+    // Gestion pour l'historique du client
+    HistoriqueClient.addEventListener('click', async (event) => {
+        try {
+            const reponse = await fetch('/api/client/get');
+            const clients = await reponse.json();
+            clientSelectHistorique.innerHTML = '';
+            clients.forEach(client => {
+                const option = document.createElement('option');
+                option.value = client.IdClient;
+                option.textContent = client.NomClient;
+                clientSelectHistorique.appendChild(option);
+            });
+            ChoisirClientPopupHistorique.classList.add('active');
+            ChoisirClientPopupHistorique.classList.remove('hidden');
+        } catch (err) {
+            console.error(err);
+            alert('Erreur lors de la récupération des clients');
+        }
+    });
+
+    annulerChoixClientBtnHistorique.addEventListener('click', () => {
+        ChoisirClientPopupHistorique.classList.remove('active');
+        ChoisirClientPopupHistorique.classList.add('hidden');
+    });
+
+    confirmerChoixClientBtnHistorique.addEventListener('click', async (event) => {
+        const clientId = clientSelectHistorique.value;
+        event.preventDefault();
+        try {
+            window.location.href = `/HistoriqueClient/${clientId}`;
+        } catch (err) {
+            console.error(err);
+            alert(`Erreur: ${err.message}`);
+        }
+    });
+
+
+
+    // Appel de la fonction pour charger le tableau au démarrage
+    RecupClients();
+    // Fermeture en cliquant sur le fond de la popup
+    document.querySelectorAll('.popup-overlay').forEach(overlay => {
+        overlay.addEventListener('click', (event) => {
+            if (event.target === overlay) {
+                overlay.classList.remove('active');
+                overlay.classList.add('hidden');
+            }
+        });
+    });
+
+});
+</script>
+
+
+<style>
+        .popup-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        opacity: 0;
+        background-color: rgba(0, 0, 0, 0.9);
+        align-items: center;
+        justify-content: center;
+        z-index: 50;
+    }
+    .popup-overlay.active {
+        display: flex;
+        opacity: 1;
+    }
+    .popup-content {
+        background-color: #00040D;
+        border-radius: 12px;
+        width: 30%;
+        height: auto;
+        box-shadow: 0 20px 60px #0a228e;
+        border: 2px solid #253da5;
+        text-align: center;
+        padding: 2%;
+        z-index: 51;
+        overflow-y: auto;
+        max-height: 90vh;
+        max-width: 900px;
+        width: 80%;
+        opacity: 0;
+        transition: opacity(1) 0.3s ease-in-out
+    }
+    .popup-overlay.active .popup-content {
+        opacity: 1;
+    }
+    .fade-in {
+    animation: fadeIn 0.5s ease forwards;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+</style>
+
+{% endblock %}

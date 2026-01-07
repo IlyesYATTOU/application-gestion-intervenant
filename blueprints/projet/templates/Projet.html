@@ -16,6 +16,7 @@ Creation de projet
   {% endif %}
 {% endwith %}
 
+<h1 class="text-center text-5xl font-bold text-white mb-6 mt-10">Gestion des <span class="text-[#253da5] text-7xl font-bold">projets</span></h1>
 
 <div class="flex w-full mt-4 gap-4">
     <!-- Tableau -->
@@ -176,6 +177,7 @@ Creation de projet
 
 
 
+
 <script>
     function openPopup(id) {
         document.getElementById(id).classList.add('active');
@@ -191,7 +193,6 @@ Creation de projet
         const IdProjet = select.value;
         window.location.href = `/projet/modifier/${IdProjet}`;
     }
-
     {% if PopUpCible %}
     openPopup('{{ PopUpCible }}');
     {% endif %}

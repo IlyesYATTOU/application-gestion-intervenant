@@ -1,12 +1,11 @@
-from flask import Blueprint, render_template, url_for
+from flask import Blueprint, render_template, url_for, redirect
 import requests
 
 home = Blueprint('home', __name__, template_folder='templates')
 
 @home.route('/')
 def home_():
-    return render_template('accueil.html')
-
+    return redirect(url_for('home.accueil'))
 
 
 @home.route('/accueil', methods=['GET'])
