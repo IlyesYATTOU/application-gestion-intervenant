@@ -111,6 +111,7 @@ Un intervenant ou un groupe d’intervenants est **automatiquement disqualifié*
 - Plus le groupe est grand, plus le malus est important.
 
 
+---
 
 ## 5. Gestion des clients
 
@@ -305,11 +306,28 @@ Les informations actuelles de l'intervenant s'affichent dans un formulaire. Vous
 - Compétences de l'intervenant
 Après validation, les modifications sont sauvegardées dans la base de données et la page est mise à jour.
 
+---
 
+## 7. Gestion du profil
+
+Lors de la connexion à l'application, l'utilisateur doit cliquer sur le bouton **"Connexion"** pour se connecter.
+
+Sur la page de connexion, l'utilisateur doit entrer son nom d'utilisateur et son mot de passe ou créer un nouveau compte s'il n'en possède pas encore.
+
+Après une connexion réussie, l'utilisateur est redirigé vers la page d'accueil de l'application et **"Profil"**apparaît en haut à droite de la page, et **"Connexion"** est remplacé par **"Déconnexion"**.
+
+En cliquant sur **"Déconnexion"**, l'utilisateur est déconnecté de l'application et redirigé vers la page de connexion.
+
+En cliquant sur **"Profil"**, l'utilisateur accède à sa page personnelle où il peut voir et modifier :
+- Son nom d'utilisateur
+- Son prénom
+- Son adresse e-mail
+- Son mot de passe
+
+--- 
 
 ## 217. Notes supplémentaires
 
 - Tous les formulaires disposent de validations pour s'assurer que les champs obligatoires sont remplis.  
 - L'avancement d'un projet est calculé automatiquement et affiché en pourcentage. 
 - L'avancement se calcule par rapport au kanban (en comptant le nombre de jalons realise) 
-
