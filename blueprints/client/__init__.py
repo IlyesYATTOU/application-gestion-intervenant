@@ -141,14 +141,11 @@ def soumettre_modification_interaction(IdInteraction):
         WHERE IdInteraction = ?
     """, (date_interaction, description, type_interaction, IdInteraction))
     
-    db.commit()
-    db.close()
-    
     # Récupérer l'IdClient pour rediriger vers l'historique du client
-    db = get_db()
-    curseur = db.cursor()
     curseur.execute("SELECT IdClient FROM Interactions WHERE IdInteraction = ?", (IdInteraction,))
     IdClient = curseur.fetchone()[0]
+    
+    db.commit()
     db.close()
     
     return redirect(url_for('client.historique_client', IdClient=IdClient))
