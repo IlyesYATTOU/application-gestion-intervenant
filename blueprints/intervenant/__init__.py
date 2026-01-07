@@ -6,7 +6,7 @@ import sqlite3
 intervenant = Blueprint('intervenant', __name__, template_folder='templates')
 
 def get_db():
-    db = sqlite3.connect('static/database/BDD_PP2I.db')
+    db = sqlite3.connect('instance/BDD_PP2I.db')
     db.row_factory = sqlite3.Row
     return db
 
@@ -72,10 +72,7 @@ def intervenant_form():
     # On trie les compétences par ordre alphabétique pour afficher proprement
     db.close()
 
-    return render_template(
-        'intervenant_form.html',
-        competences=competences
-    )
+    return render_template('intervenant_form.html',competences=competences)
 
 @intervenant.route('/intervenants')
 def intervenants():
