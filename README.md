@@ -47,6 +47,12 @@ pip install -r requirement.txt
 
 ## Lancement de l’application
 
+Placez vous a la racine du projet puis executez 
+```bash
+EXPORT FLASK_APP=app.py 
+flask run
+```
+
 Une fois demarre:
 
 * Ouvrez votre navigateur a l'adresse fournie par FLASK dans la console *(ctrl+click gauche)* et accédez à l'application
@@ -68,7 +74,10 @@ Après connexion, vous pourrez utiliser l’ensemble des fonctionnalités propos
 
 
 
-Sources : https://hackersandslackers.com/your-first-flask-application/ => Pour apprendre un grands nombre de generalite sur notre application (en particulier pour les formulaires)
+### Sources : 
+
+
+https://hackersandslackers.com/your-first-flask-application/ => Pour apprendre un grands nombre de generalite sur notre application (en particulier pour les formulaires)
 
 
 https://youtu.be/uiV5PpBuZLI?si=lVu_InDFL-J6CHgT => Pour faire des modales sans utiliser js 
