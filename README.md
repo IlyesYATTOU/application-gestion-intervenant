@@ -1,4 +1,69 @@
+# Projet SCEP
 
+## Présentation
+
+Bienvenue sur le projet de la SCEP. Veuillez suivre le tutoriel suivant pour utiliser notre application
+
+---
+
+## Prérequis
+
+* Python 3 installé sur votre machine
+* `pip` disponible
+
+---
+
+## Installation et configuration
+
+### Cloner le projet
+
+Assurez-vous d’avoir récupéré le dépôt du projet sur votre machine.
+
+### Créer le fichier `.env`
+
+À la racine du projet, créez un fichier nommé `.env` et ajoutez-y la variable suivante :
+
+```
+SECRET_TOKEN='A_CONFIGURER'
+```
+
+### Créer et activer un environnement virtuel
+
+Effectuez les commandes suivantes pour obtenir l'environnement de l'application
+```bash
+python3 -m venv venv
+source venv/bin/activate
+```
+
+### Installer les dépendances
+
+Installez les modules avec :
+
+```bash
+pip install -r requirement.txt
+```
+
+---
+
+## Lancement de l’application
+
+Une fois demarre:
+
+* Ouvrez votre navigateur a l'adresse fournie par FLASK dans la console *(ctrl+click gauche)* et accédez à l'application
+* Connectez-vous pour pouvoir accéder aux fonctionnalités de l’application
+
+---
+
+## Utilisation
+
+Après connexion, vous pourrez utiliser l’ensemble des fonctionnalités proposées par l’application SCEP.
+
+---
+
+## Remarques
+
+* Assurez-vous que l’environnement virtuel est bien activé avant de lancer l’application.
+* Vérifiez que le fichier `.env` est correctement configuré.
 
 
 
