@@ -256,7 +256,6 @@ Sur la page personnelle, plusieurs actions sont possibles via des boutons :
 - Ajouter une disponibilité
 - Supprimer une disponibilité
 - Modifier une disponibilité
-- Retour à la page des intervenants
 - Modifier les informations de l'intervenant
 
 #### i) Ajouter une compétence
