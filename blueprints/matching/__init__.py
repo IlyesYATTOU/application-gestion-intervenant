@@ -43,24 +43,6 @@ def RecupereJson(ChatResponse):
 @matching.route('/MatchingResultats/<int:IdMission>')
 def MatchingResultats(IdMission):
     InfoMission = requests.get(url_for("MissionApi.ApiRecuperationInfoSurMission", IdMission=IdMission, _external=True)).json()
-    IaResponse = requests.post(url_for("ia.ia_chat", IdMission=IdMission, _external=True))
-    
-    SynonymesCompetences = None
-    try:
-        response_json = IaResponse.json()
-        if isinstance(response_json, dict) and 'choices' in response_json:
-             content = response_json['choices'][0]['message']['content']
-             SynonymesCompetences = RecupereJson(content)
-        elif isinstance(response_json, dict) and 'error' in response_json:
-             print(f"IA Error: {response_json['error']}")
-        else:
-             # Fallback if structure is different or direct JSON
-             SynonymesCompetences = RecupereJson(IaResponse.text)
-    except Exception as e:
-        print(f"Erreur du parsing avec l'IA: {e}")
-
-    if SynonymesCompetences is None:
-        SynonymesCompetences = {}
     
     #initialisation des raisons pour les echecs
     RaisonEchec = {
@@ -140,10 +122,28 @@ def MatchingResultats(IdMission):
             else:
                 RaisonEchec['Deadline trop proche']+=1
         
-
+    if IntervenantsPossibles == []:
+        return render_template('MatchingResultats.html', results=[], mission=DataMission, raison=RaisonEchec, total_groupes_testes=0)
     #Je dois exclure les tuples ou il y a un intervenant qui pourrait le faire seul, la meme logique peut s'appliquer au groupe de 2 qui sont apte a realiser la mission mais qui peuvent donc le faire avec nimporte quel groupe de 3
 
+    IaResponse = requests.post(url_for("ia.ia_chat", IdMission=IdMission, _external=True))
+    
+    SynonymesCompetences = None
+    try:
+        response_json = IaResponse.json()
+        if isinstance(response_json, dict) and 'choices' in response_json:
+             content = response_json['choices'][0]['message']['content']
+             SynonymesCompetences = RecupereJson(content)
+        elif isinstance(response_json, dict) and 'error' in response_json:
+             print(f"IA Error: {response_json['error']}")
+        else:
+             # Fallback if structure is different or direct JSON
+             SynonymesCompetences = RecupereJson(IaResponse.text)
+    except Exception as e:
+        print(f"Erreur du parsing avec l'IA: {e}")
 
+    if SynonymesCompetences is None:
+        SynonymesCompetences = {}
     #On a un probleme de flexibilite donc peut etre vaudrait utiliser l'ia ici ? 
     Selectionne = []
     for IdIntervenantTuple in IntervenantsPossibles:

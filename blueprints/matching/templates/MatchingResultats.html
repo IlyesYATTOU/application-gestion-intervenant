@@ -27,15 +27,34 @@
                 Membres du groupe
             </h4>
 
-            <ul class="list-disc list-inside text-white mb-4 text-lg space-y-1">
             {% for membre in Groupe %}
-                <li>
+
+            <div class="bg-[#00040D] rounded-lg p-2 mb-2 border-2 border-blue-900/50">
+                <p class="text-lg text-white font-bold">
                     {{ membre.NomIntervenant }} {{ membre.PrenomIntervenant }}
-                </li>
+                </p>
+                <p class="text-gray-300 text-sm">
+                    Disponibilité : {{ membre.DisponibiliteParSemaine }} heures/semaines
+                </p>
+                <h6 class="mt-2 text-blue-300 font-semibold text-sm">Competences:</h6>
+                <ul class="text-white text-sm space-y-1">
+                    {% for comp, niveau in membre.Competences.items() %}
+                        <li class=" flex">
+                            <span class="font-bold text-white">{{ comp }}</span> </span class="space-y-1 text-blue-300 font-bold"> {{ niveau }}/10</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
             {% endfor %}
+        </div>
+        <div class ="bg-[#14215E] rounded-b-2xl p-4 border-t-2 border-blue-900/50">
+            <h4 class="text-xl uppercase tracking-wide text-blue-300 font-semibold mb-2">
+                Détails des compétences requises
+            </h4>
+            <ul class="list-disc list-inside text-white mb-4 text-lg space-y-1">
             </ul>
             <h4 class="text-xl uppercase tracking-wide text-blue-300 font-semibold">
-                Compétences requises
+                Compétences requises et notes obtenues :
             </h4>
 
             <ul class="list-disc list-inside text-white text-lg space-y-1">
