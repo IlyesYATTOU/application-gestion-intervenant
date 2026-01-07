@@ -578,21 +578,6 @@ def list_competences():
     c.close()
     return (jsonify(data), 200)
 
-@api.route('/ajout_nouvelle_competence', methods=['POST']) #ajout d'une nouvelle competence dans bdd
-def ajout_nouvelle_competence():
-    data = request.get_json()
-    Nomcompetence = data.get('Nomcompetence')
-
-    db = get_db()
-    c = db.cursor()
-    try:
-        c.execute("INSERT INTO Competences (Nom) VALUES (?)", (Nomcompetence,))
-        db.commit()
-        return ({'message': 'Nouvelle compétence ajoutée'}, 200)
-    except Exception as e:
-        db.rollback()
-        return ({'erreur bdd': str(e)}, 400)
-
 
 @api.route('/ajoutcompetence', methods=['POST'])  #ajout d'une competence a un intervenant
 def AjoutCompetenceIntervenant(): 
