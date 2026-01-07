@@ -35,6 +35,7 @@ def init_login_manager(login_manager):
         cur=db.cursor()
         res = cur.execute('SELECT * FROM Utilisateur WHERE IdAlt = ?', (idalt,))
         user = res.fetchone()  
+        cur.close()
         if user:
             return User(user['IdUtilisateur'], user['NomUtilisateur'], user['PrenomUtilisateur'], user['EmailUtilisateur'], user['IdAlt'])
         return None
