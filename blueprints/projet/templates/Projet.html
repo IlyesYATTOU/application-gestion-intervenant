@@ -35,7 +35,7 @@ Creation de projet
             </thead>
             <tbody>
                 {% for elt in ListeProjet %}
-                <tr class="border border-[#253da5] hover:bg-[#101b4d]">
+                <tr class="border border-[#253da5] hover:bg-[#101b4d]" onclick="window.location='{{ url_for('kanban.KanbanProjet', id_projet=elt[0]) }}'">
                     <td class="p-4 text-center">{{ elt[0] }}</td>
                     <td class="p-4 text-center">{{ elt[1] }}</td>
                     <td class="p-4 text-center">{% if elt[2]==0 %}En cours{% else %}Terminé{% endif %}</td>
