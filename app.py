@@ -74,7 +74,6 @@ from blueprints.authentification import init_login_manager
 init_login_manager(login_manager)
 
 
-
 @app.teardown_appcontext
 def close_connection(exception): 
     db = getattr(g, '_database', None)

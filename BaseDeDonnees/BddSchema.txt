@@ -6,6 +6,7 @@ CREATE TABLE Client (
     "DateDeCreation" DATETIME DEFAULT CURRENT_TIMESTAMP,
     DerniereModification DATETIME DEFAULT CURRENT_TIMESTAMP
 );
+
 CREATE TABLE Utilisateur (
     IdUtilisateur INTEGER PRIMARY KEY AUTOINCREMENT,
     NomUtilisateur TEXT NOT NULL,
@@ -48,13 +49,14 @@ CREATE TABLE Mission (
     TitreMission TEXT NOT NULL,
     DescriptionMission TEXT,
     ChargeHoraire INTEGER DEFAULT 0,
-    Deadline DATE DEFAULT '2099-12-31',
+    Deadline DATE DEFAULT '3000-12-31',
     IdClient INTEGER NOT NULL,
     DriveMission TEXT,
     "DateDeCreation" DATETIME DEFAULT CURRENT_TIMESTAMP,
     DerniereModification DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (IdClient) REFERENCES Client(IdClient)
+    FOREIGN KEY (IdClient) REFERENCES Client(IdClient) ON DELETE CASCADE
 );
+
 CREATE TABLE CompetencesIntervenant (
     IdIntervenant INTEGER NOT NULL,
     IdCompetence INTEGER NOT NULL,
@@ -62,9 +64,10 @@ CREATE TABLE CompetencesIntervenant (
     "DateDeCreation" DATETIME DEFAULT CURRENT_TIMESTAMP,
     DerniereModification DATETIME DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (IdIntervenant, IdCompetence),
-    FOREIGN KEY (IdIntervenant) REFERENCES Intervenant(IdIntervenant),
+    FOREIGN KEY (IdIntervenant) REFERENCES Intervenant(IdIntervenant) ON DELETE CASCADE,
     FOREIGN KEY (IdCompetence) REFERENCES Competences(IdCompetence)
 );
+
 CREATE TABLE CompetencesRequises (
     IdMission INTEGER NOT NULL,
     IdCompetence INTEGER NOT NULL,
@@ -72,7 +75,7 @@ CREATE TABLE CompetencesRequises (
     "DateDeCreation" DATETIME DEFAULT CURRENT_TIMESTAMP,
     DerniereModification DATETIME DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (IdMission, IdCompetence),
-    FOREIGN KEY (IdMission) REFERENCES Mission(IdMission),
+    FOREIGN KEY (IdMission) REFERENCES Mission(IdMission) ON DELETE CASCADE,
     FOREIGN KEY (IdCompetence) REFERENCES Competences(IdCompetence)
 );
 CREATE TABLE Intervention (
@@ -82,8 +85,8 @@ CREATE TABLE Intervention (
     Role TEXT,
     "DateDeCreation" DATETIME DEFAULT CURRENT_TIMESTAMP,
     DerniereModification DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (IdProjet) REFERENCES Projet(IdProjet),
-    FOREIGN KEY (IdIntervenant) REFERENCES Intervenant(IdIntervenant)
+    FOREIGN KEY (IdProjet) REFERENCES Projet(IdProjet) ON DELETE CASCADE,
+    FOREIGN KEY (IdIntervenant) REFERENCES Intervenant(IdIntervenant) ON DELETE CASCADE
 );
 CREATE TABLE DisponibiliteIntervenant (
     IdDisponibilite INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -92,7 +95,7 @@ CREATE TABLE DisponibiliteIntervenant (
     DateFin DATE NOT NULL,
     "DateDeCreation" DATETIME DEFAULT CURRENT_TIMESTAMP,
     DerniereModification DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (IdIntervenant) REFERENCES Intervenant(IdIntervenant)
+    FOREIGN KEY (IdIntervenant) REFERENCES Intervenant(IdIntervenant) ON DELETE CASCADE
 );
 CREATE TABLE ContactClient (
     IdContact INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -101,9 +104,9 @@ CREATE TABLE ContactClient (
     ContenuContact TEXT NOT NULL,
     "DateDeCreation" DATETIME DEFAULT CURRENT_TIMESTAMP,
     DerniereModification DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (IdClient) REFERENCES Client(IdClient)
+    FOREIGN KEY (IdClient) REFERENCES Client(IdClient) ON DELETE CASCADE
 );
-CREATE TABLE IF NOT EXISTS "Interactions" (
+CREATE TABLE Interactions (
     IdInteraction INTEGER PRIMARY KEY AUTOINCREMENT,
     IdClient INTEGER NOT NULL,
     DateInteraction DATETIME,
@@ -119,5 +122,5 @@ CREATE TABLE Kanban (
                 StatusJalons REAL,
                 DatePrevue DATE,
                 IdProjet INTEGER,
-                FOREIGN KEY(IdProjet) REFERENCES Projet(IdProjet)
+                FOREIGN KEY(IdProjet) REFERENCES Projet(IdProjet) ON DELETE CASCADE
             );

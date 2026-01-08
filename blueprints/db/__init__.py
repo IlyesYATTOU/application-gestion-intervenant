@@ -9,4 +9,5 @@ def get_db():
     dbase = getattr(g, '_database', None)
     if dbase is None:
         dbase = g._database = sqlite3.connect(DATABASE)
+        dbase.execute('PRAGMA foreign_keys = ON')
     return dbase
