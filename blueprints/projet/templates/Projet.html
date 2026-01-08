@@ -6,16 +6,6 @@ Creation de projet
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/CreationDeProjet.css') }}">
 
-{% with messages = get_flashed_messages(with_categories=true) %}
-  {% if messages %}
-    {% for category, message in messages %}
-      <div id="flash-message" class="items-center fixed top-20 left-1/2 -translate-x-1/2 text-white bg-green-600 p-4 rounded-lg text-xl shadow-lg z-1000">
-        {{ message }}
-      </div>
-    {% endfor %}
-  {% endif %}
-{% endwith %}
-
 <h1 class="text-center text-5xl font-bold text-white mb-6 mt-10">Gestion des <span class="text-[#253da5] text-7xl font-bold">projets</span></h1>
 
 <div class="flex w-full mt-4 gap-4">

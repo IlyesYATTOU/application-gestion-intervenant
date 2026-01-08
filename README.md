@@ -112,3 +112,5 @@ Pour tester la classe TestApiRecuperationClients (par exemple) :
 python -m pytest ./blueprints/api/test_init.py::TestApiRecuperationClients -v
 
 https://youtu.be/EgpLj86ZHFQ?si=C0AfAJCq-yZ31-sY => m'a permis de comprendre comment simuler une base de données pour les pytest
+
+https://www.w3resource.com/sqlite/sqlite-triggers.php => trigger sql pour faire automatiquement des taches
