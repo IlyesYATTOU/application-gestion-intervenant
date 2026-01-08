@@ -31,7 +31,6 @@ def CreationDeMission():
     clients = requests.get(url_for("api.ApiRecuperationClients", _external=True)).json()
     # value = IdClient (string), label = NomClient
     form.Client.choices = [(str(client[0]), client[1]) for client in clients]
-    
     if form.validate_on_submit():
        donnees = {
            'Titre': form.Titre.data,

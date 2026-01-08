@@ -19,8 +19,7 @@ class ProjetForm(FlaskForm):
     start_date = DateField('Date de début', format='%Y-%m-%d', validators=[DataRequired()])
     IdClient = SelectField("Client", validators=[DataRequired()])
     IdIntervenant = SelectMultipleField(
-        "Intervenant", 
-        validators=[at_least_one], 
+        "Intervenant",  
         widget=ListWidget(prefix_label=False), 
         option_widget=CheckboxInput()
     )
@@ -54,20 +53,33 @@ def CreationDeProjet():
     form = ProjetForm()
     form.IdClient.choices = [(str(client[0]), client[1]) for client in requests.get(url_for("api.ApiRecuperationClients", _external=True)).json()]
     form.IdIntervenant.choices = [
-        (str(i[0]), i[1]+' '+i[2])
+        (str(i[0]), str(i[1])+' '+str(i[2]))
         for i in requests.get(url_for("api.ApiRecuperationListeIntervenants", _external=True)).json()
     ]
-
+    print(form.IdIntervenant.choices)
     if form.validate_on_submit():
-       donnees = { 'nom': form.nomP.data, 
-                  'status' : int(form.Status.data), 
-                  'start_date': form.start_date.data.strftime('%Y-%m-%d'), 
-                  'client_id': int(form.IdClient.data),
-                  'intervenants': form.IdIntervenant.data
-                  }
+        if form.IdIntervenant.data:
+            donnees = { 'nom': form.nomP.data, 
+                        'status' : int(form.Status.data), 
+                        'start_date': form.start_date.data.strftime('%Y-%m-%d'), 
+                        'client_id': int(form.IdClient.data),
+                        'intervenants': form.IdIntervenant.data
+                        }
+            
 
-       requests.post(url_for("api.ApiCreationProjet", _external=True), json = donnees)
-       flash('Projet créé !', 'success')
+            requests.post(url_for("api.ApiCreationProjet", _external=True), json = donnees)
+            flash('Projet créé !', 'success')
+        else:
+            donnees = { 'nom': form.nomP.data, 
+                        'status' : int(form.Status.data), 
+                        'start_date': form.start_date.data.strftime('%Y-%m-%d'), 
+                        'client_id': int(form.IdClient.data),
+                        'intervenants': None
+                        }
+            
+
+            requests.post(url_for("api.ApiCreationProjet", _external=True), json = donnees)
+            flash('Projet créé !', 'success')
     else:
         flash('Erreur lors de la création du projet', 'error')
         
@@ -115,7 +127,7 @@ def ModificationProjet(IdProjet):
     Modifierform = ModifierForm()
     Modifierform.IdClient.choices = [(str(client[0]), client[1]) for client in requests.get(url_for("api.ApiRecuperationClients", _external=True)).json()]
     Modifierform.IdIntervenant.choices = [
-        (str(i[0]), i[1]+' '+i[2])
+        (str(i[0]), str(i[1])+' '+str(i[2]))
         for i in requests.get(url_for("api.ApiRecuperationListeIntervenants", _external=True)).json()
     ]
     
@@ -144,7 +156,7 @@ def ModificationProjet(IdProjet):
     form = ProjetForm()
     form.IdClient.choices = [(str(client[0]), client[1]) for client in requests.get(url_for("api.ApiRecuperationClients", _external=True)).json()]
     form.IdIntervenant.choices = [
-        (str(i[0]), i[1]+' '+i[2])
+        (str(i[0]), str(i[1])+' '+str(i[2]))
         for i in requests.get(url_for("api.ApiRecuperationListeIntervenants", _external=True)).json()
     ]
 

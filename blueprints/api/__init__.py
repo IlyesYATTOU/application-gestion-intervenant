@@ -113,9 +113,9 @@ def ApiRecuperationInfoProjetDetails(IdProjet):
         """,
         (IdProjet,),
     )
-    c.close()
+    
     intervenants = [row[0] for row in c.fetchall()]
-
+    c.close()
     data = [projet[0], projet[1], projet[2], projet[3], projet[4], intervenants]
     return jsonify(data), 200
 
@@ -896,7 +896,7 @@ def ApiInsertCSVMission(file):
 def ApiExportMission():
     db = get_db()
     c = db.cursor()
-    c.execute('''SELECT M.TitreMission, M.DescriptionMission, M.ChargeHoraire, M.Deadline, M.DateDeCreation, C.NomClient, M.DriveMission 
+    c.execute('''SELECT M.TitreMission, M.DescriptionMission, M.ChargeHoraire, M.Deadline, DATE(M.DateDeCreation) || CHAR(10) || TIME(M.DateDeCreation) AS DateDeCreation, C.NomClient, M.DriveMission 
               FROM Mission AS M LEFT JOIN Client AS C ON M.IdClient=C.IdClient''')
     rows = c.fetchall()
     with open('mission.csv','w',newline='', encoding="utf-8-sig") as f:
