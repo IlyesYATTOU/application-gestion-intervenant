@@ -70,6 +70,7 @@ Après connexion, vous pourrez utiliser l’ensemble des fonctionnalités propos
 
 * Assurez-vous que l’environnement virtuel est bien activé avant de lancer l’application.
 * Vérifiez que le fichier `.env` est correctement configuré.
+* La base de donnees est presente dans un dossier instance a la racine du projet qui n'est pas public (pour securiser les donnees). Cependant, toutes les informations (shema, tables, relations) sont documentees dans le dossier BaseDeDonnees.
 
 
 

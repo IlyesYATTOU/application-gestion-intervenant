@@ -18,8 +18,9 @@ EmailClient => Chaine de caractere contenant l'email du client
 SecteurClient => Chaine de caractere contenant le secteur d'activité du client
 DateDeCreation => Date et heure de creation de l'enregistrement
 DerniereModification => Date et heure de la derniere modification de l'enregistrement
-
 ```
+
+
 ### Utilisateur
 | Champ | Type | Contraintes | Description |
 |-------|------|-------------|------------|
@@ -71,7 +72,7 @@ DerniereModification => Date et heure de la derniere modification de l'enregistr
 | TitreMission | TEXT | NOT NULL | Titre de la mission |
 | DescriptionMission | TEXT | NOT NULL | Description détaillée |
 | ChargeHoraire | INTEGER | DEFAULT 0 | Charge horaire prévue |
-| Deadline | DATE | DEFAULT '3000-12-31' | Date limite |
+| Deadline | DATE | DEFAULT '3000-12-31' | Date limite sous le format YYYY-MM-DD (IMPERATIF) |
 | IdClient | INTEGER | FK → Client(IdClient) | Client concerné |
 | DriveMission | TEXT | | Lien vers fichiers |
 | DateDeCreation | DATETIME | DEFAULT CURRENT_TIMESTAMP | Date de création |
