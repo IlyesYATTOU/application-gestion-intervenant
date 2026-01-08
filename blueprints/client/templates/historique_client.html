@@ -5,81 +5,81 @@
 Historique Client 
 
 {% endblock %}
-
-{% block content %}
-<div class="w-full mx-auto mt-6 px-4">
-    <div class="bg-[#00040D] border-2 border-[#253da5] rounded-lg p-6 mb-8 text-white">
-        <h1 class="text-5xl font-bold mb-4">Historique des interactions</h1>
-        
-        {% if client %}
-            <div class="mb-6">
-                    <div class="grid grid-cols-3 gap-4 mb-6 text-lg">
-                        <div>
-                            <p class="text-gray-400">Nom du client:</p>
-                            <p class="font-semibold">{{ client[1] }}</p>
-                        </div>
-                        <div>
-                            <p class="text-gray-400">Email:</p>
-                            <p class="font-semibold">{{ client[2] }}</p>
-                        </div>
-                        <div>
-                            <p class="text-gray-400">Secteur:</p>
-                            <p class="font-semibold">{{ client[3] }}</p>
+{% if current_user.is_authenticated %}
+    {% block content %}
+    <div class="w-full mx-auto mt-6 px-4">
+        <div class="bg-[#00040D] border-2 border-[#253da5] rounded-lg p-6 mb-8 text-white">
+            <h1 class="text-5xl font-bold mb-4">Historique des interactions</h1>
+            
+            {% if client %}
+                <div class="mb-6">
+                        <div class="grid grid-cols-3 gap-4 mb-6 text-lg">
+                            <div>
+                                <p class="text-gray-400">Nom du client:</p>
+                                <p class="font-semibold">{{ client[1] }}</p>
+                            </div>
+                            <div>
+                                <p class="text-gray-400">Email:</p>
+                                <p class="font-semibold">{{ client[2] }}</p>
+                            </div>
+                            <div>
+                                <p class="text-gray-400">Secteur:</p>
+                                <p class="font-semibold">{{ client[3] }}</p>
+                            </div>
                         </div>
                     </div>
-                </div>
-        {% else %}
-            <p class="text-red-500">Aucun client trouvé</p>
-        {% endif %}
+            {% else %}
+                <p class="text-red-500">Aucun client trouvé</p>
+            {% endif %}
 
-        <!-- Tableau d'historique des interactions -->
-        <div class="mt-8">
-            <h3 class="text-2xl font-bold mb-4">Historique des Interactions</h3>
-            <div class="overflow-x-auto">
-                <table class="w-full border-collapse">
-                    <thead>
-                        <tr class="bg-[#253da5]">
-                            <th class="border border-gray-600 px-4 py-2 text-left">Description du message</th>
-                            <th class="border border-gray-600 px-4 py-2 text-left">Type d'interaction</th>
-                            <th class="border border-gray-600 px-4 py-2 text-left">Date d'envoi du message</th>
-                            <th class="border border-gray-600 px-4 py-2 text-left">Dernière modification</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% if interactions %}
-                            {% for interaction in interactions %}
-                                <tr class="hover:bg-gray-900 transition" onclick ="window.location='{{ url_for('client.modification_interaction', IdInteraction=interaction[5]) }}'">
-                                    <td class="border border-gray-600 px-4 py-2">{{ interaction[3] }}</td>
-                                    <td class="border border-gray-600 px-4 py-2">{{ interaction[4] }}</td>
-                                    <td class="border border-gray-600 px-4 py-2">{{ interaction[0] }}</td>
-                                    <td class="border border-gray-600 px-4 py-2 max-w-xs truncate">{{ interaction[2] }}</td>
-                                </tr>
-                            {% endfor %}
-                        {% else %}
-                            <tr>
-                                <td colspan="5" class="border border-gray-600 px-4 py-2 text-center text-gray-400">Aucune interaction enregistrée</td>
+            <!-- Tableau d'historique des interactions -->
+            <div class="mt-8">
+                <h3 class="text-2xl font-bold mb-4">Historique des Interactions</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full border-collapse">
+                        <thead>
+                            <tr class="bg-[#253da5]">
+                                <th class="border border-gray-600 px-4 py-2 text-left">Description du message</th>
+                                <th class="border border-gray-600 px-4 py-2 text-left">Type d'interaction</th>
+                                <th class="border border-gray-600 px-4 py-2 text-left">Date d'envoi du message</th>
+                                <th class="border border-gray-600 px-4 py-2 text-left">Dernière modification</th>
                             </tr>
-                        {% endif %}
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            {% if interactions %}
+                                {% for interaction in interactions %}
+                                    <tr class="hover:bg-gray-900 transition" onclick ="window.location='{{ url_for('client.modification_interaction', IdInteraction=interaction[5]) }}'">
+                                        <td class="border border-gray-600 px-4 py-2">{{ interaction[3] }}</td>
+                                        <td class="border border-gray-600 px-4 py-2">{{ interaction[4] }}</td>
+                                        <td class="border border-gray-600 px-4 py-2">{{ interaction[0] }}</td>
+                                        <td class="border border-gray-600 px-4 py-2 max-w-xs truncate">{{ interaction[2] }}</td>
+                                    </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="5" class="border border-gray-600 px-4 py-2 text-center text-gray-400">Aucune interaction enregistrée</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
             </div>
-        </div>
 
-        <!-- Bouton de retour -->
-        </div>
-        
-        <div class="mt-6 flex gap-3">
-            <a href="{{url_for('client.ajout_interaction', IdClient=client[0])}}" class="inline-block bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-lg transition">
-                Ajouter une interaction
-            </a>
-            <a href="{{ url_for('client.GestionClients') }}" class="inline-block bg-[#253da5] hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg transition">
-                Retour à la liste des clients
-            </a>
-            <a href="{{ url_for('client.suppression_interaction', IdClient=client[0]) }}" class="inline-block bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-6 rounded-lg transition">
-                Supprimer une interaction
-            </a>
-            <a href="/accueil" class="inline-block bg-gray-600 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg transition ml-4">
-                Retour à l'accueil
-            </a>
-        </div>
-{% endblock %}
+            <!-- Bouton de retour -->
+            </div>
+            <div class="mt-6 flex gap-3">
+                <a href="{{url_for('client.ajout_interaction', IdClient=client[0])}}" class="inline-block bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-lg transition">
+                    Ajouter une interaction
+                </a>
+                <a href="{{ url_for('client.GestionClients') }}" class="inline-block bg-[#253da5] hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg transition">
+                    Retour à la liste des clients
+                </a>
+                <a href="{{ url_for('client.suppression_interaction', IdClient=client[0]) }}" class="inline-block bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-6 rounded-lg transition">
+                    Supprimer une interaction
+                </a>
+                <a href="/accueil" class="inline-block bg-gray-600 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg transition ml-4">
+                    Retour à l'accueil
+                </a>
+            </div>
+    {% endblock %}
+{%endif%}

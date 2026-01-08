@@ -8,6 +8,8 @@ from blueprints.db import get_db
 import datetime
 from itertools import combinations
 import json
+from flask_login import login_required, current_user
+
 
 matching = Blueprint('matching', __name__, template_folder='templates')
 
@@ -19,6 +21,7 @@ class MatchingForm(FlaskForm):
 
 
 @matching.route('/matching', methods=['GET','POST'])
+@login_required
 def Matching():
     form = MatchingForm()
     missions = requests.get(url_for("MissionApi.ApiRecuperationListeMission", _external=True)).json()
@@ -41,6 +44,7 @@ def RecupereJson(ChatResponse):
 
 
 @matching.route('/MatchingResultats/<int:IdMission>')
+@login_required
 def MatchingResultats(IdMission):
     InfoMission = requests.get(url_for("MissionApi.ApiRecuperationInfoSurMission", IdMission=IdMission, _external=True)).json()
     

@@ -4,9 +4,10 @@ from flask_wtf import FlaskForm
 from wtforms import StringField, SelectField, DateField, SubmitField, SelectMultipleField
 from wtforms.validators import DataRequired, ValidationError
 import requests
-
 import sqlite3
 from blueprints.db import get_db
+from flask_login import login_required, current_user
+
 
 intervenant = Blueprint('intervenant', __name__, template_folder='templates')
 
@@ -64,6 +65,7 @@ def ajout_intervenant(nom, email): # En vrai c'est self-explanatory
     curseur.close() 
 
 @intervenant.route('/intervenant_form')
+@login_required
 def intervenant_form():
     db = get_db()
     curseur = db.cursor()
@@ -76,6 +78,7 @@ def intervenant_form():
     return render_template('intervenant_form.html',competences=competences)
 
 @intervenant.route('/intervenants')
+@login_required
 def intervenants():
     db = get_db()
     db.row_factory=sqlite3.Row
@@ -109,6 +112,7 @@ def intervenants():
 
 
 @intervenant.route('/submit_intervenant', methods=['POST'])
+@login_required
 def submit_intervenant():
     nom = request.form.get('nom')
     email = request.form.get('email')
@@ -136,10 +140,11 @@ def submit_intervenant():
 
     db.commit()
     curseur.close() # On oublie pas de fermer la db
-    return redirect(url_for('home.accueil'))
+    return redirect(url_for('intervenant.intervenants'))
 
     
 @intervenant.route('/ajout_competence', methods=['POST'])
+@login_required
 def ajout_competence():
     nom_competence = request.form.get('new_competence')
     nom = request.form.get('nom')
@@ -168,6 +173,7 @@ class DeleteIntervenantForm(FlaskForm):
     submit = SubmitField("Supprimer l'intervenant")
 
 @intervenant.route('/intervenant/supprimer', methods=['POST'])
+@login_required
 def SuppressionIntervenant():
     form = DeleteIntervenantForm()
     form.IdIntervenant.choices = [(str(intervenant[0]), intervenant[1]) for intervenant in requests.get(url_for("api.ApiRecuperationIntervenant", _external=True)).json()]

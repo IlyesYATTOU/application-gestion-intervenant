@@ -1,189 +1,190 @@
 {% extends "index.html" %}
 
 {% block title %}Créer un nouveau intervenant{% endblock %}
+{% if current_user.is_authenticated %}
+    {% block content %}
 
-{% block content %}
 
+    <style>
+    /* Rend l'icône calendrier blanche */
+    input[type="date"] {
+        color-scheme: dark;
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator {
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='%23ffffff'%3E%3Cpath d='M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H5V10h14v8zm0-10H5V6h14v2z'/%3E%3C/svg%3E") center/16px 16px no-repeat;
+        color: transparent;
+        opacity: 1;
+        filter: none;
+    }
+    </style>
 
-<style>
-/* Rend l'icône calendrier blanche */
-input[type="date"] {
-    color-scheme: dark;
-}
-input[type="date"]::-webkit-calendar-picker-indicator {
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='%23ffffff'%3E%3Cpath d='M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H5V10h14v8zm0-10H5V6h14v2z'/%3E%3C/svg%3E") center/16px 16px no-repeat;
-    color: transparent;
-    opacity: 1;
-    filter: none;
-}
-</style>
-
-<div class="flex justify-center mt-6 px-4">
-    <div class="overflow-y-auto py-6">
-        <div class="w-full mx-auto max-w-2xl">
-            <div class="bg-[#00040D] border-2 border-[#253da5] rounded-lg p-6">
-                <h1 class="text-5xl font-bold mb-6 text-white">Formulaire de création d'intervenant</h1>
-        
-        <form action="{{ url_for('intervenant.submit_intervenant') }}" method="post" class="space-y-6">
+    <div class="flex justify-center mt-6 px-4">
+        <div class="overflow-y-auto py-6">
+            <div class="w-full mx-auto max-w-2xl">
+                <div class="bg-[#00040D] border-2 border-[#253da5] rounded-lg p-6">
+                    <h1 class="text-5xl font-bold mb-6 text-white">Formulaire de création d'intervenant</h1>
             
-            <!-- Nom de l'intervenant -->
-            <div>
-                <label for="nom" class="block text-lg font-semibold text-[#1d4c9c] mb-2">Nom de l'intervenant :</label>
-                <input type="text" id="nom" name="nom" placeholder="Jean Dupont" value="{{ nom }}" required
-                       class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
-            </div>
-
-            <!-- Email -->
-            <div>
-                <label for="email" class="block text-lg font-semibold text-[#1d4c9c] mb-2">Email :</label>
-                <input type="email" id="email" name="email" placeholder="jean.dupont@email.com" value="{{ email }}" required
-                       class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
-            </div>
-
-            <!-- Disponibilité (par semaine)-->
-            <div>
-                <label for="disponibilite" class="block text-lg font-semibold text-[#1d4c9c] mb-2">Disponibilité (heures par semaine) :</label>
-                <input type="number" id="disponibilite" name="disponibilite" min="0" placeholder="Ex : 40" required
-                       class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
-            </div>
-
-            <!-- Périodes de disponibilité -->
-            <div>
-                <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">Périodes de disponibilité :</label>
-                <div id="periodes-container" class="space-y-3">
-                    <div class="periode-item flex gap-3 items-center">
-                        <span class="text-white">Du</span>
-                        <input type="date" name="date_debut" required class="px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white focus:outline-none focus:border-[#2e4394ff]">
-                        <span class="text-white">au</span>
-                        <input type="date" name="date_fin" required class="px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white focus:outline-none focus:border-[#2e4394ff]">
-                        <button type="button" onclick="removePeriode(this)" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition">&#x2716;</button>
-                    </div>
-                </div>
-                <button type="button" onclick="addPeriode()" class="mt-3 px-4 py-2 bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white rounded-lg transition font-semibold">
-                    &#x271A; Ajouter une période
-                </button>
-            </div>
-
-            <!-- Lien drive -->
-            <div>
-                <label for="lien_drive" class="block text-lg font-semibold text-[#1d4c9c] mb-2">Lien Drive :</label>
-                <input type="url" id="lien_drive" name="lien_drive" placeholder="https://drive.google.com/..." value="{{ lien_drive }}"
-                       class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
-            </div>
-
-            <!-- Compétences -->
-            <div>
-                <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">Compétences :</label>
-                <div id="competences-container" class="space-y-3">
-                    <div class="competence-item flex gap-3">
-                        <select name="competence_id" required 
-                                class="flex-1 px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
-                            <option value="">-- Sélectionner --</option>
-                            {% for c in competences %}
-                                <option value="{{ c[0] }}">{{ c[1] }}</option>
-                            {% endfor %}
-                        </select>
-                        <input type="number" name="niveau" min="0" max="10" placeholder="Niveau (0-10)" required 
-                               class="w-1/3 px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
-                        <button type="button" onclick="removeCompetence(this)" 
-                                class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition">x</button>
-                    </div>
-                </div>
-                <button type="button" onclick="addCompetence()" 
-                        class="mt-3 px-4 py-2 bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white rounded-lg transition font-semibold">
-                    Ajouter une compétence
-                </button>
-            </div>
-
-            <!-- Votre compétence n'apparaît pas ? -->
-            <div class="border-t border-[#253da5] pt-6">
-                <h2 class="text-lg font-semibold text-[#1d4c9c] mb-4">Votre compétence n'apparaît pas ? Créez-la :</h2>
+            <form action="{{ url_for('intervenant.submit_intervenant') }}" method="post" class="space-y-6">
                 
-                <input type="text" name="new_competence"
-                       placeholder="Ex : Python, Réseaux..." 
-                       class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c] mb-3">
+                <!-- Nom de l'intervenant -->
+                <div>
+                    <label for="nom" class="block text-lg font-semibold text-[#1d4c9c] mb-2">Nom de l'intervenant :</label>
+                    <input type="text" id="nom" name="nom" placeholder="Jean Dupont" value="{{ nom }}" required
+                        class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+                </div>
 
-                <!-- On stocke les données pour les garder -->
-                <input type="hidden" name="nom" value="{{ nom }}">
-                <input type="hidden" name="email" value="{{ email }}">
-                <input type="hidden" name="lien_drive" value="{{ lien_drive }}">
-                <input type="hidden" name="disponibilite" value="{{ disponibilite }}">
-                <input type="hidden" name="action" value="formulaire">
+                <!-- Email -->
+                <div>
+                    <label for="email" class="block text-lg font-semibold text-[#1d4c9c] mb-2">Email :</label>
+                    <input type="email" id="email" name="email" placeholder="jean.dupont@email.com" value="{{ email }}" required
+                        class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+                </div>
 
-                <button type="button" onclick="submitCompetence()" 
-                        class="w-full bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition">
-                    Ajouter la compétence
-                </button>
-            </div>
+                <!-- Disponibilité (par semaine)-->
+                <div>
+                    <label for="disponibilite" class="block text-lg font-semibold text-[#1d4c9c] mb-2">Disponibilité (heures par semaine) :</label>
+                    <input type="number" id="disponibilite" name="disponibilite" min="0" placeholder="Ex : 40" required
+                        class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+                </div>
 
-            <!-- Messages flash -->
-            <div id="flash-message">
-                {% with messages = get_flashed_messages() %}
-                    {% if messages %}
-                        {% for message in messages %}
-                            <p class="bg-green-600 text-white px-4 py-2 rounded-lg mb-4">{{ message }}</p>
-                        {% endfor %}
-                    {% endif %}
-                {% endwith %}
-            </div>
+                <!-- Périodes de disponibilité -->
+                <div>
+                    <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">Périodes de disponibilité :</label>
+                    <div id="periodes-container" class="space-y-3">
+                        <div class="periode-item flex gap-3 items-center">
+                            <span class="text-white">Du</span>
+                            <input type="date" name="date_debut" required class="px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white focus:outline-none focus:border-[#2e4394ff]">
+                            <span class="text-white">au</span>
+                            <input type="date" name="date_fin" required class="px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white focus:outline-none focus:border-[#2e4394ff]">
+                            <button type="button" onclick="removePeriode(this)" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition">&#x2716;</button>
+                        </div>
+                    </div>
+                    <button type="button" onclick="addPeriode()" class="mt-3 px-4 py-2 bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white rounded-lg transition font-semibold">
+                        &#x271A; Ajouter une période
+                    </button>
+                </div>
 
-            <!-- Boutons -->
-            <div class="flex gap-3 pt-4">
-                <button type="submit" class="bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition">
-                    Envoyer
-                </button>
-                <a href="{{ url_for('intervenant.intervenants') }}" class="inline-block bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg transition">
-                    Retour à la liste
-                </a>
-            </div>
-        </form>
+                <!-- Lien drive -->
+                <div>
+                    <label for="lien_drive" class="block text-lg font-semibold text-[#1d4c9c] mb-2">Lien Drive :</label>
+                    <input type="url" id="lien_drive" name="lien_drive" placeholder="https://drive.google.com/..." value="{{ lien_drive }}"
+                        class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+                </div>
+
+                <!-- Compétences -->
+                <div>
+                    <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">Compétences :</label>
+                    <div id="competences-container" class="space-y-3">
+                        <div class="competence-item flex gap-3">
+                            <select name="competence_id" required 
+                                    class="flex-1 px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+                                <option value="">-- Sélectionner --</option>
+                                {% for c in competences %}
+                                    <option value="{{ c[0] }}">{{ c[1] }}</option>
+                                {% endfor %}
+                            </select>
+                            <input type="number" name="niveau" min="0" max="10" placeholder="Niveau (0-10)" required 
+                                class="w-1/3 px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+                            <button type="button" onclick="removeCompetence(this)" 
+                                    class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition">x</button>
+                        </div>
+                    </div>
+                    <button type="button" onclick="addCompetence()" 
+                            class="mt-3 px-4 py-2 bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white rounded-lg transition font-semibold">
+                        Ajouter une compétence
+                    </button>
+                </div>
+
+                <!-- Votre compétence n'apparaît pas ? -->
+                <div class="border-t border-[#253da5] pt-6">
+                    <h2 class="text-lg font-semibold text-[#1d4c9c] mb-4">Votre compétence n'apparaît pas ? Créez-la :</h2>
+                    
+                    <input type="text" name="new_competence"
+                        placeholder="Ex : Python, Réseaux..." 
+                        class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c] mb-3">
+
+                    <!-- On stocke les données pour les garder -->
+                    <input type="hidden" name="nom" value="{{ nom }}">
+                    <input type="hidden" name="email" value="{{ email }}">
+                    <input type="hidden" name="lien_drive" value="{{ lien_drive }}">
+                    <input type="hidden" name="disponibilite" value="{{ disponibilite }}">
+                    <input type="hidden" name="action" value="formulaire">
+
+                    <button type="button" onclick="submitCompetence()" 
+                            class="w-full bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition">
+                        Ajouter la compétence
+                    </button>
+                </div>
+
+                <!-- Messages flash -->
+                <div id="flash-message">
+                    {% with messages = get_flashed_messages() %}
+                        {% if messages %}
+                            {% for message in messages %}
+                                <p class="bg-green-600 text-white px-4 py-2 rounded-lg mb-4">{{ message }}</p>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+                </div>
+
+                <!-- Boutons -->
+                <div class="flex gap-3 pt-4">
+                    <button type="submit" class="bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition">
+                        Envoyer
+                    </button>
+                    <a href="{{ url_for('intervenant.intervenants') }}" class="inline-block bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg transition">
+                        Retour à la liste
+                    </a>
+                </div>
+            </form>
+        </div>
     </div>
-</div>
-{% endblock %}
+    {% endblock %}
 
-{% block script %}
-<script>
-function addCompetence() {
-    const container = document.getElementById('competences-container');
-    const newItem = document.createElement('div');
-    newItem.className = 'competence-item flex gap-3';
-    newItem.innerHTML = `
-        <select name="competence_id" required class="flex-1 px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
-            <option value="">-- Sélectionner --</option>
-            {% for c in competences %}
-                <option value="{{ c.IdCompetence }}">{{ c.nom }}</option>
-            {% endfor %}
-        </select>
-        <input type="number" name="niveau" min="0" max="10" placeholder="Niveau (0-10)" required class="w-24 px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
-        <button type="button" onclick="removeCompetence(this)" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition">✕</button>
-    `;
-    container.appendChild(newItem);
-}
+    {% block script %}
+    <script>
+    function addCompetence() {
+        const container = document.getElementById('competences-container');
+        const newItem = document.createElement('div');
+        newItem.className = 'competence-item flex gap-3';
+        newItem.innerHTML = `
+            <select name="competence_id" required class="flex-1 px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+                <option value="">-- Sélectionner --</option>
+                {% for c in competences %}
+                    <option value="{{ c.IdCompetence }}">{{ c.nom }}</option>
+                {% endfor %}
+            </select>
+            <input type="number" name="niveau" min="0" max="10" placeholder="Niveau (0-10)" required class="w-24 px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+            <button type="button" onclick="removeCompetence(this)" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition">✕</button>
+        `;
+        container.appendChild(newItem);
+    }
 
-function removeCompetence(button) {
-    button.parentElement.remove();
-}
+    function removeCompetence(button) {
+        button.parentElement.remove();
+    }
 
-function addPeriode() {
-    const container = document.getElementById('periodes-container');
-    const newItem = document.createElement('div');
-    newItem.className = 'periode-item flex gap-3 items-center';
-    newItem.innerHTML = `
-        <span class="text-white">Du</span>
-        <input type="date" name="date_debut" required class="px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white focus:outline-none focus:border-[#2e4394ff]">
-        <span class="text-white">au</span>
-        <input type="date" name="date_fin" required class="px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white focus:outline-none focus:border-[#2e4394ff]">
-        <button type="button" onclick="removePeriode(this)" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition">✕</button>
-    `;
-    container.appendChild(newItem);
-}
+    function addPeriode() {
+        const container = document.getElementById('periodes-container');
+        const newItem = document.createElement('div');
+        newItem.className = 'periode-item flex gap-3 items-center';
+        newItem.innerHTML = `
+            <span class="text-white">Du</span>
+            <input type="date" name="date_debut" required class="px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white focus:outline-none focus:border-[#2e4394ff]">
+            <span class="text-white">au</span>
+            <input type="date" name="date_fin" required class="px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white focus:outline-none focus:border-[#2e4394ff]">
+            <button type="button" onclick="removePeriode(this)" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition">✕</button>
+        `;
+        container.appendChild(newItem);
+    }
 
-function removePeriode(button) {
-    button.parentElement.remove();
-}
+    function removePeriode(button) {
+        button.parentElement.remove();
+    }
 
-function submitCompetence() {
-    document.querySelector("input[name='new_competence']").form.submit();
-}
-</script>
-{% endblock %}
+    function submitCompetence() {
+        document.querySelector("input[name='new_competence']").form.submit();
+    }
+    </script>
+    {% endblock %}
+{%endif%}

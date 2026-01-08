@@ -2,49 +2,51 @@
 
 {% block title %}Liste des clients{% endblock %}
 
-{% block content %}
-<div class="w-full mx-auto mt-6 px-4 max-w-6xl">
-    <div class="bg-[#00040D] border-2 border-[#253da5] rounded-lg p-6 mb-8">
-        <h1 class="text-5xl font-bold mb-6 text-white">Liste des clients</h1>
-        
-        <div class="overflow-x-auto">
-            <table class="w-full border-collapse text-white">
-                <thead>
-                    <tr class="bg-[#253da5]">
-                        <th class="border border-gray-600 px-4 py-3 text-left">ID</th>
-                        <th class="border border-gray-600 px-4 py-3 text-left">Nom</th>
-                        <th class="border border-gray-600 px-4 py-3 text-left">Email</th>
-                        <th class="border border-gray-600 px-4 py-3 text-left">Secteur</th>
-                        <th class="border border-gray-600 px-4 py-3 text-center">Accéder à l'historique</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for client in clients %} 
-                    <tr class="hover:bg-gray-900 transition border-b border-gray-600">
-                        <td class="border border-gray-600 px-4 py-3 font-semibold">{{ client[0] }}</td>
-                        <td class="border border-gray-600 px-4 py-3">{{ client[1] }}</td>
-                        <td class="border border-gray-600 px-4 py-3">{{ client[2] }}</td>
-                        <td class="border border-gray-600 px-4 py-3">{{ client[3] }}</td>
-                        <td class="border border-gray-600 px-4 py-3 text-center">
-                            <a href="{{ url_for('client.historique_client', IdClient=client[0]) }}" class="inline-block bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white px-3 py-1 rounded transition text-sm">
-                                Historique
-                            </a>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-
-        <div class="mt-6 flex gap-3">
-            <a href="{{ url_for('client.client_form') }}" class="inline-block bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition">
-                Créer un nouveau client
-            </a>
-            <a href="/accueil" class="inline-block bg-gray-600 hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition">
-                Retour à l'accueil
-            </a>
+{% if current_user.is_authenticated %}
+    {% block content %}
+    <div class="w-full mx-auto mt-6 px-4 max-w-6xl">
+        <div class="bg-[#00040D] border-2 border-[#253da5] rounded-lg p-6 mb-8">
+            <h1 class="text-5xl font-bold mb-6 text-white">Liste des clients</h1>
             
+            <div class="overflow-x-auto">
+                <table class="w-full border-collapse text-white">
+                    <thead>
+                        <tr class="bg-[#253da5]">
+                            <th class="border border-gray-600 px-4 py-3 text-left">ID</th>
+                            <th class="border border-gray-600 px-4 py-3 text-left">Nom</th>
+                            <th class="border border-gray-600 px-4 py-3 text-left">Email</th>
+                            <th class="border border-gray-600 px-4 py-3 text-left">Secteur</th>
+                            <th class="border border-gray-600 px-4 py-3 text-center">Accéder à l'historique</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for client in clients %} 
+                        <tr class="hover:bg-gray-900 transition border-b border-gray-600">
+                            <td class="border border-gray-600 px-4 py-3 font-semibold">{{ client[0] }}</td>
+                            <td class="border border-gray-600 px-4 py-3">{{ client[1] }}</td>
+                            <td class="border border-gray-600 px-4 py-3">{{ client[2] }}</td>
+                            <td class="border border-gray-600 px-4 py-3">{{ client[3] }}</td>
+                            <td class="border border-gray-600 px-4 py-3 text-center">
+                                <a href="{{ url_for('client.historique_client', IdClient=client[0]) }}" class="inline-block bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white px-3 py-1 rounded transition text-sm">
+                                    Historique
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-6 flex gap-3">
+                <a href="{{ url_for('client.client_form') }}" class="inline-block bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition">
+                    Créer un nouveau client
+                </a>
+                <a href="/accueil" class="inline-block bg-gray-600 hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition">
+                    Retour à l'accueil
+                </a>
+                
+            </div>
         </div>
     </div>
-</div>
-{% endblock %}
+    {% endblock %}
+{%endif%}

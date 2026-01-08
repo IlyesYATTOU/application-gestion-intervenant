@@ -5,6 +5,8 @@ import requests
 import sqlite3
 from blueprints.authentification import verif_mdp, hash_mdp
 import uuid
+from flask_login import login_required, current_user
+
 
 
 profil = Blueprint('profil', __name__, template_folder='templates')
