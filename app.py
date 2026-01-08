@@ -17,8 +17,8 @@ app = Flask(__name__, template_folder='blueprints/templates', instance_relative_
 
 app.url_map.strict_slashes = False
 app.config['TEMPLATES_AUTO_RELOAD'] = True
-app.secret_key = 'A_CONFIGURER'
 
+app.secret_key ='A_CONFIGURER'
 bcrypt = Bcrypt(app)
 app.config['REMEMBER_COOKIE_DURATION'] = timedelta(days=30)
 

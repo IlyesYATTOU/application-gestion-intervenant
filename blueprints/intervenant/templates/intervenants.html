@@ -3,54 +3,185 @@
 {% block title %}Liste des intervenants{% endblock %}
 
 {% block content %}
-<div class="flex justify-center mt-6 px-4">
-    <div class="w-full mx-auto max-w-4xl">
-        <div class="bg-[#00040D] border-2 border-[#253da5] rounded-lg p-6">
-            <h1 class="text-5xl font-bold mb-6 text-white">Liste des Intervenants</h1>
 
-            <!-- Table -->
-            <div class="overflow-x-auto">
-                <table class="w-full text-white">
-                    <thead>
-                        <tr class="bg-[#253da5]">
-                            <th class="px-4 py-3 text-left">Nom</th>
-                            <th class="px-4 py-3 text-left">Email</th>
-                            <th class="px-4 py-3 text-left">Temps à consacrer (heures/semaine)</th>
-                            <th class="px-4 py-3 text-left">Lien Drive</th>
-                            <th class="px-4 py-3 text-left">Compétences</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for intervenant in intervenants %} 
-                            <tr class="border-b border-[#253da5] hover:bg-[#0a0e27] transition" onclick="window.location.href='{{ url_for('profil.profil_intervenant') }}?id={{ intervenant.id }}'">
-                            <td class="px-4 py-3 font-semibold">{{ intervenant.nom }}</td>
+<h1 class="text-center text-5xl font-bold text-white mb-6 mt-10">Gestion des <span class="text-[#253da5] text-7xl font-bold">Intervenants</span></h1>
 
-                            <td class="px-4 py-3">{{ intervenant.email }}</td>
-                            <td class="px-4 py-3">{{ intervenant.temps_a_consacrer}}</td>
-                            <td class="px-4 py-3">{{ intervenant.lien_drive }}</td>
-                            <td class="px-4 py-3">
-                                <div class="space-y-1">
-                                    {% for competence in intervenant.competences.split(', ') %} 
-                                        <div class="text-sm text-[#1d4c9c]">{{ competence }}</div>
-                                    {% endfor %}
-                                </div>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
+<div class="flex flex-row w-[98%] ml-[1%] mr-[1%] mt-4 gap-4">
+    <div class="w-3/4">
+    <table class="w-full bg-[#00040D] border-2 border-[#253da5] rounded-lg text-white border-separate border-spacing-0">
+        <thead>
+            <tr>
+                <th class="p-4 text-center text-xl">Nom</th>
+                <th class="p-4 text-center text-xl">Email</th>
+                <th class="p-4 text-center text-xl">Temps à consacrer (heures/semaine)</th>
+                <th class="p-4 text-center text-xl">Lien Drive</th>
+                <th class="p-4 text-center text-xl">Compétences</th>
+            </tr>
+        </thead>
+    <tbody class="text-center text-lg">
+        {% for intervenant in intervenants %} 
+            <tr class="border-b border-[#253da5] hover:bg-[#0a0e27] transition" onclick="window.location.href='{{ url_for('profil.profil_intervenant') }}?id={{ intervenant.id }}'">
+            <td class="px-4 py-3 font-semibold">{{ intervenant.nom }}</td>
 
-            <!-- Boutons -->
-            <div class="flex gap-3 pt-6">
-                <a href="{{ url_for('intervenant.intervenant_form') }}" class="bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition">
-                    Ajouter un intervenant
-                </a>
-                <a href="{{ url_for('home.accueil') }}" class="inline-block bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg transition">
-                    Retour à l'accueil
-                </a>
+            <td class="px-4 py-3">{{ intervenant.email }}</td>
+            <td class="px-4 py-3">{{ intervenant.temps_a_consacrer}}</td>
+            <td class="px-4 py-3">{{ intervenant.lien_drive }}</td>
+            <td class="px-4 py-3">
+                <div class="space-y-1">
+                    {% for competence in intervenant.competences.split(', ') %} 
+                        <div class="text-sm text-[#1d4c9c]">{{ competence }}</div>
+                    {% endfor %}
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+    </table>
+    </div>
+
+    <div class="w-1/4 flex flex-col space-y-4">
+        <a href="{{ url_for('intervenant.intervenant_form') }}" class="bg-[#253da5] hover:bg-[#67a2d8ff] text-white text-xl ml-12 p-5 text-center rounded-lg transition">
+            Ajouter un intervenant
+        </a>
+        
+        <button id="SupprimerIntervenant" class="ml-12 mt-4 text-xl text-center text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-5 rounded-lg w-auto cursor-pointer">Supprimer un intervenant</button>
+        <a href="{{ url_for('home.accueil') }}" class="mt-4 inline-block bg-gray-600 hover:bg-gray-700 text-white text-xl font-bold w-auto p-5 ml-12 text-center rounded-lg transition">
+            Retour à l'accueil
+        </a>
+    </div>
+</div>
+    
+
+
+    <div id="ChoisirIntervenantPopupSupp" class='hidden popup-overlay'>
+        <div class="popup-content relative bg-[#00040D] border-2 border-[#253da5] rounded-lg p-6">
+            <h2 class="text-3xl font-bold mb-6 text-white">Choisir un intervenant</h2>
+            <select id="IntervenantSelect" class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+            </select>
+            <div class="BoutonDansPopUp flex gap-3 pt-4">
+                <button id="ConfirmerChoixIntervenant" class="bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition w-full">Confirmer</button>
+                <button id="AnnulerChoixIntervenant" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg transition w-full">Annuler</button>
             </div>
         </div>
     </div>
-</div>
+ </div>
+
+{% endblock %}
+{% block script %}
+<script>
+document.addEventListener('DOMContentLoaded', () => { //DOMContentLoaded signifit que la page est integralement chargee
+
+    //Element pour supp
+    const SupprimerIntervenant = document.getElementById('SupprimerIntervenant');
+    const intervenantSelect = document.getElementById('IntervenantSelect');
+    const ChoisirIntervenantPopupSupp = document.getElementById('ChoisirIntervenantPopupSupp');
+    const confirmerChoixIntervenantBtn = document.getElementById('ConfirmerChoixIntervenant');
+    const annulerChoixIntervenantBtn = document.getElementById('AnnulerChoixIntervenant');
+
+
+    SupprimerIntervenant.addEventListener('click', async (event) => {
+        try {
+            const reponse = await fetch('/api/Intervenants/get');
+            const intervenants = await reponse.json();
+            console.log(intervenantSelect);
+            console.log(ChoisirIntervenantPopupSupp);
+            console.log(intervenants)
+
+            intervenantSelect.innerHTML = '';
+            intervenants.forEach(intervenant => {
+                const option = document.createElement('option');
+                option.value = intervenant.IdIntervenant; // valeur l'id 
+                option.textContent = intervenant.NomIntervenant; // le text est le nom
+                intervenantSelect.appendChild(option);
+            });
+            ChoisirIntervenantPopupSupp.classList.add('active');
+            ChoisirIntervenantPopupSupp.classList.remove('hidden');
+        } catch (err) {
+            console.error(err);
+            alert('Erreur lors de la récupération des intervenants pour la suppression');
+        }
+    })
+    annulerChoixIntervenantBtn.addEventListener('click', () => {
+        ChoisirIntervenantPopupSupp.classList.remove('active');
+        ChoisirIntervenantPopupSupp.classList.add('hidden');
+    });
+
+    confirmerChoixIntervenantBtn.addEventListener('click', async (event) => {
+        const intervenantId = intervenantSelect.value;
+        event.preventDefault();
+        try {
+            const reponse = await fetch(`/api/Intervenant/delete/${intervenantId}`, {
+                method: 'DELETE'
+            });
+            if (!reponse.ok) {
+                throw new Error("Erreur lors de la suppression de l'intervenant");
+            }
+            ChoisirIntervenantPopupSupp.classList.remove('active');
+            ChoisirIntervenantPopupSupp.classList.add('hidden');
+
+
+        } catch (err) {
+            console.error(err);
+            alert(`Erreur lors de la suppression de l'intervenant: ${err.message}`);
+        }
+});
+});
+
+</script>
+
+<style>
+        .popup-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        opacity: 0;
+        background-color: rgba(0, 0, 0, 0.9);
+        align-items: center;
+        justify-content: center;
+        z-index: 50;
+    }
+    .popup-overlay.active {
+        display: flex;
+        opacity: 1;
+    }
+    .popup-content {
+        background-color: #00040D;
+        border-radius: 12px;
+        width: 30%;
+        height: auto;
+        box-shadow: 0 20px 60px #0a228e;
+        border: 2px solid #253da5;
+        text-align: center;
+        padding: 2%;
+        z-index: 51;
+        overflow-y: auto;
+        max-height: 90vh;
+        max-width: 900px;
+        width: 80%;
+        opacity: 0;
+        transition: opacity(1) 0.3s ease-in-out
+    }
+    .popup-overlay.active .popup-content {
+        opacity: 1;
+    }
+    .fade-in {
+    animation: fadeIn 0.5s ease forwards;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+</style>
+
 {% endblock %}

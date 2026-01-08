@@ -1,0 +1,57 @@
+{% extends "index.html" %}
+{% block title%}
+Historique 
+{% endblock %}
+
+{% block content %}
+<h1 class="text-center text-5xl font-bold text-white mb-6 mt-10">Historique des <span class="text-[#253da5] text-7xl font-bold">missions</span></h1>
+<div class="flex flex-row w-[98%] ml-[1%] mr-[1%] mt-4 gap-4 text-white">
+    <div class="w-3/4">
+        <table class="w-full bg-[#00040D] border-2 border-[#253da5] rounded-lg text-white border-separate border-spacing-0 mt-8.5">
+        <thead>
+            <tr>
+                <th class="p-4 text-center text-xl"> Mission </th>
+                <th class="p-4 text-center text-xl"> Description </th>
+                <th class="p-4 text-center text-xl"> Charge </th>
+                <th class="p-4 text-center text-xl"> Deadline </th>
+                <th class="p-4 text-center text-xl"> Date de création </th>
+                <th class="p-4 text-center text-xl"> Dernière modification </th>
+                <th class="p-4 text-center text-xl"> Email client </th>
+                <th class="p-4 text-center text-xl"> Lien Google Drive </th>
+            </tr>
+        </thead>
+    <tbody>
+        {%for m in missions%}
+        <tr>
+            <td class="p-4 text-center border-b border-gray-700"> {{m.TitreMission}} </td>
+            <td class="p-4 text-center border-b border-gray-700"> {{m.DescriptionMission}} </td>
+            <td class="p-4 text-center border-b border-gray-700"> {{m.ChargeHoraire}} </td>
+            <td class="p-4 text-center border-b border-gray-700"> {{m.Deadline}} </td>
+            <td class="p-4 text-center border-b border-gray-700"> {{m.DateDeCreation}} </td>
+            <td class="p-4 text-center border-b border-gray-700"> {{m.DerniereModification}} </td>
+            <td class="p-4 text-center border-b border-gray-700"> {{m.EmailClient}} </td>
+            {% if m.DriveMission is none %}
+                <td class="p-4 text-center border-b border-gray-700">Pas de drive associé</td>
+            {% else %}
+                <td class="p-4 text-center border-b border-gray-700"><a href="{{m.DriveMission}}">{{m.DriveMission}}</a></td>
+            {% endif %}
+        </tr>
+        {%endfor%}
+    </tbody>
+    </table>
+    </div>
+
+    <div class="w-1/4 flex flex-col space-y-4">
+        <div class="mt-8 bg-[#00040D] border-2 border-[#253da5] rounded-lg p-4 flex flex-col space-y-4">
+            <h1 class="text-white ml-2 text-2xl" p-2>File upload missions</h1><br>
+            <form method="POST" action="{{ url_for('mission.file_uploadmission') }}" enctype="multipart/form-data">
+                <input class="text-white rounded-lg p-2 ml-5 text-xl bg-[#253da5]" type="file" name="file" accept=".csv"><br>
+                <input class="text-white rounded-lg p-2 ml-5 mt-2 text-xl bg-[#253da5]" type="submit" value="Upload File">
+            </form>
+            <h1 class="text-white ml-2 mt-2 text-2xl" p-2>Download missions</h1><br>
+            <a href="{{ url_for('mission.file_importmission')}}" class="text-white rounded-lg p-2 ml-5 text-xl bg-[#253da5]">Download</a>
+        </div>
+    </div>
+</div>
+{%endblock%}
+

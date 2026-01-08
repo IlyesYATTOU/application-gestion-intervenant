@@ -122,7 +122,7 @@ def CreerJalon(id_projet):
 
     c.execute("SELECT IdProjet, NomProjet FROM Projet WHERE IdProjet = ?", (id_projet,))
     projet_res = c.fetchone()
-    
+    c.close()
     if projet_res:
         projet_dict = {
             'IdProjet': projet_res[0],

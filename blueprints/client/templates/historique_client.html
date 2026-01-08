@@ -48,7 +48,7 @@ Historique Client
                     <tbody>
                         {% if interactions %}
                             {% for interaction in interactions %}
-                                <tr class="hover:bg-gray-900 transition">
+                                <tr class="hover:bg-gray-900 transition" onclick ="window.location='{{ url_for('client.modification_interaction', IdInteraction=interaction[5]) }}'">
                                     <td class="border border-gray-600 px-4 py-2">{{ interaction[3] }}</td>
                                     <td class="border border-gray-600 px-4 py-2">{{ interaction[4] }}</td>
                                     <td class="border border-gray-600 px-4 py-2">{{ interaction[0] }}</td>
@@ -66,13 +66,6 @@ Historique Client
         </div>
 
         <!-- Bouton de retour -->
-        <div class="mt-8">
-            <a href="{{ url_for('client.GestionClients') }}" class="inline-block bg-[#253da5] hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg transition">
-                Retour à la liste des clients
-            </a>
-            <a href="/accueil" class="inline-block bg-gray-600 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg transition ml-4">
-                Retour à l'accueil
-            </a>
         </div>
         
         <div class="mt-6 flex gap-3">
@@ -81,6 +74,9 @@ Historique Client
             </a>
             <a href="{{ url_for('client.GestionClients') }}" class="inline-block bg-[#253da5] hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg transition">
                 Retour à la liste des clients
+            </a>
+            <a href="{{ url_for('client.suppression_interaction', IdClient=client[0]) }}" class="inline-block bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-6 rounded-lg transition">
+                Supprimer une interaction
             </a>
             <a href="/accueil" class="inline-block bg-gray-600 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg transition ml-4">
                 Retour à l'accueil

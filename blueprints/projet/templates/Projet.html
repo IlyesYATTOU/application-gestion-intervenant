@@ -25,7 +25,7 @@ Creation de projet
             </thead>
             <tbody>
                 {% for elt in ListeProjet %}
-                <tr class="border border-[#253da5] hover:bg-[#101b4d]">
+                <tr class="border border-[#253da5] hover:bg-[#101b4d]" onclick="window.location='{{ url_for('kanban.KanbanProjet', id_projet=elt[0]) }}'">
                     <td class="p-4 text-center">{{ elt[0] }}</td>
                     <td class="p-4 text-center">{{ elt[1] }}</td>
                     <td class="p-4 text-center">{% if elt[2]==0 %}En cours{% else %}Terminé{% endif %}</td>
@@ -41,9 +41,9 @@ Creation de projet
 
     <!-- Boutons -->
     <div class="w-1/4 flex flex-col space-y-4">
-        <button onclick="openPopup('creationprojet')" class="text-2xl text-center text-white bg-[#00040D] border-2 border-[#253da5] hover:bg-[#0a1128] p-4 rounded-lg mt-8 w-auto cursor-pointer">Création de projet</button>
-        <button onclick="openPopup('suppressionprojet')" class="text-2xl text-center text-white bg-[#00040D] border-2 border-[#253da5] hover:bg-[#0a1128] p-4 rounded-lg mt-8 w-auto cursor-pointer">Supprimer un projet</button>
-        <button onclick="openPopup('modifierprojet')" class="text-2xl text-center text-white bg-[#00040D] border-2 border-[#253da5] hover:bg-[#0a1128] p-4 rounded-lg mt-8 w-auto cursor-pointer">Modifier le projet</button>
+        <button onclick="openPopup('creationprojet')" class="text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-4 rounded-lg w-full text-2xl text-center border-2 border-[#253da5] mt-8 w-auto cursor-pointer">Création de projet</button>
+        <button onclick="openPopup('suppressionprojet')" class="text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-4 rounded-lg w-full text-2xl text-center border-2 border-[#253da5] mt-8 w-auto cursor-pointer">Supprimer un projet</button>
+        <button onclick="openPopup('modifierprojet')" class="text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-4 rounded-lg w-full text-2xl text-center border-2 border-[#253da5] mt-8 w-auto cursor-pointer">Modifier le projet</button>
     </div> 
 </div>
 

@@ -12,12 +12,12 @@
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 </head>
 
-<body>
+<body class="min-h-screen flex flex-col">
     <div class="flex items-center justify-between px-4 py-2 bg-[#00040D]">
     
-    <div class="flex items-center">
-        <img class="h-20 w-20 object-contain mt-1" src="static/img/logo.png" alt="Logo TNS" />
-        <b class="ml-1 text-xl text-[#1d4c9c]"> TNS Project Management</b>  
+    <div class="flex items-center text-white">
+        <a href="{{ url_for('home.accueil') }}"><img class="h-20 w-20 object-contain mt-1" src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo TNS" ></a>
+        <a href="{{ url_for('home.accueil') }}" class="ml-1 text-xl text-[#1d4c9c] font-bold"> TNS Project Management</a>  
     </div>
 
     <div class="flex space-x-10">
@@ -31,7 +31,7 @@
         {% endif %}
     </div>
 
-    </div class="text-white">
+    </div>
     <hr>
 
 {% with messages = get_flashed_messages(with_categories=true) %}
@@ -54,13 +54,14 @@
     {% endif %}
 {% endwith %}
 
-    {% block content%}
-    {% endblock %}
+    <main class="flex-grow">
+        {% block content%}
+        {% endblock %}
+    </main>
+        {% block script %}
+        {% endblock %}
 
-    {% block footer %}
-    {% endblock %}
-
-    {% block script %}
-    {% endblock %}
+        {% include "footer.html" %}
+    
 </body>
 </html>

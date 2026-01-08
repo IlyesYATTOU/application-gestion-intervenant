@@ -32,12 +32,12 @@
     </table>
     </div>
     <div class="w-1/4 flex flex-col space-y-4">
-        <button id="AjouterMission" class="mt-4 text-2xl text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-4 rounded-lg w-full">Ajouter Mission</button>
-        <button id="SupprimerMission" class="mt-4 text-2xl text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-4 rounded-lg w-full">Supprimer Mission</button>
-        <button id="ModifierMission" class="mt-4 text-2xl text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-4 rounded-lg w-full">Modifier Mission</button>
+        <button id="AjouterMission" class="mt-4 ml-12 text-xl text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-5 rounded-lg">Ajouter Mission</button>
+        <button id="SupprimerMission" class="mt-4 ml-12 text-xl text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-5 rounded-lg">Supprimer Mission</button>
+        <button id="ModifierMission" class="mt-4 ml-12 text-xl text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-5 rounded-lg">Modifier Mission</button>
+        <a href="{{ url_for('mission.historique')}}" class="ml-12 mt-4 text-xl text-center text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-5 rounded-lg"> Historique Mission</a>
     </div>
 </div>
-
 <!-- Popup pour choisir le client-->
  <div id="ChoisirClientPopupSupp" class='popup-overlay'>
     <div class="popup-content relative bg-[#00040D] border-2 border-[#253da5] rounded-lg p-6">
@@ -250,7 +250,7 @@ document.addEventListener('DOMContentLoaded', () => { //DOMContentLoaded signifi
                         <td class="p-4 text-center border-b border-gray-700">
                             ${Array.isArray(mission.Competences) && mission.Competences.length > 0 ? mission.Competences.map(c => c.nom + ' : ' + c.note + '/10' + '<br>').join(' ') : 'Pas de competences'}
                         </td>
-                        <td class="p-4 text-center border-b border-gray-700">${mission.DriveMission || 'Pas de drive associe'}</td>
+                        <td class="p-4 text-center border-b border-gray-700">${mission.DriveMission || 'Pas de drive associé'}</td>
                     `;
                     tableBody.appendChild(row); //on ajoute la ligne au tableau
                 });

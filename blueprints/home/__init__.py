@@ -19,7 +19,6 @@ def accueil():
     #    ['nom' 'prenom' 'commanditaire'],
     #]
 
-
 @home.route('/dashboard')
 def dashboard():
     return render_template('dashboard.html')

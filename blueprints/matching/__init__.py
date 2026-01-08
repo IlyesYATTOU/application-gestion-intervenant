@@ -116,7 +116,7 @@ def MatchingResultats(IdMission):
         for TupleIdIntervenant in combinations(Intervenants.keys(), r=i):
             TempsAConsacrer = 0
             for IdIntervenant in TupleIdIntervenant:
-                TempsAConsacrer += Intervenants[IdIntervenant]['DisponibiliteParSemaine']
+                TempsAConsacrer += int(Intervenants[IdIntervenant]['DisponibiliteParSemaine'])
             if TempsAConsacrer * CoeeficientEfficacite[i-1] >= ChargeHoraireHebdoNecessaire:
                 IntervenantsPossibles.append(TupleIdIntervenant)
             else:
