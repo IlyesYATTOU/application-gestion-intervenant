@@ -2,152 +2,156 @@
 {% block title %}Kanban - {{ projet.NomProjet }}{% endblock %}
 
 {% block content %}
-{% if projet %}
-<div class="w-full mx-auto mt-6 px-4">
-    <!-- Boîte supérieure de titre et infos du projet -->
-    <div class="bg-[#00040D] border-2 border-[#253da5] rounded-lg p-6 mb-8 text-white">
-        <h1 class="text-5xl font-bold mb-4">{{ projet.NomProjet }}</h1>
-        <div class="grid grid-cols-3 gap-4 text-xl">
-            <p><strong>Commanditaire :</strong> {{ projet.Commanditaire or "Inconnu" }}</p>
-            <p><strong>Date de fin :</strong> {{ projet.DateDeFin or "Inconnu" }}</p>
-            <p><strong>Statut :</strong> {% if projet.Status == 0 %}<span class="text-yellow-400">En cours</span>{% else %}<span class="text-green-400">Terminé</span>{% endif %}</p>
-        </div>
-    </div>
+{% if current_user.is_authenticated %}
 
-    <!-- Kanban -->
-    <div class="grid grid-cols-4 gap-6 mb-8">
-        <!-- Colonne "À faire" -->
-        <div class="bg-[#00040D] border-2 border-red-500 rounded-lg overflow-hidden flex flex-col max-h-[550px]">
-            <div class="bg-red-500 text-white font-bold text-xl p-4 text-center flex-shrink-0">À faire</div>
-            <div class="p-4 overflow-y-auto flex-grow space-y-3">
-                {% if jalons.a_faire|length > 0 %}
-                    {% for jalon in jalons.a_faire %}
-                    <div class="bg-yellow-100 border-l-4 border-red-500 p-4 rounded hover:ring-2 hover:ring-red-400 hover:shadow-lg hover:scale-105 transition duration-200 cursor-pointer" onclick="window.location.href='/jalon/edit/{{ jalon.IdJalons }}'">
-                        <p class="font-bold text-gray-800">{{ jalon.NomJalons }}</p>
-                        <p class="text-sm text-gray-600 mb-2"> &#x1F4C5; {{ jalon.DatePrevue }}</p>
-                        <!-- &#x1F4C5; met un emoji calendrier -->
-                        <div class="flex gap-2 text-sm">
-                            <a href="/jalon/edit/{{ jalon.IdJalons }}" class="text-blue-600 hover:underline font-semibold">Modifier</a>
-                            <a href="#" class="text-red-600 hover:underline font-semibold" onclick="event.stopPropagation(); openDeleteModal('/jalon/delete/{{ jalon.IdJalons }}'); return false;">Supprimer</a>
-                        </div>
-                    </div>
-                    {% endfor %}
-                {% else %}
-                <p class="text-center text-gray-500 italic py-8">Aucun jalon</p>
-                {% endif %}
+    {% if projet %}
+    <div class="w-full mx-auto mt-6 px-4">
+        <!-- Boîte supérieure de titre et infos du projet -->
+        <div class="bg-[#00040D] border-2 border-[#253da5] rounded-lg p-6 mb-8 text-white">
+            <h1 class="text-5xl font-bold mb-4">{{ projet.NomProjet }}</h1>
+            <div class="grid grid-cols-3 gap-4 text-xl">
+                <p><strong>Commanditaire :</strong> {{ projet.Commanditaire or "Inconnu" }}</p>
+                <p><strong>Date de fin :</strong> {{ projet.DateDeFin or "Inconnu" }}</p>
+                <p><strong>Statut :</strong> {% if projet.Status == 0 %}<span class="text-yellow-400">En cours</span>{% else %}<span class="text-green-400">Terminé</span>{% endif %}</p>
             </div>
         </div>
 
-        <!-- Colonne "En cours" -->
-        <div class="col-span-2 bg-[#00040D] border-2 border-orange-500 rounded-lg overflow-hidden flex flex-col max-h-[550px]">
-            <div class="bg-orange-500 text-white font-bold text-xl p-4 text-center flex-shrink-0">En cours</div>
-            <div class="p-4 overflow-y-auto flex-grow">
-                {% if jalons.en_cours|length > 0 %}
-                    <div class="grid grid-cols-2 gap-3">
-                        {% for jalon in jalons.en_cours %}
-                        <div class="bg-orange-100 border-l-4 border-orange-500 p-4 rounded hover:ring-2 hover:ring-orange-400 hover:shadow-lg hover:scale-105 transition duration-200 cursor-pointer" onclick="window.location.href='/jalon/edit/{{ jalon.IdJalons }}'">
+        <!-- Kanban -->
+        <div class="grid grid-cols-4 gap-6 mb-8">
+            <!-- Colonne "À faire" -->
+            <div class="bg-[#00040D] border-2 border-red-500 rounded-lg overflow-hidden flex flex-col max-h-[550px]">
+                <div class="bg-red-500 text-white font-bold text-xl p-4 text-center flex-shrink-0">À faire</div>
+                <div class="p-4 overflow-y-auto flex-grow space-y-3">
+                    {% if jalons.a_faire|length > 0 %}
+                        {% for jalon in jalons.a_faire %}
+                        <div class="bg-yellow-100 border-l-4 border-red-500 p-4 rounded hover:ring-2 hover:ring-red-400 hover:shadow-lg hover:scale-105 transition duration-200 cursor-pointer" onclick="window.location.href='/jalon/edit/{{ jalon.IdJalons }}'">
                             <p class="font-bold text-gray-800">{{ jalon.NomJalons }}</p>
-                            <p class="text-sm text-gray-600 mb-2"> &#x1F4C5; {{ jalon.DatePrevue}}</p>
-                            <div class="mb-2">
-                                <div class="bg-gray-300 rounded-full h-2">
-                                    <div class="bg-orange-500 h-2 rounded-full" style="width: {{ jalon.StatusJalons * 100 }}%"></div>
-                                </div>
-                                <p class="text-xs text-gray-600 mt-1">Avancement: {{ (jalon.StatusJalons * 100)|int }}%</p>
-                            </div>
+                            <p class="text-sm text-gray-600 mb-2"> &#x1F4C5; {{ jalon.DatePrevue }}</p>
+                            <!-- &#x1F4C5; met un emoji calendrier -->
                             <div class="flex gap-2 text-sm">
                                 <a href="/jalon/edit/{{ jalon.IdJalons }}" class="text-blue-600 hover:underline font-semibold">Modifier</a>
                                 <a href="#" class="text-red-600 hover:underline font-semibold" onclick="event.stopPropagation(); openDeleteModal('/jalon/delete/{{ jalon.IdJalons }}'); return false;">Supprimer</a>
                             </div>
                         </div>
                         {% endfor %}
-                    </div>
-                {% else %}
-                <p class="text-center text-gray-500 italic py-8">Aucun jalon</p>
-                {% endif %}
+                    {% else %}
+                    <p class="text-center text-gray-500 italic py-8">Aucun jalon</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Colonne "En cours" -->
+            <div class="col-span-2 bg-[#00040D] border-2 border-orange-500 rounded-lg overflow-hidden flex flex-col max-h-[550px]">
+                <div class="bg-orange-500 text-white font-bold text-xl p-4 text-center flex-shrink-0">En cours</div>
+                <div class="p-4 overflow-y-auto flex-grow">
+                    {% if jalons.en_cours|length > 0 %}
+                        <div class="grid grid-cols-2 gap-3">
+                            {% for jalon in jalons.en_cours %}
+                            <div class="bg-orange-100 border-l-4 border-orange-500 p-4 rounded hover:ring-2 hover:ring-orange-400 hover:shadow-lg hover:scale-105 transition duration-200 cursor-pointer" onclick="window.location.href='/jalon/edit/{{ jalon.IdJalons }}'">
+                                <p class="font-bold text-gray-800">{{ jalon.NomJalons }}</p>
+                                <p class="text-sm text-gray-600 mb-2"> &#x1F4C5; {{ jalon.DatePrevue}}</p>
+                                <div class="mb-2">
+                                    <div class="bg-gray-300 rounded-full h-2">
+                                        <div class="bg-orange-500 h-2 rounded-full" style="width: {{ jalon.StatusJalons * 100 }}%"></div>
+                                    </div>
+                                    <p class="text-xs text-gray-600 mt-1">Avancement: {{ (jalon.StatusJalons * 100)|int }}%</p>
+                                </div>
+                                <div class="flex gap-2 text-sm">
+                                    <a href="/jalon/edit/{{ jalon.IdJalons }}" class="text-blue-600 hover:underline font-semibold">Modifier</a>
+                                    <a href="#" class="text-red-600 hover:underline font-semibold" onclick="event.stopPropagation(); openDeleteModal('/jalon/delete/{{ jalon.IdJalons }}'); return false;">Supprimer</a>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                    <p class="text-center text-gray-500 italic py-8">Aucun jalon</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Colonne "Terminé" -->
+            <div class="bg-[#00040D] border-2 border-green-500 rounded-lg overflow-hidden flex flex-col max-h-[550px]">
+                <div class="bg-green-500 text-white font-bold text-xl p-4 text-center flex-shrink-0">Terminé</div>
+                <div class="p-4 overflow-y-auto flex-grow space-y-3">
+                    {% if jalons.termine|length > 0 %}
+                        {% for jalon in jalons.termine %}
+                        <div class="bg-green-100 border-l-4 border-green-500 p-4 rounded hover:ring-2 hover:ring-green-400 hover:shadow-lg hover:scale-105 transition duration-200 cursor-pointer" onclick="window.location.href='/jalon/edit/{{ jalon.IdJalons }}'">
+                            <p class="font-bold text-gray-800">{{ jalon.NomJalons }}</p>
+                            <p class="text-sm text-gray-600 mb-2"> &#x1F4C5; {{ jalon.DatePrevue}}</p>
+                            <div class="flex gap-2 text-sm">
+                                <a href="/jalon/edit/{{ jalon.IdJalons }}" class="text-blue-600 hover:underline font-semibold">Modifier</a>
+                                <a href="#" class="text-red-600 hover:underline font-semibold" onclick="event.stopPropagation(); openDeleteModal('/jalon/delete/{{ jalon.IdJalons }}'); return false;">Supprimer</a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                    <p class="text-center text-gray-500 italic py-8">Aucun jalon</p>
+                    {% endif %}
+                </div>
             </div>
         </div>
 
-        <!-- Colonne "Terminé" -->
-        <div class="bg-[#00040D] border-2 border-green-500 rounded-lg overflow-hidden flex flex-col max-h-[550px]">
-            <div class="bg-green-500 text-white font-bold text-xl p-4 text-center flex-shrink-0">Terminé</div>
-            <div class="p-4 overflow-y-auto flex-grow space-y-3">
-                {% if jalons.termine|length > 0 %}
-                    {% for jalon in jalons.termine %}
-                    <div class="bg-green-100 border-l-4 border-green-500 p-4 rounded hover:ring-2 hover:ring-green-400 hover:shadow-lg hover:scale-105 transition duration-200 cursor-pointer" onclick="window.location.href='/jalon/edit/{{ jalon.IdJalons }}'">
-                        <p class="font-bold text-gray-800">{{ jalon.NomJalons }}</p>
-                        <p class="text-sm text-gray-600 mb-2"> &#x1F4C5; {{ jalon.DatePrevue}}</p>
-                        <div class="flex gap-2 text-sm">
-                            <a href="/jalon/edit/{{ jalon.IdJalons }}" class="text-blue-600 hover:underline font-semibold">Modifier</a>
-                            <a href="#" class="text-red-600 hover:underline font-semibold" onclick="event.stopPropagation(); openDeleteModal('/jalon/delete/{{ jalon.IdJalons }}'); return false;">Supprimer</a>
-                        </div>
-                    </div>
-                    {% endfor %}
-                {% else %}
-                <p class="text-center text-gray-500 italic py-8">Aucun jalon</p>
-                {% endif %}
-            </div>
+        <!-- Boutons d'action -->
+        <div class="flex gap-4 justify-center mb-8">
+            <a href="/jalon/create/{{ projet.IdProjet }}" class="bg-[#253da5] hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg border-2 border-[#253da5] transition">
+                Créer un jalon
+            </a>
+            <a href="/accueil" class="bg-gray-600 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg border-2 border-gray-600 transition">
+                Retour à l'accueil
+            </a>
         </div>
     </div>
 
-    <!-- Boutons d'action -->
-    <div class="flex gap-4 justify-center mb-8">
-        <a href="/jalon/create/{{ projet.IdProjet }}" class="bg-[#253da5] hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg border-2 border-[#253da5] transition">
-            Créer un jalon
-        </a>
-        <a href="/accueil" class="bg-gray-600 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg border-2 border-gray-600 transition">
+    {% else %}
+    <div class="bg-[#00040D] border-2 border-red-500 rounded-lg p-8 text-center text-white">
+        <h1 class="text-4xl font-bold text-red-500">Projet non trouvé</h1>
+        <a href="/accueil" class="mt-4 inline-block bg-[#253da5] hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg border-2 border-[#253da5]">
             Retour à l'accueil
         </a>
     </div>
-</div>
+    {% endif %}
 
-{% else %}
-<div class="bg-[#00040D] border-2 border-red-500 rounded-lg p-8 text-center text-white">
-    <h1 class="text-4xl font-bold text-red-500">Projet non trouvé</h1>
-    <a href="/accueil" class="mt-4 inline-block bg-[#253da5] hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg border-2 border-[#253da5]">
-        Retour à l'accueil
-    </a>
-</div>
-{% endif %}
-
-<!-- Bouton de Suppression -->
-<div id="deleteModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-    <div class="bg-[#00040D] border-2 border-red-500 rounded-lg p-8 text-white max-w-md">
-        <h2 class="text-2xl font-bold mb-4 text-red-500">Confirmation de suppression</h2>
-        <p class="text-lg mb-6">Envoyer ce jalon dans le monde des ombres ? Cette action est irréversible.</p>
-        <div class="flex gap-4 justify-center">
-            <button onclick="confirmDelete()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-6 rounded-lg border-2 border-red-600 transition">
-                Supprimer
-            </button>
-            <button onclick="closeDeleteModal()" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg border-2 border-gray-600 transition">
-                Annuler
-            </button>
+    <!-- Bouton de Suppression -->
+    <div id="deleteModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-[#00040D] border-2 border-red-500 rounded-lg p-8 text-white max-w-md">
+            <h2 class="text-2xl font-bold mb-4 text-red-500">Confirmation de suppression</h2>
+            <p class="text-lg mb-6">Envoyer ce jalon dans le monde des ombres ? Cette action est irréversible.</p>
+            <div class="flex gap-4 justify-center">
+                <button onclick="confirmDelete()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-6 rounded-lg border-2 border-red-600 transition">
+                    Supprimer
+                </button>
+                <button onclick="closeDeleteModal()" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg border-2 border-gray-600 transition">
+                    Annuler
+                </button>
+            </div>
         </div>
     </div>
-</div>
 
-<script>
-    let deleteUrl = null;
-    
-    function openDeleteModal(url) {
-        deleteUrl = url;
-        document.getElementById('deleteModal').classList.remove('hidden');
-    }
-    
-    function closeDeleteModal() {
-        deleteUrl = null;
-        document.getElementById('deleteModal').classList.add('hidden');
-    }
-    
-    function confirmDelete() {
-        if (deleteUrl) {
-            window.location.href = deleteUrl;
+    <script>
+        let deleteUrl = null;
+        
+        function openDeleteModal(url) {
+            deleteUrl = url;
+            document.getElementById('deleteModal').classList.remove('hidden');
         }
-    }
-    
-    // Fermer la modale en cliquant en dehors
-    document.getElementById('deleteModal').addEventListener('click', function(e) {
-        if (e.target === this) {
-            closeDeleteModal();
+        
+        function closeDeleteModal() {
+            deleteUrl = null;
+            document.getElementById('deleteModal').classList.add('hidden');
         }
-    });
-</script>{% endblock %}
+        
+        function confirmDelete() {
+            if (deleteUrl) {
+                window.location.href = deleteUrl;
+            }
+        }
+        
+        // Fermer la modale en cliquant en dehors
+        document.getElementById('deleteModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeDeleteModal();
+            }
+        });
+    </script>
+    {% endblock %}
+{%endif%}

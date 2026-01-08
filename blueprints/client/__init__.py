@@ -5,16 +5,19 @@ from blueprints.db import get_db
 from blueprints.api.client import ApiUpload, ApiExport
 from flask import send_file, jsonify
 from datetime import datetime
+from flask_login import login_required, current_user
 
 
 client = Blueprint('client', __name__, template_folder='templates')
 
 
 @client.route('/GestionClients', methods=['GET'])
+@login_required
 def GestionClients():
     return render_template('GestionClients.html')
 
 @client.route('/HistoriqueClient/<int:client_id>', methods=['GET'])
+@login_required
 def HistoriqueClient(client_id):
     db = get_db()
     curseur = db.cursor()
@@ -36,6 +39,7 @@ def HistoriqueClient(client_id):
     return render_template('/historique_client.html', client=clients_list[0], interactions=interactions_list)
 
 @client.route('/file_upload', methods=['GET', 'POST'])
+@login_required
 def file_upload():
     file = request.files.get("file")
 
@@ -54,12 +58,14 @@ def file_upload():
     return render_template('upload.html') 
 
 @client.route('/file_import', methods=['GET'])  
+@login_required
 def file_import():
     ApiExport()
     date = datetime.today().strftime('%Y-%m-%d')
     return send_file('client.csv', as_attachment=True, download_name=f"Clients_{date}.csv", mimetype='text/csv')
 
 @client.route('/historique/<int:IdClient>') # Affiche l'historique des clients
+@login_required
 def historique_client(IdClient):
     db = get_db()
     curseur = db.cursor()
@@ -81,6 +87,7 @@ def historique_client(IdClient):
     return render_template('/historique_client.html', client=clients_list[0], interactions=interactions_list)
 
 @client.route('/ajout_interaction/<int:IdClient>', methods=['POST']) # Formulaire d'ajout d'une interaction associée à un client spécifique
+@login_required
 def ajout_interaction(IdClient):
         date_interaction = request.form.get('date_interaction')
         description = request.form.get('description')
@@ -103,10 +110,12 @@ def ajout_interaction(IdClient):
         return redirect(url_for('client.historique_client', IdClient=IdClient))
 
 @client.route('/ajout_interaction/<int:IdClient>', methods=['GET']) # Ouvre le formulaire d'ajout d'interaction
+@login_required
 def afficher_ajout_interaction(IdClient):
     return render_template('ajout_interaction.html', IdClient=IdClient)
 
 @client.route('/modification_interaction/<int:IdInteraction>', methods=['GET']) # Ouvre le formulaire d'édition d'interaction
+@login_required
 def modification_interaction(IdInteraction):
     db = get_db()
     curseur = db.cursor()
@@ -123,6 +132,7 @@ def modification_interaction(IdInteraction):
     return render_template('modification_interaction.html', interaction=interaction)
 
 @client.route('/modification_interaction/<int:IdInteraction>', methods=['POST']) # Soumet les modifications de l'interaction
+@login_required
 def soumettre_modification_interaction(IdInteraction):
     date_interaction = request.form.get('date_interaction')
     description = request.form.get('description')
@@ -146,6 +156,7 @@ def soumettre_modification_interaction(IdInteraction):
     return redirect(url_for('client.historique_client', IdClient=IdClient))
 
 @client.route('/suppression_interaction/<int:IdClient>', methods=['GET']) # Confirme la suppression d'une interaction
+@login_required
 def suppression_interaction(IdClient):
     db = get_db()
     curseur = db.cursor()
@@ -155,6 +166,7 @@ def suppression_interaction(IdClient):
     return render_template('suppression_interaction.html', IdClient=IdClient, interactions=interactions)
 
 @client.route('/suppression_interaction/<int:IdClient>', methods=['POST']) # Supprime une interaction
+@login_required
 def suppression_interaction_post(IdClient):
     IdInteraction = request.form.get('IdInteraction')
     

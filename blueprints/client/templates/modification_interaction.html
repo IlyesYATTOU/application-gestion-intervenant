@@ -1,35 +1,36 @@
 {% extends "index.html" %}
 
 {% block title %} Modification interaction {% endblock %}
+{% if current_user.is_authenticated %}
+    {% block content %}
 
-{% block content %}
-
-<div class="w-full mx-auto mt-6 px-4">
-    <div class="bg-[#00040D] border-2 border-[#253da5] rounded-lg p-6 mb-8 text-white">
-        <h1 class="text-5xl font-bold mb-4">Modification de l'interaction</h1>
-        
-        {% if interaction %}
-            <form action="/modification_interaction/{{ interaction[0] }}" method="POST" class="space-y-6">
-                <div>
-                    <label for="description" class="block text-gray-300 font-semibold mb-2">Description du message:</label>
-                    <textarea id="description" name="description" rows="4" class="w-full p-3 rounded-lg bg-gray-800 text-white border border-gray-600" required>{{ interaction[3] }}</textarea>
-                </div>
-                <div>
-                    <label for="date_interaction" class="block text-gray-300 font-semibold mb-2">Date de l'interaction:</label>
-                    <input type="date" id="date_interaction" name="date_interaction" value="{{ interaction[2] }}" class="w-full p-3 rounded-lg bg-gray-800 text-white border border-gray-600" required>
-                </div>
-                <div>
-                    <label for="type_interaction" class="block text-gray-300 font-semibold mb-2">Type d'interaction:</label>
-                    <input type="text" id="type_interaction" name="type_interaction" value="{{ interaction[4] }}" class="w-full p-3 rounded-lg bg-gray-800 text-white border border-gray-600" required>
-                </div>
-                <div class="flex items-center space-x-4">
-                    <button type="submit" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-lg transition">Enregistrer les modifications</button>
-                    <a href="{{ url_for('client.historique_client', IdClient=interaction[1]) }}" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg transition">Annuler</a>
-                </div>
-            </form>
-        {% else %}
-            <p class="text-red-500">Interaction non trouvée.</p>
-        {% endif %}
+    <div class="w-full mx-auto mt-6 px-4">
+        <div class="bg-[#00040D] border-2 border-[#253da5] rounded-lg p-6 mb-8 text-white">
+            <h1 class="text-5xl font-bold mb-4">Modification de l'interaction</h1>
+            
+            {% if interaction %}
+                <form action="/modification_interaction/{{ interaction[0] }}" method="POST" class="space-y-6">
+                    <div>
+                        <label for="description" class="block text-gray-300 font-semibold mb-2">Description du message:</label>
+                        <textarea id="description" name="description" rows="4" class="w-full p-3 rounded-lg bg-gray-800 text-white border border-gray-600" required>{{ interaction[3] }}</textarea>
+                    </div>
+                    <div>
+                        <label for="date_interaction" class="block text-gray-300 font-semibold mb-2">Date de l'interaction:</label>
+                        <input type="date" id="date_interaction" name="date_interaction" value="{{ interaction[2] }}" class="w-full p-3 rounded-lg bg-gray-800 text-white border border-gray-600" required>
+                    </div>
+                    <div>
+                        <label for="type_interaction" class="block text-gray-300 font-semibold mb-2">Type d'interaction:</label>
+                        <input type="text" id="type_interaction" name="type_interaction" value="{{ interaction[4] }}" class="w-full p-3 rounded-lg bg-gray-800 text-white border border-gray-600" required>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <button type="submit" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-lg transition">Enregistrer les modifications</button>
+                        <a href="{{ url_for('client.historique_client', IdClient=interaction[1]) }}" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg transition">Annuler</a>
+                    </div>
+                </form>
+            {% else %}
+                <p class="text-red-500">Interaction non trouvée.</p>
+            {% endif %}
+        </div>
     </div>
-</div>
-{% endblock %}
+    {% endblock %}
+{%endif%}

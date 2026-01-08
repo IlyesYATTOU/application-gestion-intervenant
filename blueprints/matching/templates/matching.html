@@ -1,19 +1,21 @@
 {% extends "index.html" %}
 {% block title %}Matching{% endblock %}
+{% if current_user.is_authenticated %}
 
-{% block content %}
-<div class="p-10 text-center">
-    <h1 class="text-4xl font-bold text-white mb-10">Page de matching</h1>
+    {% block content %}
+    <div class="p-10 text-center">
+        <h1 class="text-4xl font-bold text-white mb-10">Page de matching</h1>
 
-    <form method="POST">
-        {{ form.hidden_tag() }}
-        <p class="text-xl text-white mb-4">Choisissez une mission :</p>
-        <p>
-            {{ form.ChoixMission(class="border-2 border-solid border-[#253da5] rounded-lg w-80 text-white p-2 bg-[#00040D]") }}
-        </p>
-        <p>
-            {{ form.submit(class="text-2xl text-white bg-[#253da5] border-2 border-[#253da5] hover:bg-[#0a1128] p-4 rounded-lg mt-8 w-auto cursor-pointer") }}
-        </p>
-    </form>
-</div>
-{% endblock %}
+        <form method="POST">
+            {{ form.hidden_tag() }}
+            <p class="text-xl text-white mb-4">Choisissez une mission :</p>
+            <p>
+                {{ form.ChoixMission(class="border-2 border-solid border-[#253da5] rounded-lg w-80 text-white p-2 bg-[#00040D]") }}
+            </p>
+            <p>
+                {{ form.submit(class="text-2xl text-white bg-[#253da5] border-2 border-[#253da5] hover:bg-[#0a1128] p-4 rounded-lg mt-8 w-auto cursor-pointer") }}
+            </p>
+        </form>
+    </div>
+    {% endblock %}
+{%endif%}

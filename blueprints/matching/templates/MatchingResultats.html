@@ -1,129 +1,131 @@
 {% extends "index.html" %}
 {% block title %}Résultats du Matching{% endblock %}
-{% block content %}
+{% if current_user.is_authenticated %}
 
-<div class='p-10 text-center'>
-    <h1 class="text-white text-4xl font-extrabold">Résultats du Matching</h1>
-</div>
+    {% block content %}
 
-<div class="bg-gradient-to-br from-[#04000D] to-[#00040D] border border-[#253da5] shadow-2xl rounded-xl p-8 mb-10 text-center mx-auto max-w-5xl transform relative overflow-hidden">
-    
-    <h2 class="text-4xl mb-4 font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-200 to-white drop-shadow-sm">{{ mission.Titre }}</h2>
-    <p class="text-blue-100/80 text-lg mb-6 max-w-3xl mx-auto italic leading-relaxed">"{{ mission.DescriptionMission }}"</p>
-    
-    <div class="flex flex-wrap justify-center gap-4 text-blue-200">
-        <div class="flex items-center space-x-2 bg-[#00040D]/20 px-5 py-2 rounded-2xl border border-[#253da5]/50 backdrop-blur-sm">
-            <span class="font-medium">Deadline : {{ mission.Deadline }}</span>
-        </div>
-        <div class="flex items-center space-x-2 bg-[#00040D]/20 px-5 py-2 rounded-2xl border border-[#253da5]/50 backdrop-blur-sm">
-            <span class="font-medium">Charge Horaire : {{ mission.ChargeHoraire }}h</span>
+    <div class='p-10 text-center'>
+        <h1 class="text-white text-4xl font-extrabold">Résultats du Matching</h1>
+    </div>
+
+    <div class="bg-gradient-to-br from-[#04000D] to-[#00040D] border border-[#253da5] shadow-2xl rounded-xl p-8 mb-10 text-center mx-auto max-w-5xl transform relative overflow-hidden">
+        
+        <h2 class="text-4xl mb-4 font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-200 to-white drop-shadow-sm">{{ mission.Titre }}</h2>
+        <p class="text-blue-100/80 text-lg mb-6 max-w-3xl mx-auto italic leading-relaxed">"{{ mission.DescriptionMission }}"</p>
+        
+        <div class="flex flex-wrap justify-center gap-4 text-blue-200">
+            <div class="flex items-center space-x-2 bg-[#00040D]/20 px-5 py-2 rounded-2xl border border-[#253da5]/50 backdrop-blur-sm">
+                <span class="font-medium">Deadline : {{ mission.Deadline }}</span>
+            </div>
+            <div class="flex items-center space-x-2 bg-[#00040D]/20 px-5 py-2 rounded-2xl border border-[#253da5]/50 backdrop-blur-sm">
+                <span class="font-medium">Charge Horaire : {{ mission.ChargeHoraire }}h</span>
+            </div>
         </div>
     </div>
-</div>
 
-<div class="grid grid-cols-3 gap-10 mx-[2%] z-10 shadow-lg rounded-2xl p-6 bg-[#00040D]  border-2 border-[#253da5] max-w-8xl mr-[2%] ml-[2%] mx-auto">
-    {% for Score, Groupe, CompetenceDetails in results %}
-    <!-- header -->
-    <div class="flex flex-col shadow-lg hover:shadow-xl bg-gradient-to-r from-[#00040D] to-[#0a1128] border-2 border-[#253da5] rounded-2xl shadow-[#0a228e] hover:shadow-[#253da5] transition-shadow duration-300 transform hover:scale-105">
+    <div class="grid grid-cols-3 gap-10 mx-[2%] z-10 shadow-lg rounded-2xl p-6 bg-[#00040D]  border-2 border-[#253da5] max-w-8xl mr-[2%] ml-[2%] mx-auto">
+        {% for Score, Groupe, CompetenceDetails in results %}
+        <!-- header -->
+        <div class="flex flex-col shadow-lg hover:shadow-xl bg-gradient-to-r from-[#00040D] to-[#0a1128] border-2 border-[#253da5] rounded-2xl shadow-[#0a228e] hover:shadow-[#253da5] transition-shadow duration-300 transform hover:scale-105">
 
-        <div class ="bg-[#14215E] rounded-t-2xl p-4 border-b-2 border-blue-900/50">
-            <h3 class="text-center text-4xl text-white font-bold" >Proposition {{ loop.index }}</h3>
-            <h3 class="text-center text-xl text-blue-200 font-semibold">Score : {{ Score }}</h3>
-        </div>
-        <!-- contenu-->
-        <div class ="p-4">
-            <h4 class="text-xl uppercase tracking-wide text-blue-300 font-semibold">
-                EQUIPE POTENTIELLE
-            </h4>
+            <div class ="bg-[#14215E] rounded-t-2xl p-4 border-b-2 border-blue-900/50">
+                <h3 class="text-center text-4xl text-white font-bold" >Proposition {{ loop.index }}</h3>
+                <h3 class="text-center text-xl text-blue-200 font-semibold">Score : {{ Score }}</h3>
+            </div>
+            <!-- contenu-->
+            <div class ="p-4">
+                <h4 class="text-xl uppercase tracking-wide text-blue-300 font-semibold">
+                    EQUIPE POTENTIELLE
+                </h4>
 
-            {% for membre in Groupe %}
+                {% for membre in Groupe %}
 
-            <div class="bg-[#00040D] rounded-lg p-2 mb-2 border-2 border-blue-900/50">
-                <p class="text-lg text-white font-bold">
-                    {{ membre.NomIntervenant }} {{ membre.PrenomIntervenant }}
-                </p>
-                <p class="text-gray-300 text-sm">
-                    Disponibilité : {{ membre.DisponibiliteParSemaine }} heures/semaines
-                </p>
-                <h6 class="mt-2 text-blue-300 font-semibold text-sm">Competences:</h6>
-                <ul class="text-white text-sm space-y-3">
-                    {% for comp, niveau in membre.Competences.items() %}
-                        <li class="mb-2">
-                            <div class ="flex justify-between items-center mb-1">
-                                <span class="text-center font-bold text-white mb-1 ">{{ comp }}</span>
-                            </div>
+                <div class="bg-[#00040D] rounded-lg p-2 mb-2 border-2 border-blue-900/50">
+                    <p class="text-lg text-white font-bold">
+                        {{ membre.NomIntervenant }} {{ membre.PrenomIntervenant }}
+                    </p>
+                    <p class="text-gray-300 text-sm">
+                        Disponibilité : {{ membre.DisponibiliteParSemaine }} heures/semaines
+                    </p>
+                    <h6 class="mt-2 text-blue-300 font-semibold text-sm">Competences:</h6>
+                    <ul class="text-white text-sm space-y-3">
+                        {% for comp, niveau in membre.Competences.items() %}
+                            <li class="mb-2">
+                                <div class ="flex justify-between items-center mb-1">
+                                    <span class="text-center font-bold text-white mb-1 ">{{ comp }}</span>
+                                </div>
 
-                            <div class="w-full bg-gray-900 rounded-full h-3">
-                            <div class="bg-blue-500 h-3 rounded-full transition-all duration-500" style="width: {{ (niveau / 10) * 100 }}%"></div>
-                            </div>
+                                <div class="w-full bg-gray-900 rounded-full h-3">
+                                <div class="bg-blue-500 h-3 rounded-full transition-all duration-500" style="width: {{ (niveau / 10) * 100 }}%"></div>
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endfor %}
+            </div>
+            <div class ="bg-[#14215E] rounded-b-2xl h-full p-4 border-t-2 border-blue-900/50">
+                <ul class="list-disc list-inside text-white mb-4 text-lg space-y-1">
+                </ul>
+                <h4 class="text-xl uppercase tracking-wide text-blue-300 font-semibold">
+                    Notes obtenues et compétences requises :
+                </h4>
+
+                <ul class="list-disc list-inside text-white text-lg space-y-1">
+                    {% for comp in CompetenceDetails %}
+                        <li>
+                            {{ comp.Competence }} :
+                            {{ comp.NoteAtteinte }}/{{ comp.NoteRequise}}
                         </li>
                     {% endfor %}
                 </ul>
             </div>
-            {% endfor %}
         </div>
-        <div class ="bg-[#14215E] rounded-b-2xl h-full p-4 border-t-2 border-blue-900/50">
-            <ul class="list-disc list-inside text-white mb-4 text-lg space-y-1">
-            </ul>
-            <h4 class="text-xl uppercase tracking-wide text-blue-300 font-semibold">
-                Notes obtenues et compétences requises :
-            </h4>
+        {% endfor %}
+        <!-- Gestion des erreurs -->
+        {% if results|length == 0 %}
+        <div class="bg-[#00040D] border-2 border-red-500 rounded-lg p-8 text-center max-w-3xl mx-auto">
+        <h2 class="text-3xl font-bold text-red-400 mb-4">
+            Aucun groupe possible
+        </h2>
 
-            <ul class="list-disc list-inside text-white text-lg space-y-1">
-                {% for comp in CompetenceDetails %}
-                    <li>
-                        {{ comp.Competence }} :
-                        {{ comp.NoteAtteinte }}/{{ comp.NoteRequise}}
-                    </li>
-                {% endfor %}
-            </ul>
-        </div>
-    </div>
-    {% endfor %}
-    <!-- Gestion des erreurs -->
-    {% if results|length == 0 %}
-    <div class="bg-[#00040D] border-2 border-red-500 rounded-lg p-8 text-center max-w-3xl mx-auto">
-    <h2 class="text-3xl font-bold text-red-400 mb-4">
-        Aucun groupe possible
-    </h2>
-
-    {% if raison['Date non valide'] == True %}
-        <p class="text-xl text-white">
-            La date de la mission est déjà passée.
-        </p>
-    {% elif total_groupes_testes > 0 and (raison['Deadline trop proche'] / total_groupes_testes) > 0.9 %}
-        <p class="text-xl text-white">
-            La deadline est <span class="font-bold text-red-300">trop proche</span> :
-            aucun groupe ne peut terminer la mission à temps avec sa disponibilité actuelle.
-        </p>
-    {% elif total_groupes_testes == 0 %}
-        <p class="text-xl text-white">
-            Aucun intervenant n'est disponible pour effectuer des tests de matching.
-        </p>
-    {% else %}
-        {% set comp_list = raison['Manque de competences']|dictsort(false, 'value') %}
-        {% if comp_list %}
-            {% set comp = comp_list|last %}
-            <p class="text-xl text-white mb-2">
-                Aucun groupe apte temporellement ne possède la compétence suivante :
+        {% if raison['Date non valide'] == True %}
+            <p class="text-xl text-white">
+                La date de la mission est déjà passée.
             </p>
-
-            <p class="text-2xl font-bold text-blue-300">
-                {{ comp[0] }}
+        {% elif total_groupes_testes > 0 and (raison['Deadline trop proche'] / total_groupes_testes) > 0.9 %}
+            <p class="text-xl text-white">
+                La deadline est <span class="font-bold text-red-300">trop proche</span> :
+                aucun groupe ne peut terminer la mission à temps avec sa disponibilité actuelle.
             </p>
+        {% elif total_groupes_testes == 0 %}
+            <p class="text-xl text-white">
+                Aucun intervenant n'est disponible pour effectuer des tests de matching.
+            </p>
+        {% else %}
+            {% set comp_list = raison['Manque de competences']|dictsort(false, 'value') %}
+            {% if comp_list %}
+                {% set comp = comp_list|last %}
+                <p class="text-xl text-white mb-2">
+                    Aucun groupe apte temporellement ne possède la compétence suivante :
+                </p>
+
+                <p class="text-2xl font-bold text-blue-300">
+                    {{ comp[0] }}
+                </p>
+            {% endif %}
         {% endif %}
     {% endif %}
-{% endif %}
-</div>
-</div>
+    </div>
+    </div>
 
 
 
-<div class="mt-16 text-center">
-    <a href="{{ url_for('matching.Matching') }}" class="text-2xl text-white bg-[#253da5] border-2 border-[#253da5] hover:bg-[#0a1128] p-4 rounded-lg mt-8 w-auto cursor-pointer">
-    Retour au choix de mission
-    </a>
-</div>
+    <div class="mt-16 text-center">
+        <a href="{{ url_for('matching.Matching') }}" class="text-2xl text-white bg-[#253da5] border-2 border-[#253da5] hover:bg-[#0a1128] p-4 rounded-lg mt-8 w-auto cursor-pointer">
+        Retour au choix de mission
+        </a>
+    </div>
 
-{% endblock %}
-
+    {% endblock %}
+{%endif%}

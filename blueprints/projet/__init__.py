@@ -5,6 +5,8 @@ from wtforms import StringField, SelectField, DateField, SubmitField, SelectMult
 from wtforms.widgets import ListWidget, CheckboxInput
 from wtforms.validators import DataRequired, ValidationError
 import requests
+from flask_login import login_required, current_user
+
 
 projet = Blueprint('projet', __name__, template_folder='templates', static_folder='static')
 
@@ -29,6 +31,7 @@ class ProjetForm(FlaskForm):
 
 
 @projet.route('/projet', methods=['GET'])
+@login_required
 def ListeProjets():
     ListeProjet = requests.get(url_for("api.ApiRecuperationInfoProjet", _external=True)).json()
     form = ProjetForm()
@@ -49,6 +52,7 @@ def ListeProjets():
 
 
 @projet.route('/projet/nouveau', methods=['POST'])
+@login_required
 def CreationDeProjet():
     form = ProjetForm()
     form.IdClient.choices = [(str(client[0]), client[1]) for client in requests.get(url_for("api.ApiRecuperationClients", _external=True)).json()]
@@ -90,6 +94,7 @@ class DeleteProjetForm(FlaskForm):
     submit = SubmitField("Supprimer le projet")
 
 @projet.route('/projet/supprimer', methods=['POST'])
+@login_required
 def SuppressionProjet():
     form = DeleteProjetForm()
     form.IdProjet.choices = [(str(projet[0]), projet[1]) for projet in requests.get(url_for("api.ApiRecuperationInfoProjet", _external=True)).json()]
@@ -119,6 +124,7 @@ class ModifierForm(FlaskForm):
 
 #Classe qui correspond au formulaire de creation de projet
 @projet.route('/projet/modifier/<int:IdProjet>', methods=['GET', 'POST'])
+@login_required
 def ModificationProjet(IdProjet):
     # On récupère un format LISTE pour éviter les dictionnaires:
     # [IdProjet, NomProjet, Status, DateDeCreation, IdClient, [IdIntervenant...]]

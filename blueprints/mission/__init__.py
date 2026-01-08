@@ -6,6 +6,8 @@ from wtforms.validators import DataRequired
 import requests
 from datetime import datetime
 from blueprints.api import ApiUploadMission, ApiExportMission
+from flask_login import login_required, current_user
+
 
 mission = Blueprint('mission', __name__, template_folder='templates')
 
@@ -25,7 +27,8 @@ class MissionForm(FlaskForm):
     submit = SubmitField("Ajouter la mission")
 #Classe qui correspond au formulaire de creation de projet
 
-@mission.route('/CreationMission', methods=['GET','POST']) 
+@mission.route('/CreationMission', methods=['GET','POST'])
+@login_required 
 def CreationDeMission():
     form = MissionForm()
     clients = requests.get(url_for("api.ApiRecuperationClients", _external=True)).json()
@@ -52,11 +55,13 @@ def CreationDeMission():
     return  render_template('CreationDeMission.html', form = form)
 
 @mission.route('/HistoriqueMission') 
+@login_required
 def historique():
     missions = requests.get(url_for('api.ApiHistoriqueMission', _external=True)).json()
     return render_template("HistoriqueMission.html", missions=missions)
 
 @mission.route('/file_uploadmission', methods=['GET', 'POST'])
+@login_required
 def file_uploadmission():
     file = request.files.get("file")
     if not file:
@@ -72,10 +77,13 @@ def file_uploadmission():
     return render_template('import_export.html') 
 
 @mission.route('/file_importmission', methods=['GET'])  
+@login_required
 def file_importmission():
     ApiExportMission()
     date = datetime.today().strftime('%Y-%m-%d')
     return send_file('mission.csv', as_attachment=True, download_name=f"Missions_{date}.csv", mimetype='text/csv')
+
 @mission.route('/GestionMissions', methods=['GET'])
+@login_required
 def GestionMissions():
     return render_template('GestionMission.html')

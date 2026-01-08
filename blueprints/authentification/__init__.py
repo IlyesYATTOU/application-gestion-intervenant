@@ -58,6 +58,7 @@ def login():
         cur=db.cursor()
         res = cur.execute('SELECT * FROM Utilisateur WHERE EmailUtilisateur = ?', (mail,))
         user = res.fetchone()
+        cur.close()
         if user: #si utilisateur existe
             if authentification.bcrypt.check_password_hash(user['MdpUtilisateur'], password):
                 logged_user=User(user['IdUtilisateur'],user['NomUtilisateur'],user['PrenomUtilisateur'],user['EmailUtilisateur'], user['IdAlt'])
@@ -74,8 +75,6 @@ def login():
         else:
             flash('Mail incorrect', 'error')
             return render_template('login.html')
-
-    cur.close()
     return render_template('login.html')
 
 def verif_mdp(mdp_hash, mdp):

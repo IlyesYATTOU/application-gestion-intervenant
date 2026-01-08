@@ -1,609 +1,611 @@
 {% extends "index.html" %}
 
 {% block title %}Gestion des Clients{% endblock %}
+{% if current_user.is_authenticated %}
 
-{% block content %}
+    {% block content %}
 
-<link rel="stylesheet" href="{{ url_for('static', filename='css/CreationDeProjet.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/CreationDeProjet.css') }}">
 
 
 
-<h1 class="text-center text-5xl font-bold text-white mb-6 mt-10">Gestion des <span class="text-[#253da5] text-7xl font-bold">Missions</span></h1>
+    <h1 class="text-center text-5xl font-bold text-white mb-6 mt-10">Gestion des <span class="text-[#253da5] text-7xl font-bold">Missions</span></h1>
 
-<div class="flex flex-row w-[98%] ml-[1%] mr-[1%] mt-4 gap-4">
-    <div class="w-3/4">
-    <table id="Client" class="w-full bg-[#00040D] border-2 border-[#253da5] rounded-lg text-white border-separate border-spacing-0">
-        <thead>
-            <tr>
-                <th class="p-4 text-center text-xl">IdMission</th>
-                <th class="p-4 text-center text-xl">Titre</th>
-                <th class="p-4 text-center text-xl">Commanditaire</th>
-                <th class="p-4 text-center text-xl">DescriptionMission</th>
-                <th class="p-4 text-center text-xl">ChargeHoraire</th>
-                <th class="p-4 text-center text-xl">Deadline</th>
-                <th class="p-4 text-center text-xl">Competences</th>
-                <th class="p-4 text-center text-xl">Drive</th>
+    <div class="flex flex-row w-[98%] ml-[1%] mr-[1%] mt-4 gap-4">
+        <div class="w-3/4">
+        <table id="Client" class="w-full bg-[#00040D] border-2 border-[#253da5] rounded-lg text-white border-separate border-spacing-0">
+            <thead>
+                <tr>
+                    <th class="p-4 text-center text-xl">IdMission</th>
+                    <th class="p-4 text-center text-xl">Titre</th>
+                    <th class="p-4 text-center text-xl">Commanditaire</th>
+                    <th class="p-4 text-center text-xl">DescriptionMission</th>
+                    <th class="p-4 text-center text-xl">ChargeHoraire</th>
+                    <th class="p-4 text-center text-xl">Deadline</th>
+                    <th class="p-4 text-center text-xl">Competences</th>
+                    <th class="p-4 text-center text-xl">Drive</th>
 
-            </tr>
-        </thead>
-    <tbody id="ClientTableBody">
-        <!-- Les données des missions seront insérées ici via JavaScript -->
-    </tbody>
-    </table>
-    </div>
-    <div class="w-1/4 flex flex-col space-y-4">
-        <button id="AjouterMission" class="mt-4 ml-12 text-xl text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-5 rounded-lg">Ajouter Mission</button>
-        <button id="SupprimerMission" class="mt-4 ml-12 text-xl text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-5 rounded-lg">Supprimer Mission</button>
-        <button id="ModifierMission" class="mt-4 ml-12 text-xl text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-5 rounded-lg">Modifier Mission</button>
-        <a href="{{ url_for('mission.historique')}}" class="ml-12 mt-4 text-xl text-center text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-5 rounded-lg"> Historique Mission</a>
-    </div>
-</div>
-<!-- Popup pour choisir le client-->
- <div id="ChoisirClientPopupSupp" class='popup-overlay'>
-    <div class="popup-content relative bg-[#00040D] border-2 border-[#253da5] rounded-lg p-6">
-        <h2 class="text-3xl font-bold mb-6 text-white">Choissisez une mission</h2>
-        <select id="MissionSelect" class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
-            <!-- Ici on met les clients via JS -->
-        </select>
-        <div class="BoutonDansPopUp flex gap-3 pt-4">
-            <button id="ConfirmerChoixMission" class="bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition w-full">Confirmer</button>
-            <button id="AnnulerChoixMission" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg transition w-full">Annuler</button>
+                </tr>
+            </thead>
+        <tbody id="ClientTableBody">
+            <!-- Les données des missions seront insérées ici via JavaScript -->
+        </tbody>
+        </table>
+        </div>
+        <div class="w-1/4 flex flex-col space-y-4">
+            <button id="AjouterMission" class="mt-4 ml-12 text-xl text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-5 rounded-lg">Ajouter Mission</button>
+            <button id="SupprimerMission" class="mt-4 ml-12 text-xl text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-5 rounded-lg">Supprimer Mission</button>
+            <button id="ModifierMission" class="mt-4 ml-12 text-xl text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-5 rounded-lg">Modifier Mission</button>
+            <a href="{{ url_for('mission.historique')}}" class="ml-12 mt-4 text-xl text-center text-white bg-[#253da5] hover:bg-[#67a2d8ff] p-5 rounded-lg"> Historique Mission</a>
         </div>
     </div>
- </div>
-
-<!-- Popup pour choisir le client-->
- <div id="ChoisirClientPopupModif" class='popup-overlay'>
-    <div class="popup-content relative bg-[#00040D] border-2 border-[#253da5] rounded-lg p-6">
-        <h2 class="text-3xl font-bold mb-6 text-white">Choisir un client</h2>
-        <select id="MissionSelectModif" class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
-            <!-- Ici on met les clients via JS -->
-        </select>
-        <div class="BoutonDansPopUp flex gap-3 pt-4">
-            <button id="ConfirmerChoixMissionModif" class="bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition w-full">Confirmer</button>
-            <button id="AnnulerChoixMissionModif" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg transition w-full">Annuler</button>
-        </div>
-    </div>
- </div>
-
-
-
-
-<!-- Code concernant le contenue des Pop UP-->
-
-<!-- Pop up Ajouter Mission -->
-<div id="AjouterMissionPopUp" class="popup-overlay">
-    <div class="popup-content bg-[#00040D] border-2 border-[#253da5] rounded-lg p-6">
-        <h2 class="text-3xl font-bold mb-6 text-white text-center">Ajouter une missions</h2>
-
-        <form id="AjouterMissionForm" class="space-y-6">
-            <div>
-                <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">
-                    Titre de la mission :
-                </label>
-                <input type="text" name="TitreMission" required class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
-            </div>
-            <div>
-                <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">
-                    Description de la mission :
-                </label>
-                <input type="text" name="DescriptionMission" required class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
-            </div>
-            <div>
-                <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">
-                    Charge Horaire Totale :
-                </label>
-                <input type="number" name="ChargeHoraire" required class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
-            </div>
-            <div>
-                <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">
-                    Commanditaire :
-                </label>
-                <select name="IdClient" id="MissionSelectMission" class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
-                    <!-- Les options seront ajoutées via JavaScript -->
-                </select>
-            </div>
-            <div>
-                <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">
-                    Deadline (YYYY-MM-DD) :
-                </label>
-                <input type="date" name="Deadline" required class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg
-                    text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
-            </div>
-            <div>
-                <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">
-                    Drive de la mission:
-                </label>
-                <input type="text" name="DriveMission" class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
-            </div>
-            <div>
-                <button type="button" id="AjouterCompetenceBtn" class="mt-2 bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition">Ajouter une compétence requises</button>
-                <div id="CompetencesContainer" class="mt-4 space-y-2">
-                    <!-- Les compétences ajoutées apparaîtront ici -->
-            </div>
-                
-                <div class="BoutonDansPopUp flex gap-3 pt-4">
-                <button type="submit" id="ValiderAjouterMission" class="bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition w-full">Ajouter</button>
-                <button type="button" id="CloseAjouterMissionPopUp" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg transition w-full">Annuler</button>
-            </div>
-        </form>
-    </div>
- </div>
-</div>
-
-
- <!-- Pop up Modifier Client -->
-    <div id="ModifierMissionPopUp" class="popup-overlay">
-    <div class="popup-content bg-[#00040D] border-2 border-[#253da5] rounded-lg p-6">
-        <h2 class="text-3xl font-bold mb-6 text-white">Modifier Client</h2>
-        <form id="modifierMissionForm" class="space-y-6">
-            <input type="hidden" name="IdMission">
-            <div>
-                <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">
-                    Titre de la mission :
-                </label>
-                <input type="text" name="TitreMission" required class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
-            </div>
-            <div>
-                <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">
-                    Description de la mission :
-                </label>
-                
-                <input type="text" name="DescriptionMission" required class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
-            </div>
-            <div>
-                <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">
-                    Charge Horaire Totale :
-                </label>
-                <input type="number" name="ChargeHoraire" required class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
-            </div>
-            <div>
-                <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">
-                        Deadline (YYYY-MM-DD) :
-                </label>
-                <input type="date" name="Deadline" required class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg
-                    text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
-            </div>
-            <div>
-                <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">
-                    Commanditaire :
-                </label>
-                <select name="IdClient" id="MissionSelectClientModif" class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
-                </select>
-            </div>
-            <div>
-                <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">
-                    Drive de la mission:
-                </label>
-                <input type="text" name="DriveMission" class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
-            </div>
-            <div>
-                <button type="button" id="AjouterCompetenceBtnModif" class="mt-2 bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition">Ajouter une compétence requises</button>
-                <div id="ModifierCompetencesContainer" class="mt-4 space-y-2">
-                    <!-- Les compétences ajoutées apparaîtront ici -->
-                </div>
-            </div>
+    <!-- Popup pour choisir le client-->
+    <div id="ChoisirClientPopupSupp" class='popup-overlay'>
+        <div class="popup-content relative bg-[#00040D] border-2 border-[#253da5] rounded-lg p-6">
+            <h2 class="text-3xl font-bold mb-6 text-white">Choissisez une mission</h2>
+            <select id="MissionSelect" class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+                <!-- Ici on met les clients via JS -->
+            </select>
             <div class="BoutonDansPopUp flex gap-3 pt-4">
-                <button type="submit" class="bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition w-full">Modifier</button>
-                <button type="button" id="CloseModifierMissionPopUp" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg transition w-full">Annuler</button>
+                <button id="ConfirmerChoixMission" class="bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition w-full">Confirmer</button>
+                <button id="AnnulerChoixMission" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg transition w-full">Annuler</button>
             </div>
-        </form>
+        </div>
+    </div>
+
+    <!-- Popup pour choisir le client-->
+    <div id="ChoisirClientPopupModif" class='popup-overlay'>
+        <div class="popup-content relative bg-[#00040D] border-2 border-[#253da5] rounded-lg p-6">
+            <h2 class="text-3xl font-bold mb-6 text-white">Choisir un client</h2>
+            <select id="MissionSelectModif" class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+                <!-- Ici on met les clients via JS -->
+            </select>
+            <div class="BoutonDansPopUp flex gap-3 pt-4">
+                <button id="ConfirmerChoixMissionModif" class="bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition w-full">Confirmer</button>
+                <button id="AnnulerChoixMissionModif" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg transition w-full">Annuler</button>
+            </div>
+        </div>
+    </div>
+
+
+
+
+    <!-- Code concernant le contenue des Pop UP-->
+
+    <!-- Pop up Ajouter Mission -->
+    <div id="AjouterMissionPopUp" class="popup-overlay">
+        <div class="popup-content bg-[#00040D] border-2 border-[#253da5] rounded-lg p-6">
+            <h2 class="text-3xl font-bold mb-6 text-white text-center">Ajouter une missions</h2>
+
+            <form id="AjouterMissionForm" class="space-y-6">
+                <div>
+                    <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">
+                        Titre de la mission :
+                    </label>
+                    <input type="text" name="TitreMission" required class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+                </div>
+                <div>
+                    <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">
+                        Description de la mission :
+                    </label>
+                    <input type="text" name="DescriptionMission" required class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+                </div>
+                <div>
+                    <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">
+                        Charge Horaire Totale :
+                    </label>
+                    <input type="number" name="ChargeHoraire" required class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+                </div>
+                <div>
+                    <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">
+                        Commanditaire :
+                    </label>
+                    <select name="IdClient" id="MissionSelectMission" class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+                        <!-- Les options seront ajoutées via JavaScript -->
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">
+                        Deadline (YYYY-MM-DD) :
+                    </label>
+                    <input type="date" name="Deadline" required class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg
+                        text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+                </div>
+                <div>
+                    <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">
+                        Drive de la mission:
+                    </label>
+                    <input type="text" name="DriveMission" class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+                </div>
+                <div>
+                    <button type="button" id="AjouterCompetenceBtn" class="mt-2 bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition">Ajouter une compétence requises</button>
+                    <div id="CompetencesContainer" class="mt-4 space-y-2">
+                        <!-- Les compétences ajoutées apparaîtront ici -->
+                </div>
+                    
+                    <div class="BoutonDansPopUp flex gap-3 pt-4">
+                    <button type="submit" id="ValiderAjouterMission" class="bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition w-full">Ajouter</button>
+                    <button type="button" id="CloseAjouterMissionPopUp" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg transition w-full">Annuler</button>
+                </div>
+            </form>
+        </div>
     </div>
     </div>
 
 
-{% endblock %}
-{% block script %}
-<script>
-document.addEventListener('DOMContentLoaded', () => { //DOMContentLoaded signifit que la page est integralement chargee
-//tableau initial    
-    const tableBody = document.getElementById('ClientTableBody'); //je recup le tableau (const est une variable qui ne changera pas)
-//Element pour ajouter
-    const form = document.getElementById('AjouterMissionForm');
-    const ajouterCompetenceBtn = document.getElementById('AjouterCompetenceBtn');
-    const competencesContainer = document.getElementById('CompetencesContainer');
-    const SupprimerCompetenceBtn = document.getElementById('CompetencesContainer');
+    <!-- Pop up Modifier Client -->
+        <div id="ModifierMissionPopUp" class="popup-overlay">
+        <div class="popup-content bg-[#00040D] border-2 border-[#253da5] rounded-lg p-6">
+            <h2 class="text-3xl font-bold mb-6 text-white">Modifier Client</h2>
+            <form id="modifierMissionForm" class="space-y-6">
+                <input type="hidden" name="IdMission">
+                <div>
+                    <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">
+                        Titre de la mission :
+                    </label>
+                    <input type="text" name="TitreMission" required class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+                </div>
+                <div>
+                    <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">
+                        Description de la mission :
+                    </label>
+                    
+                    <input type="text" name="DescriptionMission" required class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+                </div>
+                <div>
+                    <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">
+                        Charge Horaire Totale :
+                    </label>
+                    <input type="number" name="ChargeHoraire" required class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+                </div>
+                <div>
+                    <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">
+                            Deadline (YYYY-MM-DD) :
+                    </label>
+                    <input type="date" name="Deadline" required class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg
+                        text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+                </div>
+                <div>
+                    <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">
+                        Commanditaire :
+                    </label>
+                    <select name="IdClient" id="MissionSelectClientModif" class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-lg font-semibold text-[#1d4c9c] mb-2">
+                        Drive de la mission:
+                    </label>
+                    <input type="text" name="DriveMission" class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+                </div>
+                <div>
+                    <button type="button" id="AjouterCompetenceBtnModif" class="mt-2 bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition">Ajouter une compétence requises</button>
+                    <div id="ModifierCompetencesContainer" class="mt-4 space-y-2">
+                        <!-- Les compétences ajoutées apparaîtront ici -->
+                    </div>
+                </div>
+                <div class="BoutonDansPopUp flex gap-3 pt-4">
+                    <button type="submit" class="bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition w-full">Modifier</button>
+                    <button type="button" id="CloseModifierMissionPopUp" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg transition w-full">Annuler</button>
+                </div>
+            </form>
+        </div>
+        </div>
 
-    //Element pour supp
-    const SupprimerMission = document.getElementById('SupprimerMission');
-    const MissionSelect = document.getElementById('MissionSelect');
-    const ChoisirClientPopupSupp = document.getElementById('ChoisirClientPopupSupp');
-    const ConfirmerChoixMissionBtn = document.getElementById('ConfirmerChoixMission');
-    const annulerChoixMissionBtn = document.getElementById('AnnulerChoixMission');
+
+    {% endblock %}
+    {% block script %}
+    <script>
+    document.addEventListener('DOMContentLoaded', () => { //DOMContentLoaded signifit que la page est integralement chargee
+    //tableau initial    
+        const tableBody = document.getElementById('ClientTableBody'); //je recup le tableau (const est une variable qui ne changera pas)
+    //Element pour ajouter
+        const form = document.getElementById('AjouterMissionForm');
+        const ajouterCompetenceBtn = document.getElementById('AjouterCompetenceBtn');
+        const competencesContainer = document.getElementById('CompetencesContainer');
+        const SupprimerCompetenceBtn = document.getElementById('CompetencesContainer');
+
+        //Element pour supp
+        const SupprimerMission = document.getElementById('SupprimerMission');
+        const MissionSelect = document.getElementById('MissionSelect');
+        const ChoisirClientPopupSupp = document.getElementById('ChoisirClientPopupSupp');
+        const ConfirmerChoixMissionBtn = document.getElementById('ConfirmerChoixMission');
+        const annulerChoixMissionBtn = document.getElementById('AnnulerChoixMission');
 
 
-    //elt pour modifier
-    const ModifierMission = document.getElementById('ModifierMission');
-    const MissionSelectModif = document.getElementById('MissionSelectModif');
-    const ChoisirClientPopupModif = document.getElementById('ChoisirClientPopupModif');
-    const ConfirmerChoixMissionBtnModif = document.getElementById('ConfirmerChoixMissionModif');
-    const annulerChoixMissionBtnModif = document.getElementById('AnnulerChoixMissionModif');
-    const modifierPopup = document.getElementById('ModifierMissionPopUp');
-    console.log("[DEBUG] modifierPopup:", modifierPopup);
-    const modifierMissionForm = document.getElementById('modifierMissionForm');
-    const ModifierCompetencesContainer = document.getElementById('ModifierCompetencesContainer');
-    const SupprimerCompetenceBtnModif = document.getElementById('ModifierCompetencesContainer');
+        //elt pour modifier
+        const ModifierMission = document.getElementById('ModifierMission');
+        const MissionSelectModif = document.getElementById('MissionSelectModif');
+        const ChoisirClientPopupModif = document.getElementById('ChoisirClientPopupModif');
+        const ConfirmerChoixMissionBtnModif = document.getElementById('ConfirmerChoixMissionModif');
+        const annulerChoixMissionBtnModif = document.getElementById('AnnulerChoixMissionModif');
+        const modifierPopup = document.getElementById('ModifierMissionPopUp');
+        console.log("[DEBUG] modifierPopup:", modifierPopup);
+        const modifierMissionForm = document.getElementById('modifierMissionForm');
+        const ModifierCompetencesContainer = document.getElementById('ModifierCompetencesContainer');
+        const SupprimerCompetenceBtnModif = document.getElementById('ModifierCompetencesContainer');
 
 
 
-    // Gestion de la pop-up Ajouter Mission
-    const popup = document.getElementById('AjouterMissionPopUp');
-    const openBtn = document.getElementById('AjouterMission');
-    const closeBtn = document.getElementById('CloseAjouterMissionPopUp');
-    const closeModifierBtn = document.getElementById('CloseModifierMissionPopUp');
+        // Gestion de la pop-up Ajouter Mission
+        const popup = document.getElementById('AjouterMissionPopUp');
+        const openBtn = document.getElementById('AjouterMission');
+        const closeBtn = document.getElementById('CloseAjouterMissionPopUp');
+        const closeModifierBtn = document.getElementById('CloseModifierMissionPopUp');
 
-    async function RecupTableauMission() {
-            reponse = await fetch('/api/mission/get')
-            if (!reponse.ok) {throw new Error('Erreur lors de la récupération des clients'); //si la reponse est pas ok on lance une erreur response.ok permet de dire si 200–299 donc si c'est un sucess d'apres les code html 
-            }
-            const data = await reponse.json(); //on recupere les clients en json
-                tableBody.innerHTML = ''; //on vide le tableau avant de le remplir a nouveau
-                data.forEach(mission => { //pour chaque mission dans les donnees recuperees
-                    const row = document.createElement('tr'); //on cree une ligne 
-                    row.innerHTML = `
-                        <td class="p-4 text-center border-b border-gray-700">${mission.IdMission}</td>
-                        <td class="p-4 text-center border-b border-gray-700">${mission.TitreMission}</td>
-                        <td class="p-4 text-center border-b border-gray-700">${mission.NomClient}</td>
-                        <td class="p-4 text-center border-b border-gray-700">${mission.DescriptionMission}</td>
-                        <td class="p-4 text-center border-b border-gray-700">${mission.ChargeHoraire}</td>
-                        <td class="p-4 text-center border-b border-gray-700">${mission.Deadline}</td>
-                        <td class="p-4 text-center border-b border-gray-700">
-                            ${Array.isArray(mission.Competences) && mission.Competences.length > 0 ? mission.Competences.map(c => c.nom + ' : ' + c.note + '/10' + '<br>').join(' ') : 'Pas de competences'}
-                        </td>
-                        <td class="p-4 text-center border-b border-gray-700">${mission.DriveMission || 'Pas de drive associé'}</td>
-                    `;
-                    tableBody.appendChild(row); //on ajoute la ligne au tableau
+        async function RecupTableauMission() {
+                reponse = await fetch('/api/mission/get')
+                if (!reponse.ok) {throw new Error('Erreur lors de la récupération des clients'); //si la reponse est pas ok on lance une erreur response.ok permet de dire si 200–299 donc si c'est un sucess d'apres les code html 
+                }
+                const data = await reponse.json(); //on recupere les clients en json
+                    tableBody.innerHTML = ''; //on vide le tableau avant de le remplir a nouveau
+                    data.forEach(mission => { //pour chaque mission dans les donnees recuperees
+                        const row = document.createElement('tr'); //on cree une ligne 
+                        row.innerHTML = `
+                            <td class="p-4 text-center border-b border-gray-700">${mission.IdMission}</td>
+                            <td class="p-4 text-center border-b border-gray-700">${mission.TitreMission}</td>
+                            <td class="p-4 text-center border-b border-gray-700">${mission.NomClient}</td>
+                            <td class="p-4 text-center border-b border-gray-700">${mission.DescriptionMission}</td>
+                            <td class="p-4 text-center border-b border-gray-700">${mission.ChargeHoraire}</td>
+                            <td class="p-4 text-center border-b border-gray-700">${mission.Deadline}</td>
+                            <td class="p-4 text-center border-b border-gray-700">
+                                ${Array.isArray(mission.Competences) && mission.Competences.length > 0 ? mission.Competences.map(c => c.nom + ' : ' + c.note + '/10' + '<br>').join(' ') : 'Pas de competences'}
+                            </td>
+                            <td class="p-4 text-center border-b border-gray-700">${mission.DriveMission || 'Pas de drive associé'}</td>
+                        `;
+                        tableBody.appendChild(row); //on ajoute la ligne au tableau
+                    });
+                }
+                RecupTableauMission()
+
+                .catch(err => {
+                    console.error('Erreur lors de la récupération des missions:', err);
                 });
+
+
+
+        function fermerTousLesPopups() {
+        document.querySelectorAll('.popup-overlay').forEach(popup => {
+            popup.classList.remove('active');
+        });
+    }
+        openBtn.addEventListener('click', () => {
+            chargerClientsPourMission();
+            fermerTousLesPopups();
+            popup.classList.add('active');
+        });
+
+        closeBtn.addEventListener('click', () => {
+            popup.classList.remove('active');
+        });
+
+        closeModifierBtn.addEventListener('click', () => {
+            modifierPopup.classList.remove('active');
+        });
+        
+        ajouterCompetenceBtn.addEventListener('click', () => {
+            const div = document.createElement('div');
+            div.innerHTML = `
+                <input type="text" name="CompetenceNom" placeholder="Nom de la compétence" class="w-1/2 px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+                <input type="number" name="CompetenceNote" placeholder="Note (0-10)" min="0" max="10" class="w-1/4 px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+                <button type="button" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg transition remove-competence-btn">Supprimer</button>
+            `;
+            competencesContainer.appendChild(div);
+        });
+
+        SupprimerCompetenceBtn.addEventListener('click', (event) => {
+        if (event.target.classList.contains('remove-competence-btn')) {
+                event.target.parentElement.remove();
             }
-            RecupTableauMission()
+        });
 
-            .catch(err => {
-                console.error('Erreur lors de la récupération des missions:', err);
-            });
-
-
-
-    function fermerTousLesPopups() {
-    document.querySelectorAll('.popup-overlay').forEach(popup => {
-        popup.classList.remove('active');
-    });
-}
-    openBtn.addEventListener('click', () => {
-        chargerClientsPourMission();
-        fermerTousLesPopups();
-        popup.classList.add('active');
-    });
-
-    closeBtn.addEventListener('click', () => {
-        popup.classList.remove('active');
-    });
-
-    closeModifierBtn.addEventListener('click', () => {
-        modifierPopup.classList.remove('active');
-    });
-    
-    ajouterCompetenceBtn.addEventListener('click', () => {
-        const div = document.createElement('div');
-        div.innerHTML = `
-            <input type="text" name="CompetenceNom" placeholder="Nom de la compétence" class="w-1/2 px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
-            <input type="number" name="CompetenceNote" placeholder="Note (0-10)" min="0" max="10" class="w-1/4 px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
-            <button type="button" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg transition remove-competence-btn">Supprimer</button>
-        `;
-        competencesContainer.appendChild(div);
-    });
-
-    SupprimerCompetenceBtn.addEventListener('click', (event) => {
-       if (event.target.classList.contains('remove-competence-btn')) {
-            event.target.parentElement.remove();
+        async function chargerClientsPourMission() {
+            try {
+                const reponse = await fetch('/api/client/get');
+                const clients = await reponse.json();
+                const MissionSelectMission = document.getElementById('MissionSelectMission');
+                MissionSelectMission.innerHTML = '<option value="">-- Sélectionner un client --</option>';
+                clients.forEach(client => {
+                    const option = document.createElement('option');
+                    option.value = client.IdClient; // valeur l'id 
+                    option.textContent = client.NomClient; // le text est le nom
+                    MissionSelectMission.appendChild(option);
+                });
+            } catch (err) {
+                console.error(err);
+                alert('Erreur lors de la récupération des clients pour la mission');
+            }
         }
-    });
 
-    async function chargerClientsPourMission() {
+        async function chargerClientsPourModification() {
+            try {
+                const reponse = await fetch('/api/client/get');
+                const clients = await reponse.json();
+                const select = document.getElementById('MissionSelectClientModif');
+                select.innerHTML = '<option value="">-- Sélectionner un client --</option>';
+                clients.forEach(client => {
+                    const option = document.createElement('option');
+                    option.value = client.IdClient;
+                    option.textContent = client.NomClient;
+                    select.appendChild(option);
+                });
+            } catch (err) {
+                console.error(err);
+                alert('Erreur lors de la récupération des clients pour la modification');
+            }
+        }
+
+        form.addEventListener('submit', async (event) => {
+                event.preventDefault(); //empeche de recharger la page quand on click sur le form
+                const formData = new FormData(form); //on recupere les donnees du form mais en gardant les methods qui s'applique a la class form 
+    //            (TitreMission, DescriptionMission, ChargeHoraire, Deadline, IdMission)
+    //            VALUES (?, ?, ?, ?, ?)
+                const data = {
+                    TitreMission: formData.get('TitreMission'),
+                    DescriptionMission: formData.get('DescriptionMission'),
+                    ChargeHoraire: formData.get('ChargeHoraire'),
+                    Deadline: formData.get('Deadline'),
+                    IdClient: formData.get('IdClient'),
+                    DriveMission: formData.get('DriveMission'),
+                    Competences: Array.from(competencesContainer.children).map(div => ({
+                        Nom: div.querySelector('input[name="CompetenceNom"]').value,
+                        Note: parseInt(div.querySelector('input[name="CompetenceNote"]').value, 10)
+                    })),  
+                };
+
+                try {
+                    const reponse = await fetch('/api/mission/create', {
+                        method:'POST',
+                        headers: {
+                            'Content-Type': 'application/json' //on precise qu'on envoie du json 
+                        },
+                        body: JSON.stringify(data) //on envoie les donnees en json
+                    });
+
+                    if (!reponse.ok) {
+                        throw new Error('Erreur lors de la creation de la mission');
+                    }
+
+                    form.reset(); //on reset le form
+                    popup.classList.remove('active'); //on ferme la pop up
+                    await RecupTableauMission(); //on recharge le tableau
+                } catch (err) {
+                    console.error(err); //on affiche l'erreur dans la console
+                    alert(`Erreur lors de la création de la mission ${err.message}`); //on affiche l'erreur 
+                }
+        });
+        SupprimerMission.addEventListener('click', async (event) => {
+            try {
+                const reponse = await fetch('/api/mission/get');
+                const missions = await reponse.json();
+                MissionSelect.innerHTML = '';
+                missions.forEach(mission => {
+                    const option = document.createElement('option');
+                    option.value = mission.IdMission; // valeur l'id 
+                    option.textContent = mission.TitreMission; // le text est le nom
+                    MissionSelect.appendChild(option);
+                });
+                ChoisirClientPopupSupp.classList.add('active');
+                await RecupTableauMission();
+            } catch (err) {
+                console.error(err);
+                alert('Erreur lors de la récupération des clients pour la suppression');
+            }
+        })
+        annulerChoixMissionBtn.addEventListener('click', () => {
+            ChoisirClientPopupSupp.classList.remove('active');
+        });
+        
+        ConfirmerChoixMissionBtn.addEventListener('click', async (event) => {
+
+            const missionId = MissionSelect.value;
+                    if (!missionId) {
+                alert('Veuillez sélectionner une mission à supprimer.');
+                return;
+            }
+            event.preventDefault();
+            try {
+                const reponse = await fetch(`/api/mission/delete/${missionId}`, {
+                    method: 'DELETE'
+                });
+                if (!reponse.ok) {
+                    throw new Error('Erreur lors de la suppression de la mission');
+                }
+                ChoisirClientPopupSupp.classList.remove('active');
+                await RecupTableauMission();
+                
+            } catch (err) {
+                console.error(err);
+                alert(`Erreur lors de la suppression de la mission: ${err.message}`);
+            }
+        });
+        //on fait maintenant pour modifier 
+
+        ModifierMission.addEventListener('click', async () => {
         try {
-            const reponse = await fetch('/api/client/get');
-            const clients = await reponse.json();
-            const MissionSelectMission = document.getElementById('MissionSelectMission');
-            MissionSelectMission.innerHTML = '<option value="">-- Sélectionner un client --</option>';
-            clients.forEach(client => {
+            fermerTousLesPopups();
+            chargerClientsPourModification();
+
+            const response = await fetch('/api/mission/get');
+            if (!response.ok) throw new Error(`Erreur HTTP: ${response.status}`);
+            const missions = await response.json();
+
+            MissionSelectModif.innerHTML = '';
+            missions.forEach(mission => {
                 const option = document.createElement('option');
-                option.value = client.IdClient; // valeur l'id 
-                option.textContent = client.NomClient; // le text est le nom
-                MissionSelectMission.appendChild(option);
+                option.value = mission.IdMission;
+                option.textContent = mission.TitreMission;
+                MissionSelectModif.appendChild(option);
             });
+
+
+            ChoisirClientPopupModif.classList.add('active');
+
         } catch (err) {
             console.error(err);
-            alert('Erreur lors de la récupération des clients pour la mission');
+            alert(`Erreur lors de la récupération des missions: ${err.message}`);
         }
-    }
+    });
 
-    async function chargerClientsPourModification() {
+    ConfirmerChoixMissionBtnModif.addEventListener('click', async (event) => {
+        event.preventDefault();
+        const missionId = MissionSelectModif.value;
+        if (!missionId) {
+            alert("Veuillez sélectionner une mission.");
+            return;
+        }
+
         try {
-            const reponse = await fetch('/api/client/get');
-            const clients = await reponse.json();
-            const select = document.getElementById('MissionSelectClientModif');
-            select.innerHTML = '<option value="">-- Sélectionner un client --</option>';
-            clients.forEach(client => {
-                const option = document.createElement('option');
-                option.value = client.IdClient;
-                option.textContent = client.NomClient;
-                select.appendChild(option);
-            });
-        } catch (err) {
-            console.error(err);
-            alert('Erreur lors de la récupération des clients pour la modification');
-        }
-    }
+            console.log("[DEBUG] Mission sélectionnée :", missionId);
 
-    form.addEventListener('submit', async (event) => {
-            event.preventDefault(); //empeche de recharger la page quand on click sur le form
-            const formData = new FormData(form); //on recupere les donnees du form mais en gardant les methods qui s'applique a la class form 
-//            (TitreMission, DescriptionMission, ChargeHoraire, Deadline, IdMission)
-//            VALUES (?, ?, ?, ?, ?)
+            const response = await fetch(`/api/mission/get/${missionId}`);
+            if (!response.ok) throw new Error(`Erreur HTTP: ${response.status}`);
+            const mission = await response.json();
+            console.log("[DEBUG] Données de la mission récupérées :", mission);
+
+
+            modifierMissionForm.querySelector('[name="IdMission"]').value = missionId;
+            modifierMissionForm.querySelector('[name="TitreMission"]').value = mission.TitreMission || '';
+            modifierMissionForm.querySelector('[name="DescriptionMission"]').value = mission.DescriptionMission || '';
+            modifierMissionForm.querySelector('[name="ChargeHoraire"]').value = mission.ChargeHoraire || '';
+            modifierMissionForm.querySelector('[name="Deadline"]').value = mission.Deadline || '';
+            modifierMissionForm.querySelector('[name="DriveMission"]').value = mission.DriveMission || '';
+            modifierMissionForm.querySelector('[name="IdClient"]').value = mission.IdClient || '';
+
+
+            ModifierCompetencesContainer.innerHTML = '';
+            if (Array.isArray(mission.Competences) && mission.Competences.length > 0) {
+                mission.Competences.forEach(competence => {
+                    const div = document.createElement('div');
+                    div.innerHTML = `
+                        <input type="text" name="CompetenceNom" value="${competence.nom || competence.Nom || 'Pas de competences'}" 
+                            class="w-1/2 px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white">
+                        <input type="number" name="CompetenceNote" value="${competence.note || competence.Note || ''}" min="0" max="10"
+                            class="w-1/4 px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white">
+                        <button type="button" class="remove-competence-btn bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded-lg">
+                            Supprimer
+                        </button>
+                    `;
+                    ModifierCompetencesContainer.appendChild(div);
+                });
+                    SupprimerCompetenceBtnModif.addEventListener('click', (event) => {
+        if (event.target.classList.contains('remove-competence-btn')) {
+                event.target.parentElement.remove();
+            }
+        });
+            } else 
+            { 
+                alert('Pas de compétences associées à cette mission.');
+            }
+
+
+
+            ChoisirClientPopupModif.classList.remove('active');
+
+            // Ouvrir la popup de modification
+            modifierPopup.classList.add('active');
+
+            console.log("[DEBUG] Popup modification affichée");
+
+        } catch (err) {
+            console.error("[DEBUG] Erreur :", err);
+            alert(`Erreur lors de la récupération de la mission: ${err.message}`);
+        }
+    });
+
+        modifierMissionForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            const formData = new FormData(modifierMissionForm);
+            const missionId = formData.get('IdMission');
+
+
             const data = {
                 TitreMission: formData.get('TitreMission'),
                 DescriptionMission: formData.get('DescriptionMission'),
                 ChargeHoraire: formData.get('ChargeHoraire'),
                 Deadline: formData.get('Deadline'),
-                IdClient: formData.get('IdClient'),
                 DriveMission: formData.get('DriveMission'),
-                Competences: Array.from(competencesContainer.children).map(div => ({
+                IdClient: formData.get('IdClient'), 
+                Competences: Array.from(ModifierCompetencesContainer.children).map(div => ({
                     Nom: div.querySelector('input[name="CompetenceNom"]').value,
                     Note: parseInt(div.querySelector('input[name="CompetenceNote"]').value, 10)
-                })),  
+                }))
             };
 
             try {
-                const reponse = await fetch('/api/mission/create', {
-                    method:'POST',
+                const response = await fetch(`/api/mission/modifier/${missionId}`, {
+                    method: 'PUT',
                     headers: {
-                        'Content-Type': 'application/json' //on precise qu'on envoie du json 
+                        'Content-Type': 'application/json'
                     },
-                    body: JSON.stringify(data) //on envoie les donnees en json
+                    body: JSON.stringify(data)
                 });
 
-                if (!reponse.ok) {
-                    throw new Error('Erreur lors de la creation de la mission');
+                if (!response.ok) {
+                    throw new Error('Erreur lors de la modification');
                 }
 
-                form.reset(); //on reset le form
-                popup.classList.remove('active'); //on ferme la pop up
-                await RecupTableauMission(); //on recharge le tableau
+                modifierPopup.classList.remove('active');
+                await RecupTableauMission();
+
             } catch (err) {
-                console.error(err); //on affiche l'erreur dans la console
-                alert(`Erreur lors de la création de la mission ${err.message}`); //on affiche l'erreur 
-            }
-    });
-    SupprimerMission.addEventListener('click', async (event) => {
-        try {
-            const reponse = await fetch('/api/mission/get');
-            const missions = await reponse.json();
-            MissionSelect.innerHTML = '';
-            missions.forEach(mission => {
-                const option = document.createElement('option');
-                option.value = mission.IdMission; // valeur l'id 
-                option.textContent = mission.TitreMission; // le text est le nom
-                MissionSelect.appendChild(option);
-            });
-            ChoisirClientPopupSupp.classList.add('active');
-            await RecupTableauMission();
-        } catch (err) {
-            console.error(err);
-            alert('Erreur lors de la récupération des clients pour la suppression');
-        }
-    })
-    annulerChoixMissionBtn.addEventListener('click', () => {
-        ChoisirClientPopupSupp.classList.remove('active');
-    });
-    
-    ConfirmerChoixMissionBtn.addEventListener('click', async (event) => {
-
-        const missionId = MissionSelect.value;
-                if (!missionId) {
-            alert('Veuillez sélectionner une mission à supprimer.');
-            return;
-        }
-        event.preventDefault();
-        try {
-            const reponse = await fetch(`/api/mission/delete/${missionId}`, {
-                method: 'DELETE'
-            });
-            if (!reponse.ok) {
-                throw new Error('Erreur lors de la suppression de la mission');
-            }
-            ChoisirClientPopupSupp.classList.remove('active');
-            await RecupTableauMission();
-            
-        } catch (err) {
-            console.error(err);
-            alert(`Erreur lors de la suppression de la mission: ${err.message}`);
-        }
-    });
-    //on fait maintenant pour modifier 
-
-    ModifierMission.addEventListener('click', async () => {
-    try {
-        fermerTousLesPopups();
-        chargerClientsPourModification();
-
-        const response = await fetch('/api/mission/get');
-        if (!response.ok) throw new Error(`Erreur HTTP: ${response.status}`);
-        const missions = await response.json();
-
-        MissionSelectModif.innerHTML = '';
-        missions.forEach(mission => {
-            const option = document.createElement('option');
-            option.value = mission.IdMission;
-            option.textContent = mission.TitreMission;
-            MissionSelectModif.appendChild(option);
-        });
-
-
-        ChoisirClientPopupModif.classList.add('active');
-
-    } catch (err) {
-        console.error(err);
-        alert(`Erreur lors de la récupération des missions: ${err.message}`);
-    }
-});
-
-ConfirmerChoixMissionBtnModif.addEventListener('click', async (event) => {
-    event.preventDefault();
-    const missionId = MissionSelectModif.value;
-    if (!missionId) {
-        alert("Veuillez sélectionner une mission.");
-        return;
-    }
-
-    try {
-        console.log("[DEBUG] Mission sélectionnée :", missionId);
-
-        const response = await fetch(`/api/mission/get/${missionId}`);
-        if (!response.ok) throw new Error(`Erreur HTTP: ${response.status}`);
-        const mission = await response.json();
-        console.log("[DEBUG] Données de la mission récupérées :", mission);
-
-
-        modifierMissionForm.querySelector('[name="IdMission"]').value = missionId;
-        modifierMissionForm.querySelector('[name="TitreMission"]').value = mission.TitreMission || '';
-        modifierMissionForm.querySelector('[name="DescriptionMission"]').value = mission.DescriptionMission || '';
-        modifierMissionForm.querySelector('[name="ChargeHoraire"]').value = mission.ChargeHoraire || '';
-        modifierMissionForm.querySelector('[name="Deadline"]').value = mission.Deadline || '';
-        modifierMissionForm.querySelector('[name="DriveMission"]').value = mission.DriveMission || '';
-        modifierMissionForm.querySelector('[name="IdClient"]').value = mission.IdClient || '';
-
-
-        ModifierCompetencesContainer.innerHTML = '';
-        if (Array.isArray(mission.Competences) && mission.Competences.length > 0) {
-            mission.Competences.forEach(competence => {
-                const div = document.createElement('div');
-                div.innerHTML = `
-                    <input type="text" name="CompetenceNom" value="${competence.nom || competence.Nom || 'Pas de competences'}" 
-                        class="w-1/2 px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white">
-                    <input type="number" name="CompetenceNote" value="${competence.note || competence.Note || ''}" min="0" max="10"
-                        class="w-1/4 px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white">
-                    <button type="button" class="remove-competence-btn bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded-lg">
-                        Supprimer
-                    </button>
-                `;
-                ModifierCompetencesContainer.appendChild(div);
-            });
-                SupprimerCompetenceBtnModif.addEventListener('click', (event) => {
-       if (event.target.classList.contains('remove-competence-btn')) {
-            event.target.parentElement.remove();
-        }
-    });
-        } else 
-        { 
-            alert('Pas de compétences associées à cette mission.');
-        }
-
-
-
-        ChoisirClientPopupModif.classList.remove('active');
-
-        // Ouvrir la popup de modification
-        modifierPopup.classList.add('active');
-
-        console.log("[DEBUG] Popup modification affichée");
-
-    } catch (err) {
-        console.error("[DEBUG] Erreur :", err);
-        alert(`Erreur lors de la récupération de la mission: ${err.message}`);
-    }
-});
-
-    modifierMissionForm.addEventListener('submit', async (event) => {
-        event.preventDefault();
-
-        const formData = new FormData(modifierMissionForm);
-        const missionId = formData.get('IdMission');
-
-
-        const data = {
-            TitreMission: formData.get('TitreMission'),
-            DescriptionMission: formData.get('DescriptionMission'),
-            ChargeHoraire: formData.get('ChargeHoraire'),
-            Deadline: formData.get('Deadline'),
-            DriveMission: formData.get('DriveMission'),
-            IdClient: formData.get('IdClient'), 
-            Competences: Array.from(ModifierCompetencesContainer.children).map(div => ({
-                Nom: div.querySelector('input[name="CompetenceNom"]').value,
-                Note: parseInt(div.querySelector('input[name="CompetenceNote"]').value, 10)
-            }))
-        };
-
-        try {
-            const response = await fetch(`/api/mission/modifier/${missionId}`, {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(data)
-            });
-
-            if (!response.ok) {
-                throw new Error('Erreur lors de la modification');
-            }
-
-            modifierPopup.classList.remove('active');
-            await RecupTableauMission();
-
-        } catch (err) {
-            console.error(err);
-            alert(`Erreur modification mission : ${err.message}`);
-        }
-    });
-
-
-    // Appel de la fonction pour charger le tableau au démarrage
-    
-    // Fermeture en cliquant sur le fond de la popup
-    document.querySelectorAll('.popup-overlay').forEach(overlay => {
-        overlay.addEventListener('click', (event) => {
-            if (event.target === overlay) {
-                overlay.classList.remove('active');
+                console.error(err);
+                alert(`Erreur modification mission : ${err.message}`);
             }
         });
+
+
+        // Appel de la fonction pour charger le tableau au démarrage
+        
+        // Fermeture en cliquant sur le fond de la popup
+        document.querySelectorAll('.popup-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (event) => {
+                if (event.target === overlay) {
+                    overlay.classList.remove('active');
+                }
+            });
+        });
     });
-});
-</script>
+    </script>
 
 
-<style>
-.popup-overlay {
-    display: none;
-    position: fixed;
-    inset: 0; /* équivalent top:0; left:0; right:0; bottom:0; */
-    background-color: rgba(0, 0, 0, 0.6);
-    align-items: center;
-    justify-content: center;
-    z-index: 20000; /* au-dessus de tout */
-}
+    <style>
+    .popup-overlay {
+        display: none;
+        position: fixed;
+        inset: 0; /* équivalent top:0; left:0; right:0; bottom:0; */
+        background-color: rgba(0, 0, 0, 0.6);
+        align-items: center;
+        justify-content: center;
+        z-index: 20000; /* au-dessus de tout */
+    }
 
-.popup-overlay.active {
-    display: flex !important;
-}
+    .popup-overlay.active {
+        display: flex !important;
+    }
 
-.popup-content {
-    position: relative;
-    display: block; /* force l'affichage */
-    background-color: #00040D;
-    border-radius: 12px;
-    border: 3px solid #253da5;
-    box-shadow: 0 20px 60px #0a228e;
-    text-align: center;
-    padding: 2%;
-    z-index: 20001;
-    overflow-y: auto;
-    max-height: 90vh;
-    max-width: 900px;
-    width: 80%;
-    min-height: 300px; /* ajoute une hauteur minimale */
-}
-
-
+    .popup-content {
+        position: relative;
+        display: block; /* force l'affichage */
+        background-color: #00040D;
+        border-radius: 12px;
+        border: 3px solid #253da5;
+        box-shadow: 0 20px 60px #0a228e;
+        text-align: center;
+        padding: 2%;
+        z-index: 20001;
+        overflow-y: auto;
+        max-height: 90vh;
+        max-width: 900px;
+        width: 80%;
+        min-height: 300px; /* ajoute une hauteur minimale */
+    }
 
 
-</style>
 
-{% endblock %}
+
+    </style>
+
+    {% endblock %}
+{%endif%}

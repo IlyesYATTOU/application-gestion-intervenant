@@ -6,11 +6,14 @@ import requests
 import sqlite3
 from blueprints.db import get_db
 from datetime import datetime
+from flask_login import login_required, current_user
+
 
 kanban = Blueprint('kanban', __name__, template_folder='templates')
 
 # On affiche le kanban d'un projet
 @kanban.route('/kanban/<int:id_projet>')
+@login_required
 def KanbanProjet(id_projet):
     try:
         response = requests.get(url_for('api.ApiKanbanProjet', id_projet=id_projet, _external=True))
@@ -26,6 +29,7 @@ def KanbanProjet(id_projet):
     
 # On modifie un jalon
 @kanban.route('/jalon/edit/<int:id_jalon>', methods=['GET', 'POST'])
+@login_required
 def ModifierJalon(id_jalon):
     # Pour la méthode POST
     if request.method == 'POST':
@@ -70,6 +74,7 @@ def ModifierJalon(id_jalon):
 
 # On supprime un jalon
 @kanban.route('/jalon/delete/<int:id_jalon>')
+@login_required
 def SupprimerJalon(id_jalon):
     try:
         response = requests.delete(url_for('api.ApiSupprimerJalon', id_jalon=id_jalon, _external=True))
@@ -90,6 +95,7 @@ def SupprimerJalon(id_jalon):
 
 # On crée un jalon
 @kanban.route('/jalon/create/<int:id_projet>', methods=['GET', 'POST'])
+@login_required
 def CreerJalon(id_projet):
     db = get_db()
     c = db.cursor()
