@@ -140,7 +140,7 @@ def submit_intervenant():
 
     db.commit()
     curseur.close() # On oublie pas de fermer la db
-    return redirect(url_for('home.accueil'))
+    return redirect(url_for('intervenant.intervenants'))
 
     
 @intervenant.route('/ajout_competence', methods=['POST'])

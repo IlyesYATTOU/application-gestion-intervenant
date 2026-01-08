@@ -8,5 +8,4 @@ venv
 ./__pycache__/
 *.pyc
 .venv/
-instance/
 .env/

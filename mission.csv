@@ -1,0 +1,16 @@
+﻿TitreMission;DescriptionMission;ChargeHoraire;Deadline;DateDeCreation;NomClient;DriveMission
+Dev Backend;Description de Dev Backend;50;2026-02-07;"2026-01-08
+01:43:04";BNP Paribas;http://drive.com/mission
+Dev Frontend;Description de Dev Frontend;50;2026-03-09;"2026-01-08
+01:43:04";BNP Paribas;http://drive.com/mission
+Analyse de marché;Description de Analyse de marché;50;2026-04-08;"2026-01-08
+01:43:04";Carrefour;http://drive.com/mission
+Audit comptable;Description de Audit comptable;50;2026-05-08;"2026-01-08
+01:43:04";TotalEnergies;http://drive.com/mission
+Design UI;Description de Design UI;50;2026-06-07;"2026-01-08
+01:43:04";TotalEnergies;http://drive.com/mission
+Mission Matching Test;Test scenario for matching algorithm;100;2026-03-19;"2026-01-08
+01:46:12";BNP Paribas;drive.link
+sleeping;on doit dormir;10000;2025-01-08;"2026-01-08
+02:02:14";ilyes;https://laissezmoidormir.fr
+hjefz;jcs;500;05/01/2025;;ilyes;
