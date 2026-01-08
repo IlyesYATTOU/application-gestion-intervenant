@@ -56,7 +56,7 @@ flask run
 Une fois demarre:
 
 * Ouvrez votre navigateur a l'adresse fournie par FLASK dans la console *(ctrl+click gauche)* et accédez à l'application
-* Connectez-vous pour pouvoir accéder aux fonctionnalités de l’application
+* Connectez-vous (ou créez un compte si vous n'en avait pas) pour pouvoir accéder aux fonctionnalités de l’application
 
 ---
 
@@ -70,7 +70,6 @@ Après connexion, vous pourrez utiliser l’ensemble des fonctionnalités propos
 
 * Assurez-vous que l’environnement virtuel est bien activé avant de lancer l’application.
 * Vérifiez que le fichier `.env` est correctement configuré.
-* La base de donnees est presente dans un dossier instance a la racine du projet qui n'est pas public (pour securiser les donnees). Cependant, toutes les informations (shema, tables, relations) sont documentees dans le dossier BaseDeDonnees.
 
 
 
