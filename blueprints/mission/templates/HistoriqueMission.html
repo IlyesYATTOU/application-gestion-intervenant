@@ -5,7 +5,7 @@ Historique
 {% if current_user.is_authenticated %}
 
     {% block content %}
-    <h1 class="text-center text-5xl font-bold text-white mb-6 mt-10">Historique des <span class="text-[#253da5] text-7xl font-bold">missions</span></h1>
+    <h1 class="text-center text-5xl font-bold text-white mb-6 mt-10">Historique des <span class="text-[#253da5] text-7xl font-bold">Missions</span></h1>
     <div class="flex flex-row w-[98%] ml-[1%] mr-[1%] mt-4 gap-4 text-white">
         <div class="w-3/4">
             <table class="w-full bg-[#00040D] border-2 border-[#253da5] rounded-lg text-white border-separate border-spacing-0 mt-8.5">
@@ -52,6 +52,7 @@ Historique
                 <h1 class="text-white ml-2 mt-2 text-2xl" p-2>Download missions</h1><br>
                 <a href="{{ url_for('mission.file_importmission')}}" class="text-white rounded-lg p-2 ml-5 text-xl bg-[#253da5]">Download</a>
             </div>
+            <a href="{{ url_for('mission.GestionMissions')}}" class="text-white rounded-lg p-2 md:ml-10 md:mr-10 text-xl bg-[#253da5]">Retour Historique Mission</a>
         </div>
     </div>
     {%endblock%}
