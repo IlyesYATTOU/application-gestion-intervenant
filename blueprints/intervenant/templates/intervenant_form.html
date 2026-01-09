@@ -43,7 +43,7 @@
                 <!-- Disponibilité (par semaine)-->
                 <div>
                     <label for="disponibilite" class="block text-lg font-semibold text-[#1d4c9c] mb-2">Disponibilité (heures par semaine) :</label>
-                    <input type="number" id="disponibilite" name="disponibilite" min="0" placeholder="Ex : 40" required
+                    <input type="number" id="disponibilite" name="disponibilite" min="0" max="100" placeholder="Ex : 40" required
                         class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
                 </div>
 
@@ -95,13 +95,7 @@
                     </button>
                 </div>
 
-                <!-- Votre compétence n'apparaît pas ? -->
                 <div class="border-t border-[#253da5] pt-6">
-                    <h2 class="text-lg font-semibold text-[#1d4c9c] mb-4">Votre compétence n'apparaît pas ? Créez-la :</h2>
-                    
-                    <input type="text" name="new_competence"
-                        placeholder="Ex : Python, Réseaux..." 
-                        class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c] mb-3">
 
                     <!-- On stocke les données pour les garder -->
                     <input type="hidden" name="nom" value="{{ nom }}">
@@ -110,10 +104,6 @@
                     <input type="hidden" name="disponibilite" value="{{ disponibilite }}">
                     <input type="hidden" name="action" value="formulaire">
 
-                    <button type="button" onclick="submitCompetence()" 
-                            class="w-full bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition">
-                        Ajouter la compétence
-                    </button>
                 </div>
 
                 <!-- Messages flash -->
@@ -151,7 +141,7 @@
             <select name="competence_id" required class="flex-1 px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
                 <option value="">-- Sélectionner --</option>
                 {% for c in competences %}
-                    <option value="{{ c.IdCompetence }}">{{ c.nom }}</option>
+                    <option value="{{ c[0] }}">{{ c[1] }}</option>
                 {% endfor %}
             </select>
             <input type="number" name="niveau" min="0" max="10" placeholder="Niveau (0-10)" required class="w-24 px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">

@@ -34,7 +34,6 @@ class ProjetForm(FlaskForm):
 @login_required
 def ListeProjets():
     ListeProjet = requests.get(url_for("api.ApiRecuperationInfoProjet", _external=True)).json()
-    print(ListeProjet)
     form = ProjetForm()
     form.IdClient.choices = [(str(client[0]), client[1]) for client in requests.get(url_for("api.ApiRecuperationClients", _external=True)).json()]
     form.IdIntervenant.choices = [

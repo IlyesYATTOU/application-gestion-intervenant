@@ -309,6 +309,7 @@
 
         confirmerChoixClientBtn.addEventListener('click', async (event) => {
             const clientId = clientSelect.value;
+            console.log(clientId)
             event.preventDefault();
             try {
                 const reponse = await fetch(`/api/client/delete/${clientId}`, {

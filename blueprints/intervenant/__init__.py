@@ -15,10 +15,11 @@ def create_or_get_competence(nom_competence, db=None):
     close_db = False
     if db is None: # On récupère la db et on précise qu'elle est open au cas où
         db = get_db()
+        db.row_factory=sqlite3.Row
         close_db = True
     
     curseur = db.cursor()
-    curseur.execute('SELECT IdCompetence FROM Competences WHERE nom = ?', (nom_competence,))
+    curseur.execute('SELECT IdCompetence FROM Competences WHERE Nom = ?', (nom_competence,))
     # On vérifie si la compétence existe déjà et on donne son Id
     row = curseur.fetchone()
 
@@ -27,7 +28,7 @@ def create_or_get_competence(nom_competence, db=None):
             curseur.close()
         return row['IdCompetence']
 
-    curseur.execute('INSERT INTO Competences (nom) VALUES (?)', (nom_competence,))
+    curseur.execute('INSERT INTO Competences (Nom) VALUES (?)', (nom_competence,))
     # Comme la db a été fermée si ça existait, on sait qu'ici la compétence n'existe pas donc on l'ajoute
     db.commit()
     competence_id = curseur.lastrowid
@@ -41,6 +42,7 @@ def add_competence_to_intervenant(IdIntervenant, competence_id, note, db=None):
     close_db = False
     if db is None: # idem que pour la fonction create_or_get_competence
         db = get_db()
+        db.row_factory=sqlite3.Row
         close_db = True
     
     curseur = db.cursor()
@@ -59,6 +61,7 @@ def add_competence_to_intervenant(IdIntervenant, competence_id, note, db=None):
 
 def ajout_intervenant(nom, email): # En vrai c'est self-explanatory
     db = get_db()
+    db.row_factory=sqlite3.Row
     curseur = db.cursor()
     curseur.execute("INSERT INTO Intervenant (NomIntervenant, EmailIntervenant) VALUES (?, ?)", (nom, email))
     db.commit()
@@ -68,10 +71,10 @@ def ajout_intervenant(nom, email): # En vrai c'est self-explanatory
 @login_required
 def intervenant_form():
     db = get_db()
+    db.row_factory=sqlite3.Row
     curseur = db.cursor()
-    curseur.execute("SELECT IdCompetence, nom FROM Competences ORDER BY nom")
+    curseur.execute("SELECT IdCompetence, Nom FROM Competences ORDER BY Nom")
     competences = curseur.fetchall()
-    print(competences)
     # On trie les compétences par ordre alphabétique pour afficher proprement
     curseur.close()
 
@@ -119,9 +122,10 @@ def submit_intervenant():
     disponibilite = request.form.get('disponibilite')
     lien_drive = request.form.get('lien_drive')
     competence_ids = request.form.getlist('competence_id')
-    niveaux = request.form.getlist('note')
-
+    niveaux = request.form.getlist('niveau')
+    print(nom, email, disponibilite, lien_drive,competence_ids,niveaux)
     db = get_db()
+    db.row_factory=sqlite3.Row
     curseur = db.cursor()
     curseur.execute("""
     INSERT INTO Intervenant (NomIntervenant, EmailIntervenant, TempsAConsacrer, LienDrive)
@@ -157,8 +161,9 @@ def ajout_competence():
     # Soit elle existe et on récupère son Id, soit on la crée
     
     db = get_db()
+    db.row_factory=sqlite3.Row
     curseur = db.cursor()
-    curseur.execute("SELECT IdCompetence, nom FROM Competences ORDER BY nom")
+    curseur.execute("SELECT IdCompetence, Nom FROM Competences ORDER BY Nom")
     # On trie les compétences par ordre alphabétique pour afficher proprement, comme avant
     competences = curseur.fetchall()
     curseur.close()
