@@ -29,14 +29,21 @@
                 <!-- Nom de l'intervenant -->
                 <div>
                     <label for="nom" class="block text-lg font-semibold text-[#1d4c9c] mb-2">Nom de l'intervenant :</label>
-                    <input type="text" id="nom" name="nom" placeholder="Jean Dupont" value="{{ nom }}" required
+                    <input type="text" id="nom" name="nom" placeholder="Ex: Dupont" value="{{ nom }}" required
                         class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
                 </div>
+
+            <!-- Prénom de l'intervenant -->
+            <div>
+                <label for="prenom" class="block text-lg font-semibold text-[#1d4c9c] mb-2">Prénom de l'intervenant :</label>
+                <input type="text" id="prenom" name="prenom" placeholder="Ex: Jean" value="{{ prenom }}" required
+                       class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+            </div>
 
                 <!-- Email -->
                 <div>
                     <label for="email" class="block text-lg font-semibold text-[#1d4c9c] mb-2">Email :</label>
-                    <input type="email" id="email" name="email" placeholder="jean.dupont@email.com" value="{{ email }}" required
+                    <input type="email" id="email" name="email" placeholder="Ex: jean.dupont@email.com" value="{{ email }}" required
                         class="w-full px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
                 </div>
 
@@ -56,7 +63,7 @@
                             <input type="date" name="date_debut" required class="px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white focus:outline-none focus:border-[#2e4394ff]">
                             <span class="text-white">au</span>
                             <input type="date" name="date_fin" required class="px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white focus:outline-none focus:border-[#2e4394ff]">
-                            <button type="button" onclick="removePeriode(this)" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition">&#x2716;</button>
+                            <button type="button" onclick="removePeriode(this)" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition">✕</button>
                         </div>
                     </div>
                     <button type="button" onclick="addPeriode()" class="mt-3 px-4 py-2 bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white rounded-lg transition font-semibold">
@@ -86,7 +93,7 @@
                             <input type="number" name="niveau" min="0" max="10" placeholder="Niveau (0-10)" required 
                                 class="w-1/3 px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
                             <button type="button" onclick="removeCompetence(this)" 
-                                    class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition">x</button>
+                                    class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition">✕</button>
                         </div>
                     </div>
                     <button type="button" onclick="addCompetence()" 
@@ -144,7 +151,7 @@
                     <option value="{{ c[0] }}">{{ c[1] }}</option>
                 {% endfor %}
             </select>
-            <input type="number" name="niveau" min="0" max="10" placeholder="Niveau (0-10)" required class="w-24 px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
+            <input type="number" name="niveau" min="0" max="10" placeholder="Niveau (0-10)" required class="w-1/3 px-4 py-2 bg-[#0a0e27] border border-[#253da5] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2e4394ff] focus:ring-2 focus:ring-[#1d4c9c]">
             <button type="button" onclick="removeCompetence(this)" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition">✕</button>
         `;
         container.appendChild(newItem);
