@@ -235,6 +235,10 @@ def dispo_ajout():
     date_debut = request.form.get('debut')
     date_fin = request.form.get('fin')
 
+    if date_debut > date_fin:
+        flash("La date de début doit être antérieure à la date de fin.", 'error')
+        return redirect(url_for('profil.profil_intervenant', id=intervenant_id))
+
     donnees = {
         'intervenant_id': intervenant_id,
         'debut': date_debut,
@@ -254,7 +258,7 @@ def dispo_ajout():
 @login_required
 def dispo_supp():
     intervenant_id = request.form.get('id')
-    IdDispo = request.form.get('iddispo')
+    IdDispo = request.form.get('iddispo')  
 
     response = requests.delete(url_for('api.supp_dispo', IdDispo=IdDispo, _external=True))
 
@@ -274,6 +278,10 @@ def dispo_edit():
     debut = request.form.get('debut')
     fin = request.form.get('fin')
 
+    if debut > fin:
+        flash("La date de début doit être antérieure à la date de fin.", 'error')
+        return redirect(url_for('profil.profil_intervenant', id=intervenant_id))
+
     donnees = {
         'debut': debut,
         'fin': fin}
@@ -281,7 +289,7 @@ def dispo_edit():
     response = requests.put(url_for('api.edit_dispo',IdDispo=IdDispo, _external=True), json=donnees)
 
     if response.status_code == 200:
-        flash('Créneau modifié !', 'success')
+        flash('Créneau modifié!', 'success')
         return redirect(url_for('profil.profil_intervenant', id=intervenant_id))      
 
     else:

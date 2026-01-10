@@ -118,24 +118,41 @@ def intervenants():
 @login_required
 def submit_intervenant():
     nom = request.form.get('nom')
+    prenom = request.form.get('prenom')
     email = request.form.get('email')
     disponibilite = request.form.get('disponibilite')
     lien_drive = request.form.get('lien_drive')
     competence_ids = request.form.getlist('competence_id')
     niveaux = request.form.getlist('niveau')
-    print(nom, email, disponibilite, lien_drive,competence_ids,niveaux)
+    
+    debut_list = request.form.getlist('date_debut')
+    fin_list = request.form.getlist('date_fin')
+
     db = get_db()
     db.row_factory=sqlite3.Row
     curseur = db.cursor()
     curseur.execute("""
-    INSERT INTO Intervenant (NomIntervenant, EmailIntervenant, TempsAConsacrer, LienDrive)
-    VALUES (?, ?, ?, ?)
-    """, (nom, email, disponibilite, lien_drive))
+    INSERT INTO Intervenant (NomIntervenant, PrenomIntervenant, EmailIntervenant, TempsAConsacrer, LienDrive)
+    VALUES (?, ?, ?, ?, ?)
+    """, (nom, prenom, email, disponibilite, lien_drive))
 
     # On ajoute l'intervenant
     db.commit()
     id_intervenant = curseur.lastrowid
     # On récupère son Id qui a été auto-généré
+
+    message= 'Intervenant ajouté!'
+
+    for debut, fin in zip(debut_list, fin_list):
+        if debut > fin:
+            message = 'Intervenant ajouté! Mais certains créneaux de disponibilités n\'ont pas été ajoutées car la date de début est postérieure à la date de fin.'
+            continue
+        else: 
+            donnees = {
+            'intervenant_id': id_intervenant,
+            'debut': debut,
+            'fin': fin}
+            response = requests.post(url_for('api.add_dispo', _external=True), json=donnees)
 
     for competence_id, note in zip(competence_ids, niveaux):
         # Zip fait des couples (competence_id, niveau) à chaque itération genre id1 avec niveau1 avec id1 = competence_ids[0] et niveau1 = niveaux[0]
@@ -144,6 +161,7 @@ def submit_intervenant():
 
     db.commit()
     curseur.close() # On oublie pas de fermer la db
+    flash(message, 'success')
     return redirect(url_for('intervenant.intervenants'))
 
     
