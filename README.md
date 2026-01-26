@@ -114,3 +114,7 @@ python -m pytest ./blueprints/api/test_init.py::TestApiRecuperationClients -v
 https://youtu.be/EgpLj86ZHFQ?si=C0AfAJCq-yZ31-sY => m'a permis de comprendre comment simuler une base de données pour les pytest
 
 https://www.w3resource.com/sqlite/sqlite-triggers.php => trigger sql pour faire automatiquement des taches
+
+Base html: https://perso.univ-rennes1.fr/virginie.sans/l2pw/UElibre_Internet.pdf 
+
+Flask-login: https://flask-login.readthedocs.io/en/latest/ 

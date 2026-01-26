@@ -20,6 +20,7 @@ app.config['TEMPLATES_AUTO_RELOAD'] = True
 
 app.secret_key ='A_CONFIGURER'
 bcrypt = Bcrypt(app)
+app.config['SESSION_PERMANENT'] = False
 app.config['REMEMBER_COOKIE_DURATION'] = timedelta(days=30)
 
 
