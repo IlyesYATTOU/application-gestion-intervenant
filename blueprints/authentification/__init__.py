@@ -22,7 +22,7 @@ class User(UserMixin):
         self.email = email
         self.nom = nom
         self.prenom = prenom
-        self.alternative_id = alternative_id  #id alternatif (autre que id)
+        self.alternative_id = alternative_id  #id alternatif (autre que id pour les cookies "remember me")
     def get_id(self):
         return str(self.alternative_id)
 
@@ -63,6 +63,8 @@ def login():
             if authentification.bcrypt.check_password_hash(user['MdpUtilisateur'], password):
                 logged_user=User(user['IdUtilisateur'],user['NomUtilisateur'],user['PrenomUtilisateur'],user['EmailUtilisateur'], user['IdAlt'])
                 login_user(logged_user, remember=remember) #commence session
+                if not remember:
+                    session.permanent = False
                 flash('Connexion réussie', 'success')
 
                 next_page = request.args.get('next')    #pour renvoyer vers la page initiale voulue
@@ -121,7 +123,7 @@ def logout():
     logout_user()
     session.pop('_flashes', None)  #efface les anciens messages flash
     flash("Déconnexion réussie", 'success')
-    return redirect(url_for('home.accueil'))
+    return redirect(url_for('authentification.login'))
 
 
 
