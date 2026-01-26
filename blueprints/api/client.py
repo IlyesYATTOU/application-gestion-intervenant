@@ -132,21 +132,19 @@ def ApiInsertCSV(file):
         wrapper = TextIOWrapper(file, encoding="utf-8", newline="")
         reader = csv.DictReader(wrapper, delimiter=delimiter)
         reader.fieldnames = [h.strip().lstrip("\ufeff").lower() for h in reader.fieldnames] 
-        if reader.fieldnames != headers:
+        if set(reader.fieldnames) != set(headers):
             raise ValueError(f"Entêtes invalides : {reader.fieldnames}")
         c.execute("SELECT EmailClient,NomClient FROM Client")
-        existing_emails = [row[0].lower() for row in c.fetchall() if row[0]]
         existing_name= [row[1].lower() for row in c.fetchall() if row[1]]
-        print(existing_emails, existing_name)
         for line_num, row in enumerate(reader, start=2):
-            print(row)
-            nom = row["nomclient"].strip().lower()
-            email = row["emailclient"].strip().lower()
-            secteur = row["secteurclient"].strip().lower()
-            if email in existing_emails or nom in existing_name:
+            nom = row["nomclient"].strip()
+            email = row["emailclient"].strip()
+            secteur = row["secteurclient"].strip()
+            if not secteur:
+                secteur = "Secteur non renseigné"
+            if nom.lower() in existing_name:
                 continue
             c.execute("INSERT INTO Client (NomClient, EmailClient, SecteurClient) VALUES (?, ?, ?)",(nom, email, secteur))
-            existing_emails.append(email)
             existing_name.append(nom)
         db.commit()
         c.close()

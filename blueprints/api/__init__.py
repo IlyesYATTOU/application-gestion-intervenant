@@ -787,61 +787,6 @@ def ModifProfilUser(IdUtilisateur):
         return ({'erreur bdd': str(e)}, 400)
 
 
-    
-@api.route('/api/upload', methods=['POST'])
-def ApiUpload(file):
-
-    try:
-        file.stream.seek(0)
-        wrapper = TextIOWrapper(file.stream, encoding="utf-8", newline="")
-        csv.Sniffer().sniff(wrapper.read(2048))
-        # IMPORTANT
-        file.stream.seek(0)
-        message = ApiInsertCSV(file.stream)
-        return message
-    except Exception as e:
-        return jsonify({"error": True, "message": str(e)}), 400
-        
-def ApiInsertCSV(file):
-    headers = ["nomclient", "prenomclient", "emailclient", "secteurclient"]
-    delimiter = ";"
-    db = get_db()
-    c = db.cursor()
-    try:
-        wrapper = TextIOWrapper(file, encoding="utf-8", newline="")
-        reader = csv.DictReader(wrapper, delimiter=delimiter)
-        reader.fieldnames = [h.strip().lstrip("\ufeff").lower() for h in reader.fieldnames] 
-        if reader.fieldnames != headers:
-            raise ValueError(f"Entêtes invalides : {reader.fieldnames}")
-        c.execute("SELECT NomClient FROM Client")
-        existing_name = {row[0].lower() for row in c.fetchall() if row[0]}
-        for line_num, row in enumerate(reader, start=2):
-            nom = row["nomclient"].strip().lower()
-            email = row["emailclient"].strip().lower()
-            secteur = row["secteurclient"].strip().lower()
-            if nom in existing_name:
-                continue
-            c.execute("INSERT INTO Client (NomClient, EmailClient, SecteurClient) VALUES (?, ?, ?)",(nom, email, secteur))
-            existing_name.add(nom)
-        db.commit()
-        c.close()
-        return jsonify({"success": True, "message": "Import réussi"}), 201
-    except Exception as e:
-        db.rollback()
-        return jsonify({"error":True,"message": str(e)}), 400
-    
-def ApiExport():
-    db = get_db()
-    c = db.cursor()
-    c.execute("SELECT NomClient, PrenomClient, EmailClient, SecteurClient FROM Client")
-    rows = c.fetchall()
-    with open('client.csv','w',newline='', encoding="utf-8-sig") as f:
-        writer=csv.writer(f, delimiter=';')
-        writer.writerow([i[0] for i in c.description])
-        writer.writerows(rows)
-    c.close()
-    return jsonify({'success':True}),201
-
 @api.route('/api/uploadmission', methods=['POST'])
 def ApiUploadMission(file):
     try:
@@ -856,7 +801,7 @@ def ApiUploadMission(file):
         return jsonify({"error": True, "message": str(e)}), 400
         
 def ApiInsertCSVMission(file):
-    headers = ["titremission", "descriptionmission", "chargehoraire", "deadline", "datedecreation", "nomclient", "drivemission"]
+    headers = ["titremission", "descriptionmission", "chargehoraire", "deadline", "nomclient", "drivemission"]
     delimiter = ";"
     db = get_db()
     c = db.cursor()
@@ -869,22 +814,26 @@ def ApiInsertCSVMission(file):
         c.execute("SELECT TitreMission FROM Mission")
         existing_name = {row[0].lower() for row in c.fetchall() if row[0]}
         for line_num, row in enumerate(reader, start=2):
-            nom = row["titremission"].strip().lower()
-            desc = row["descriptionmission"].strip().lower()
-            charge = row["chargehoraire"].strip().lower()
-            deadline = row["deadline"].strip().lower()
-            creation = row["datedecreation"].strip().lower()
-            client = row["nomclient"].strip().lower()
-            lien = row["drivemission"].strip().lower()
-            if nom in existing_name:
+            nom = row["titremission"].strip()
+            desc = row["descriptionmission"].strip()
+            charge = row["chargehoraire"].strip()
+            deadline = row["deadline"].strip()
+            client = row["nomclient"].strip()
+            lien = row["drivemission"].strip()
+            deadline_format = datetime.strptime(deadline, "%d/%m/%Y")
+            deadline=deadline_format.strftime("%Y-%m-%d")
+            if nom.lower() in existing_name:
                 continue
             c.execute("SELECT IdClient FROM Client WHERE NomClient =?",(client,))
             result=c.fetchone()
-            if not result:
-                continue
-            idclient = result[0]
-            c.execute('''INSERT INTO Mission (TitreMission, DescriptionMission, ChargeHoraire, Deadline, DateDeCreation, IdClient, DriveMission) 
-                      VALUES (?, ?, ?,?,?,?,?)''',(nom, desc, charge, deadline,creation,idclient,lien))
+            if result:
+                idclient = result[0]
+            else:
+                default = "Secteur non renseigné"
+                c.execute("INSERT INTO Client (NomClient, SecteurClient) VALUES (?,?)", (client,default,))
+                idclient = c.lastrowid
+            c.execute('''INSERT INTO Mission (TitreMission, DescriptionMission, ChargeHoraire, Deadline, IdClient, DriveMission) 
+                      VALUES (?, ?, ?, ?, ?, ?)''',(nom, desc, charge, deadline,idclient,lien))
             existing_name.add(nom)
         db.commit()
         c.close()
@@ -896,8 +845,9 @@ def ApiInsertCSVMission(file):
 def ApiExportMission():
     db = get_db()
     c = db.cursor()
+    date = datetime.today().strftime('%Y-%m-%d')
     c.execute('''SELECT M.TitreMission, M.DescriptionMission, M.ChargeHoraire, M.Deadline, DATE(M.DateDeCreation) || CHAR(10) || TIME(M.DateDeCreation) AS DateDeCreation, C.NomClient, M.DriveMission 
-              FROM Mission AS M LEFT JOIN Client AS C ON M.IdClient=C.IdClient''')
+              FROM Mission AS M LEFT JOIN Client AS C ON M.IdClient=C.IdClient WHERE M.Deadline < ?''',(date,))
     rows = c.fetchall()
     with open('mission.csv','w',newline='', encoding="utf-8-sig") as f:
         writer=csv.writer(f, delimiter=';')
