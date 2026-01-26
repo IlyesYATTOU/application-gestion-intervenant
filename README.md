@@ -21,7 +21,7 @@ Assurez-vous d’avoir récupéré le dépôt du projet sur votre machine.
 
 ### Créer le fichier `.env`
 
-À la racine du projet, créez un fichier nommé `.env` et ajoutez-y la variable suivante :
+À la racine du projet, créez un fichier nommé `.env` et créer une variable SECRET_TOKEN, par exemple :
 
 ```
 SECRET_TOKEN='A_CONFIGURER'
