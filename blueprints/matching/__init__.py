@@ -138,14 +138,15 @@ def MatchingResultats(IdMission):
         if isinstance(response_json, dict) and 'choices' in response_json:
              content = response_json['choices'][0]['message']['content']
              SynonymesCompetences = RecupereJson(content)
+             print(RecupereJson(content))
         elif isinstance(response_json, dict) and 'error' in response_json:
              print(f"IA Error: {response_json['error']}")
         else:
-             # Fallback if structure is different or direct JSON
+             print(" pas le bon format ")
              SynonymesCompetences = RecupereJson(IaResponse.text)
     except Exception as e:
         print(f"Erreur du parsing avec l'IA: {e}")
-
+        
     if SynonymesCompetences is None:
         SynonymesCompetences = {}
     #On a un probleme de flexibilite donc peut etre vaudrait utiliser l'ia ici ? 
@@ -170,6 +171,7 @@ def MatchingResultats(IdMission):
                         if synonyme_clean in Intervenants[IdIntervenant]['Competences']:
                             NoteSynonyme = int(Intervenants[IdIntervenant]['Competences'][synonyme_clean])
                             MaxScoreSynonyme = max(MaxScoreSynonyme, NoteSynonyme * similaritescore)
+            
                 
                 NotesDuGroupe.append(max(NoteIntervenant, MaxScoreSynonyme))
             

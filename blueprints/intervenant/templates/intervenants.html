@@ -22,7 +22,6 @@
             {% for intervenant in intervenants %} 
                 <tr class="border-b border-[#253da5] hover:bg-[#0a0e27] transition" onclick="window.location.href='{{ url_for('profil.profil_intervenant') }}?id={{ intervenant.id }}'">
                 <td class="px-4 py-3 font-semibold">{{ intervenant.nom }}</td>
-
                 <td class="px-4 py-3">{{ intervenant.email }}</td>
                 <td class="px-4 py-3">{{ intervenant.temps_a_consacrer}}</td>
                 <td class="px-4 py-3">{{ intervenant.lien_drive }}</td>
@@ -118,6 +117,8 @@
                 }
                 ChoisirIntervenantPopupSupp.classList.remove('active');
                 ChoisirIntervenantPopupSupp.classList.add('hidden');
+                reload(); // Recharge la page pour mettre à jour la liste des intervenants
+
 
 
             } catch (err) {

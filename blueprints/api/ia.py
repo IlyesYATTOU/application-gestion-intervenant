@@ -21,39 +21,44 @@ def ia_chat(IdMission):
     ]
 
     CompetencesIntervenants = list({
-        ligne[5].lower()
+        ligne[5].strip().lower()
         for ligne in intervenants
         if ligne[5]
     })
 
     DescriptionMission = mission['DescriptionMission']
     if not mission or 'Competences' not in mission:
-        return jsonify({"error": "Mission invalide"}), 400
+        return jsonify({"erreur": "Mission invalide"}), 400
     
 
-    prompt = f"""Tu es un expert IT
-    ton role est de : avec les competences requirses {CompetencesRequises} par la mission et les competences des intervenants {CompetencesIntervenants} de proposer des synonyyme des competences requises qui pourrait etre existante dans les intervenants
-    tu t'assureras de suivre absolument ces regles : 
-    - repondre en format json
-    - ne pas ajouter de competences qui n'ont pas ete demandees
-    - ne pas ajouter de commentaires supplementaires
-    - ne pas reformuler les competences requises
-    - Pour chaque compétence dans la mission, donne-moi une liste de synonymes ou compétences proches que pourrait avoir un intervenant.
-    - Inclure toutes les compétences techniques les plus directement liées.
-    - Par exemple, pour "Machine Learning", inclure "Python" et "R" si pertinentes.
+    prompt = f"""Tu es un expert IT.
 
-    Je souhaite en plus que tu ajoutes un score de similarite entre 0 et 1 entre chaque competence en prennant en compte le contexte informatique de la mission qui a pour description :
-    {DescriptionMission}
-    format attendu :
-        {{   
-            "python": [
-                ["competence1", score de similarite entre 0 et 1],
-                ["competence2", score de similarite entre 0 et 1],
-                ...],
-            "javascript": [['js', 1], ['nodejs', 0.7], ['reactjs', 0.9]]
-            
-        }}
-    """
+Objectif
+- Pour chaque compétence requise de la mission (liste: {CompetencesRequises}), propose des compétences *déjà présentes chez les intervenants* (liste: {CompetencesIntervenants}) qui peuvent servir d'équivalence/synonyme.
+- Retourne un score de similarité entre 0 et 1 pour chaque proposition.
+
+Contraintes STRICTES (à respecter absolument)
+- Répondre uniquement en JSON valide (pas de texte autour, pas de Markdown).
+- Les clés du JSON doivent être EXACTEMENT les chaînes de {CompetencesRequises} (mêmes mots/tirets/accents). Ne renomme pas, ne normalise pas, ne regroupe pas.
+- Pour chaque clé, la valeur est une liste de paires ["competence_intervenant", score].
+- "competence_intervenant" doit être EXACTEMENT une entrée de {CompetencesIntervenants}. N'invente rien (ex: pas de "rapidite de correction" si ce n'est pas dans la liste).
+- Si aucune correspondance pertinente: mets une liste vide [].
+
+Règles de scoring (guide)
+- 1.00 : identique (après casse/espaces).
+- 1.00: variante très proche (ex: Flask => Framework Flask, Python => Langage python, Sql implique les differents type d'sql avec en fonction du type un ecart plus ou moins grand; ; tirets/espaces/mots ajoutés).
+- 0.80 0.99 : relation forte mais pas quasi-identique (ex: framework vs langage, lib vs techno).
+- <0.80 : dependant du contexte, peut être pertinent ou pas. Utilise ton jugement d'expert IT.
+
+Contexte mission 
+{DescriptionMission}
+
+Format attendu (exemple de structure)
+{{
+  "<competence_requise_exacte>": [["<competence_intervenant_exacte>", 0.98]],
+  "<autre_competence_requise_exacte>": []
+}}
+"""
     
     response = requests.post(
     url="https://openrouter.ai/api/v1/chat/completions",
@@ -61,12 +66,12 @@ def ia_chat(IdMission):
         "Authorization": "Bearer CLE_API_SUPPRIMEE",
     },
     data=json.dumps({
-        "model": "mistralai/devstral-2512:free",
+        "model": "arcee-ai/trinity-large-preview:free",
         "messages": [{"role": "system", "content": "Tu es expert en competences informatiques."},
             {"role": "user", "content": f"{prompt}"}
         ],
         "max_tokens": 512,
-        "temperature": 0.1
+        "temperature": 0.2
         }))
     return response.json(), 200
 
