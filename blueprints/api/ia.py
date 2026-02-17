@@ -46,7 +46,7 @@ Contraintes STRICTES (à respecter absolument)
 
 Règles de scoring (guide)
 - 1.00 : identique (après casse/espaces).
-- 1.00: variante très proche (ex: Flask => Framework Flask, Python => Langage python, Sql implique les differents type d'sql avec en fonction du type un ecart plus ou moins grand; ; tirets/espaces/mots ajoutés).
+- 1.00: variante très proche (ex: Flask => Framework Flask, Physique chimie => Physique car Physique est inclue dans physique chimie, Python => Langage python, Sql implique les differents type d'sql avec en fonction du type un ecart plus ou moins grand; ; tirets/espaces/mots ajoutés).
 - 0.80 0.99 : relation forte mais pas quasi-identique (ex: framework vs langage, lib vs techno).
 - <0.80 : dependant du contexte, peut être pertinent ou pas. Utilise ton jugement d'expert IT.
 
@@ -71,7 +71,7 @@ Format attendu (exemple de structure)
             {"role": "user", "content": f"{prompt}"}
         ],
         "max_tokens": 512,
-        "temperature": 0.2
+        "temperature": 0.1
         }))
     return response.json(), 200
 
