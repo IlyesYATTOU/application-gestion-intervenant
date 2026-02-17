@@ -127,7 +127,7 @@ def MatchingResultats(IdMission):
                 RaisonEchec['Deadline trop proche']+=1
         
     if IntervenantsPossibles == []:
-        return render_template('MatchingResultats.html', results=[], mission=DataMission, raison=RaisonEchec, total_groupes_testes=0)
+        return render_template('MatchingResultats.html', results=[], mission=DataMission, raison=RaisonEchec, total_groupes_testes=RaisonEchec['Deadline trop proche'])
     #Je dois exclure les tuples ou il y a un intervenant qui pourrait le faire seul, la meme logique peut s'appliquer au groupe de 2 qui sont apte a realiser la mission mais qui peuvent donc le faire avec nimporte quel groupe de 3
 
     IaResponse = requests.post(url_for("ia.ia_chat", IdMission=IdMission, _external=True))
