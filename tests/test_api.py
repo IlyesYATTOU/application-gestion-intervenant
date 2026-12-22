@@ -189,7 +189,7 @@ class TestApiAfficherProjets:
         # On vérifie que les bonnes méthodes ont été appelées
         mock_get_db.return_value.cursor.assert_called()
         mock_cursor.execute.assert_called()
-        mock_get_db.return_value.close.assert_called_once()
+        mock_cursor.close.assert_called_once()
 
 # On teste la route /api/kanban/<id_projet> avec la méthode GET qui doit permettre d'afficher le kanban d'un projet
 class TestApiKanbanProjet:
@@ -239,7 +239,7 @@ class TestApiKanbanProjet:
         # On vérifie que les bonnes méthodes ont été appelées
         mock_get_db.return_value.cursor.assert_called()
         assert mock_cursor.execute.call_count == 2
-        mock_get_db.return_value.close.assert_called_once()
+        mock_cursor.close.assert_called_once()
 
 # On teste la route /api/jalon/<id_jalon> avec la méthode GET qui doit permettre d'afficher un jalon spécifique
 class TestApiGetJalon:
@@ -269,7 +269,7 @@ class TestApiGetJalon:
         # On vérifie que les bonnes méthodes ont été appelées
         mock_get_db.return_value.cursor.assert_called()
         mock_cursor.execute.assert_called()
-        mock_get_db.return_value.close.assert_called_once()
+        mock_cursor.close.assert_called_once()
 
     @patch('blueprints.api.get_db')
     def test_get_jalon_not_found(self, mock_get_db, client):
@@ -287,7 +287,7 @@ class TestApiGetJalon:
         # On vérifie que les bonnes méthodes ont été appelées
         mock_get_db.return_value.cursor.assert_called()
         mock_cursor.execute.assert_called()
-        mock_get_db.return_value.close.assert_called_once()
+        mock_cursor.close.assert_called_once()
 
 # On teste la route /api/jalon/edit/<id_jalon> avec la méthode POST qui doit permettre de modifier un jalon
 class TestApiModifierJalon:
@@ -316,7 +316,7 @@ class TestApiModifierJalon:
         # On vérifie que les bonnes méthodes ont été appelées
         mock_get_db.return_value.cursor.assert_called()
         mock_get_db.return_value.commit.assert_called_once()
-        mock_get_db.return_value.close.assert_called_once()
+        mock_cursor.close.assert_called_once()
     
     @patch('blueprints.api.get_db')
     def test_modifier_jalon_exception(self, mock_get_db, client):
@@ -362,7 +362,7 @@ class TestApiSupprimerJalon:
         # On vérifie que les bonnes méthodes ont été appelées
         mock_get_db.return_value.cursor.assert_called()
         mock_get_db.return_value.commit.assert_called_once()
-        mock_get_db.return_value.close.assert_called_once()
+        mock_cursor.close.assert_called_once()
 
     @patch('blueprints.api.get_db')
     def test_supprimer_jalon_exception(self, mock_get_db, client):
@@ -398,7 +398,7 @@ class TestApiSupprimerJalon:
         # On vérifie que les bonnes méthodes ont été appelées
         mock_get_db.return_value.cursor.assert_called()
         mock_cursor.execute.assert_called()
-        mock_get_db.return_value.close.assert_called_once()
+        mock_cursor.close.assert_called_once()
 
 # On teste la route /api/jalon/create/<id_projet> avec la méthode POST qui doit permettre de créer un jalon
 class TestApiCreerJalon:
@@ -426,7 +426,7 @@ class TestApiCreerJalon:
         # On vérifie que les bonnes méthodes ont été appelées
         mock_get_db.return_value.cursor.assert_called()
         mock_get_db.return_value.commit.assert_called_once()
-        mock_get_db.return_value.close.assert_called_once()
+        mock_cursor.close.assert_called_once()
 
     @patch('blueprints.api.get_db')
     def test_creer_jalon_exception(self, mock_get_db, client):
@@ -477,7 +477,7 @@ class TestApiCreerJalon:
         # On vérifie que les bonnes méthodes ont été appelées
         mock_get_db.return_value.cursor.assert_called()
         mock_get_db.return_value.commit.assert_called_once()
-        mock_get_db.return_value.close.assert_called_once()
+        mock_get_db.return_value.cursor.return_value.close.assert_called_once()
 
 
 """ Pour les clients """
