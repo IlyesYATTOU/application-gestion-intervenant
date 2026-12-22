@@ -1,4 +1,4 @@
-# SCEP — Gestion de projets et matching d'intervenants
+# Application de gestion d'intervenants
 
 Application web Flask qui aide l'association TNS à suivre ses clients, ses missions, ses projets et ses intervenants, et à trouver les intervenants adaptés à une mission.
 
