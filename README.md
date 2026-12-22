@@ -20,7 +20,7 @@ Prérequis : Python 3.10 ou plus récent.
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirement.txt
+pip install -r requirements.txt
 ```
 
 ### Configuration
@@ -42,7 +42,7 @@ La base n'est pas versionnée. Créez une base SQLite vide à partir du schéma 
 
 ```bash
 mkdir -p instance
-python3 -c "import sqlite3; sqlite3.connect('instance/BDD_PP2I.db').executescript(open('BaseDeDonnees/BddSchema.txt').read())"
+python3 -c "import sqlite3; sqlite3.connect('instance/BDD_PP2I.db').executescript(open('BaseDeDonnees/BddSchema.sql').read())"
 ```
 
 ## Lancement
@@ -57,7 +57,7 @@ Ouvrez ensuite http://127.0.0.1:5000 et créez un compte.
 
 ```bash
 pip install pytest
-python -m pytest blueprints/api/test_init.py
+python -m pytest
 ```
 
 ## Structure
