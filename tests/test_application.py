@@ -56,3 +56,8 @@ def test_ia_sans_cle(client):
     with patch('requests.post') as appel:
         assert client.post('/api/ia/SynonymeCompetences/1').status_code == 503
     appel.assert_not_called()
+
+
+def test_profil_intervenant_sans_identifiant(client):
+    assert client.get('/profil_intervenant').headers['Location'] == '/intervenants'
+    assert client.get('/profil_intervenant?id=abc').headers['Location'] == '/intervenants'

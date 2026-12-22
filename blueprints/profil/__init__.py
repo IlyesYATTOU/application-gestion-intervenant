@@ -100,7 +100,9 @@ def modif_mdp2():
 @profil.route('/profil_intervenant', methods=['GET'])
 @login_required
 def profil_intervenant():
-    intervenant_id = request.args.get('id')
+    intervenant_id = request.args.get('id', type=int)
+    if intervenant_id is None:
+        return redirect('/intervenants')
     competences = requests.get(url_for("api.getcompetences",id=intervenant_id, _external=True)).json()
     disponibilite = requests.get(url_for("api.get_dispo",IdIntervenant=intervenant_id, _external=True)).json()
     listcompetences = requests.get(url_for("api.list_competences", _external=True)).json()
