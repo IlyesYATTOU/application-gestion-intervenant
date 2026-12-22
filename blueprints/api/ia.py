@@ -1,3 +1,4 @@
+import os
 import requests
 import json
 from flask import Blueprint, request, jsonify, url_for
@@ -7,6 +8,10 @@ ia = Blueprint("ia", __name__,url_prefix="/api/ia")
 
 @ia.route('/SynonymeCompetences/<int:IdMission>', methods=['POST', 'GET']) #on se propose d'utiliser l'ia pour le matching
 def ia_chat(IdMission):
+    cle_api = os.getenv("IA_API_KEY")
+    if not cle_api:
+        return jsonify({"erreur": "Service d'IA non configuré (IA_API_KEY absente)"}), 503
+
     mission = requests.get(
         url_for("MissionApi.ApiRecuperationInfoSurMission",
                 IdMission=IdMission,
@@ -63,7 +68,7 @@ Format attendu (exemple de structure)
     response = requests.post(
     url="https://openrouter.ai/api/v1/chat/completions",
     headers={
-        "Authorization": "Bearer CLE_API_SUPPRIMEE",
+        "Authorization": f"Bearer {cle_api}",
     },
     data=json.dumps({
         "model": "arcee-ai/trinity-large-preview:free",

@@ -2,6 +2,7 @@ from flask import Flask, g
 from dotenv import dotenv_values, load_dotenv
 from flask_bcrypt import Bcrypt
 import os
+import secrets
 
 from datetime import timedelta
 from flask_wtf.csrf import CSRFProtect
@@ -18,7 +19,8 @@ app = Flask(__name__, template_folder='blueprints/templates', instance_relative_
 app.url_map.strict_slashes = False
 app.config['TEMPLATES_AUTO_RELOAD'] = True
 
-app.secret_key ='A_CONFIGURER'
+# Sans SECRET_TOKEN, une clé temporaire est générée : les sessions sont perdues au redémarrage
+app.secret_key = os.getenv('SECRET_TOKEN') or secrets.token_hex(32)
 bcrypt = Bcrypt(app)
 app.config['SESSION_PERMANENT'] = False
 app.config['REMEMBER_COOKIE_DURATION'] = timedelta(days=30)

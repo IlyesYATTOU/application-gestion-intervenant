@@ -8,7 +8,6 @@ authentification = Blueprint('authentification', __name__, template_folder='temp
 bcrypt = None   #bcrypt initialisé dans app.py
 
 
-# app.secret_key = 'A_CONFIGURER'    #ou générer avec: secrets.token_hex()
 
 
 

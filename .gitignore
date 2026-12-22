@@ -1,11 +1,16 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
 __pycache__/
-*.pyc
-venv
-.env
-Cahierdeschargesmatching.md
-venv
-.env
-./__pycache__/
-*.pyc
+*.py[cod]
 .venv/
-.env/
+venv/
+.pytest_cache/
+
+# Bases de données locales
+instance/
+*.db
+*.sqlite3
