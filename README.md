@@ -4,6 +4,8 @@ Application web Flask qui aide l'association TNS à suivre ses clients, ses miss
 
 Projet PPII réalisé à TELECOM Nancy (semestre 5, 2025-2026).
 
+**Technologies** : Python, Flask, SQLite, JavaScript, Tailwind CSS
+
 ## Aperçu
 
 ![Page d'accueil avec les outils et les projets en cours](captures/accueil.png)
