@@ -1,6 +1,6 @@
 {% extends "index.html" %}
 
-{% block title %}Gestion des Clients{% endblock %}
+{% block title %}Gestion des Missions{% endblock %}
 {% if current_user.is_authenticated %}
 
     {% block content %}
@@ -234,7 +234,7 @@
         const closeModifierBtn = document.getElementById('CloseModifierMissionPopUp');
 
         async function RecupTableauMission() {
-                reponse = await fetch('/api/mission/get')
+                const reponse = await fetch('/api/mission/get');
                 if (!reponse.ok) {throw new Error('Erreur lors de la récupération des clients'); //si la reponse est pas ok on lance une erreur response.ok permet de dire si 200–299 donc si c'est un sucess d'apres les code html 
                 }
                 const data = await reponse.json(); //on recupere les clients en json
@@ -356,8 +356,6 @@
         form.addEventListener('submit', async (event) => {
                 event.preventDefault(); //empeche de recharger la page quand on click sur le form
                 const formData = new FormData(form); //on recupere les donnees du form mais en gardant les methods qui s'applique a la class form 
-    //            (TitreMission, DescriptionMission, ChargeHoraire, Deadline, IdMission)
-    //            VALUES (?, ?, ?, ?, ?)
                 const data = {
                     TitreMission: formData.get('TitreMission'),
                     DescriptionMission: formData.get('DescriptionMission'),

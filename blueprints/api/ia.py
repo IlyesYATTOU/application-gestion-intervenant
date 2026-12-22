@@ -1,7 +1,7 @@
 import os
 import requests
 import json
-from flask import Blueprint, request, jsonify, url_for
+from flask import Blueprint, jsonify, url_for
 
 ia = Blueprint("ia", __name__,url_prefix="/api/ia")
 
@@ -17,6 +17,8 @@ def ia_chat(IdMission):
                 IdMission=IdMission,
                 _external=True)
     ).json()
+    if 'Competences' not in mission:
+        return jsonify({"erreur": "Mission invalide"}), 400
 
     intervenants = requests.get(url_for("api.ApiRecuperationIntervenants",_external=True)).json()
 
@@ -32,9 +34,6 @@ def ia_chat(IdMission):
     })
 
     DescriptionMission = mission['DescriptionMission']
-    if not mission or 'Competences' not in mission:
-        return jsonify({"erreur": "Mission invalide"}), 400
-    
 
     prompt = f"""Tu es un expert IT.
 
@@ -79,4 +78,3 @@ Format attendu (exemple de structure)
         "temperature": 0.1
         }))
     return response.json(), 200
-

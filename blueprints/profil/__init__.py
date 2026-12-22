@@ -5,7 +5,6 @@ import requests
 import sqlite3
 from blueprints.authentification import verif_mdp, hash_mdp
 import uuid
-from flask_login import login_required, current_user
 
 
 
@@ -153,10 +152,10 @@ def competences_ajout():
         return redirect(url_for('profil.profil_intervenant', id=intervenant_id))    
 
 
-    if idcompetence is None:
+    if not idcompetence:
         flash("Veuillez sélectionner une compétence.", 'error')
         return redirect(url_for('profil.profil_intervenant', id=intervenant_id))
-    if note is None:
+    if not note:
         flash("Veuillez entrer une note.", 'error')
         return redirect(url_for('profil.profil_intervenant', id=intervenant_id))
     
@@ -263,7 +262,7 @@ def dispo_supp():
     response = requests.delete(url_for('api.supp_dispo', IdDispo=IdDispo, _external=True))
 
     if response.status_code == 200:
-        flash('Créneau supprimée!', 'success')
+        flash('Créneau supprimé !', 'success')
     else:
         flash("Erreur lors de la suppression du créneau.", 'error')
 
@@ -293,5 +292,5 @@ def dispo_edit():
         return redirect(url_for('profil.profil_intervenant', id=intervenant_id))      
 
     else:
-        flash(f'Erreur lors de la mise à jour du créneau.', 'error')
+        flash('Erreur lors de la mise à jour du créneau.', 'error')
         return redirect(url_for('profil.profil_intervenant', id=intervenant_id))

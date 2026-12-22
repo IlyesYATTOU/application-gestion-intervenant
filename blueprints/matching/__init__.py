@@ -1,18 +1,15 @@
 from flask_wtf import FlaskForm
 from wtforms import SelectField, SubmitField
 from wtforms.validators import DataRequired
-from flask import Blueprint, render_template, url_for
-from flask import redirect
+from flask import Blueprint, current_app, redirect, render_template, url_for
 import requests
-from blueprints.db import get_db
 import datetime
 from itertools import combinations
 import json
-from flask_login import login_required, current_user
+from flask_login import login_required
 
 
 matching = Blueprint('matching', __name__, template_folder='templates')
-
 
 
 class MatchingForm(FlaskForm):
@@ -56,7 +53,7 @@ def MatchingResultats(IdMission):
     }
 
     #parsing de la mission
-    if not InfoMission:
+    if 'TitreMission' not in InfoMission:
         return "Mission introuvable", 404
     else:
         DataMission = {
@@ -91,15 +88,11 @@ def MatchingResultats(IdMission):
             Intervenants[IdIntervenant]['Competences'][competence_clean] = Ligne[6]
     
 
-    Succes = False #Afin de pouvoir gerer tout les cas
     #Il s'agit dans un premier temps de savoir est ce que cet intervenant peut faire la mission a temps 
-    IntervenantsPossibles = [] #tableau contenant les id des intervenants qui sont temporellement apte a faire la mission
-
     ChargeHoraireTotale = DataMission['ChargeHoraire']
     DeadlineMission = DataMission['Deadline'] 
     NbSemainesRestantes = (datetime.datetime.strptime(DeadlineMission, '%Y-%m-%d') - datetime.datetime.now()).days // 7
     #si je divise la charge par autre chose (comme un groupe de 2) alors il faut penser a est ce que les deux doivent travailler autant ? comment ca se passe car tout travail merite salaire non ?
-    #RaisonEchec = {key: [] for key in Raison}
     
     if (datetime.datetime.strptime(DeadlineMission, '%Y-%m-%d') - datetime.datetime.now()).days < 0:
         RaisonEchec['Date non valide'] = True
@@ -112,7 +105,7 @@ def MatchingResultats(IdMission):
     ChargeHoraireHebdoNecessaire = ChargeHoraireTotale / NbSemainesRestantes
     
     #Verifie que les intervenants peuvent consacrer assez de temps pour finir a temps
-    IntervenantsPossibles = []
+    IntervenantsPossibles = [] #groupes (tuples d'id) temporellement aptes a faire la mission
     CoeeficientEfficacite = [1, 0.9, 0.8, 0.7, 0.6] #Remi bachelet l'a dit 
     CoeficientScore = [1,0.95,0.8,0.7,0.6] #Je voudrais diminuer le score plus il y a des membres pour favoriser les petits groupes
     
@@ -138,18 +131,13 @@ def MatchingResultats(IdMission):
         if isinstance(response_json, dict) and 'choices' in response_json:
              content = response_json['choices'][0]['message']['content']
              SynonymesCompetences = RecupereJson(content)
-             print(RecupereJson(content))
-        elif isinstance(response_json, dict) and 'error' in response_json:
-             print(f"IA Error: {response_json['error']}")
         else:
-             print(" pas le bon format ")
-             SynonymesCompetences = RecupereJson(IaResponse.text)
+             current_app.logger.warning("Matching sans l'IA : %s", response_json)
     except Exception as e:
-        print(f"Erreur du parsing avec l'IA: {e}")
-        
+        current_app.logger.warning("Réponse de l'IA illisible : %s", e)
+
     if SynonymesCompetences is None:
         SynonymesCompetences = {}
-    #On a un probleme de flexibilite donc peut etre vaudrait utiliser l'ia ici ? 
     Selectionne = []
     for IdIntervenantTuple in IntervenantsPossibles:
         ScoreCompetences = 0
@@ -215,5 +203,3 @@ def MatchingResultats(IdMission):
     TotalGroupesTestes = len(IntervenantsPossibles) + RaisonEchec['Deadline trop proche']
 
     return render_template('MatchingResultats.html', results=Result, mission=DataMission, raison=RaisonEchec, total_groupes_testes=TotalGroupesTestes)
-
-#fact mais le navigateur peut rendre les dictionnaires dans un ordre "random"

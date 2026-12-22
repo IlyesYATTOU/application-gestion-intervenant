@@ -1,12 +1,9 @@
-from flask import Blueprint, render_template, url_for, redirect, request, flash, jsonify
-from flask_wtf import FlaskForm
-from wtforms import StringField, SelectField, DateField, SubmitField
-from wtforms.validators import DataRequired
+from flask import Blueprint, render_template, url_for, redirect, request, flash
 import requests
-import sqlite3
+from blueprints.api import statut_vers_avancement
 from blueprints.db import get_db
 from datetime import datetime
-from flask_login import login_required, current_user
+from flask_login import login_required
 
 
 kanban = Blueprint('kanban', __name__, template_folder='templates')
@@ -21,11 +18,11 @@ def KanbanProjet(id_projet):
             data = response.json()
             return render_template('kanban_projet.html', projet=data['projet'], jalons=data['jalons'])
         else:
-            flash('Erreur lors de la récupération du kanban', 'danger')
-            return redirect(url_for('home.accueil', id_projet=id_projet))
+            flash('Erreur lors de la récupération du kanban', 'error')
+            return redirect(url_for('home.accueil'))
     except Exception as e:
-        flash(f'Erreur: {str(e)}', 'danger')
-        return redirect(url_for('home.accueil', id_projet=id_projet))
+        flash(f'Erreur: {str(e)}', 'error')
+        return redirect(url_for('home.accueil'))
     
 # On modifie un jalon
 @kanban.route('/jalon/edit/<int:id_jalon>', methods=['GET', 'POST'])
@@ -53,10 +50,10 @@ def ModifierJalon(id_jalon):
                 flash('Jalon modifié !', 'success')
                 return redirect(url_for('kanban.KanbanProjet', id_projet=data['IdProjet']))
             else:
-                flash('Erreur lors de la modification du jalon', 'danger')
+                flash('Erreur lors de la modification du jalon', 'error')
                 return redirect(url_for('kanban.KanbanProjet', id_projet=request.form.get('id_projet')))
         except Exception as e:
-            flash(f'Erreur: {str(e)}', 'danger')
+            flash(f'Erreur: {str(e)}', 'error')
             return redirect(url_for('kanban.KanbanProjet', id_projet=request.form.get('id_projet')))
     
     # Pour la méthode GET
@@ -66,10 +63,10 @@ def ModifierJalon(id_jalon):
             jalon = response.json()
             return render_template('modif_jalon.html', jalon=jalon)
         else:
-            flash('Jalon non trouvé', 'danger')
+            flash('Jalon non trouvé', 'error')
             return redirect(url_for('kanban.KanbanProjet', id_projet=request.args.get('id_projet')))
     except Exception as e:
-        flash(f'Erreur: {str(e)}', 'danger')
+        flash(f'Erreur: {str(e)}', 'error')
         return redirect(url_for('kanban.KanbanProjet', id_projet=request.args.get('id_projet')))
 
 # On supprime un jalon
@@ -84,13 +81,13 @@ def SupprimerJalon(id_jalon):
             flash('Jalon supprimé !', 'success')
             return redirect(url_for('kanban.KanbanProjet', id_projet=data['IdProjet']))
         elif response.status_code == 404:
-            flash('Jalon non trouvé', 'danger')
+            flash('Jalon non trouvé', 'error')
             return redirect(url_for('kanban.KanbanProjet', id_projet=request.args.get('id_projet')))
         else:
-            flash('Erreur lors de la suppression du jalon', 'danger')
+            flash('Erreur lors de la suppression du jalon', 'error')
             return redirect(url_for('kanban.KanbanProjet', id_projet=request.args.get('id_projet')))
     except Exception as e:
-        flash(f'Erreur: {str(e)}', 'danger')
+        flash(f'Erreur: {str(e)}', 'error')
         return redirect(url_for('kanban.KanbanProjet', id_projet=request.args.get('id_projet')))
 
 # On crée un jalon
@@ -104,19 +101,8 @@ def CreerJalon(id_projet):
         nom = request.form.get('nom')
         date = request.form.get('date')
         status = request.form.get('status')
-        if status == '0':
-            status_jalons = 0.0 # À faire
-        elif status == '1':
-            status_jalons = 1.0 # Terminé
-        elif status == 'en_cours':
-            avancement_pct = request.form.get('avancement')
-            if avancement_pct:
-                status_jalons = int(avancement_pct) / 100.0 # On veut un nombre entre 0 et 1
-            else:
-                status_jalons = 0.5 # On la choisit par défaut
-        else:
-            status_jalons = 0.0
-        
+        status_jalons = statut_vers_avancement(status, request.form.get('avancement'))
+
         c.execute("""
             INSERT INTO kanban (NomJalons, StatusJalons, DatePrevue, IdProjet)
             VALUES (?, ?, ?, ?)

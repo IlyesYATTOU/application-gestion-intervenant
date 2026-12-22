@@ -1,18 +1,12 @@
 from flask import Blueprint, render_template, url_for, redirect, request, flash, session
 from blueprints.db import get_db
+from flask_login import UserMixin, login_user, logout_user
 import sqlite3
 import uuid
 
 authentification = Blueprint('authentification', __name__, template_folder='templates')
+# authentification.bcrypt est initialisé dans app.py
 
-bcrypt = None   #bcrypt initialisé dans app.py
-
-
-
-
-
-"""flask-login"""
-from flask_login import UserMixin, login_user, logout_user, current_user, login_required
 
 #classe pour utilisateur (pour utiliser les methodes, current_user...)
 class User(UserMixin):
@@ -43,7 +37,6 @@ def init_login_manager(login_manager):
 """routes"""
 
 @authentification.route('/login', methods=['GET','POST'])
-
 def login():
     if request.method == 'POST':
         donnee = request.form
@@ -72,7 +65,6 @@ def login():
             else:
                 flash('Mot de passe incorrect', 'error')
                 return render_template('login.html')
-            return render_template('login.html')
         else:
             flash('Mail incorrect', 'error')
             return render_template('login.html')
@@ -85,7 +77,6 @@ def hash_mdp(mdp):
     return authentification.bcrypt.generate_password_hash(mdp).decode('utf-8')
     
 @authentification.route('/register', methods=['GET','POST'])
-
 def register():
     if request.method == 'POST':
         nom = request.form['nom']
@@ -104,26 +95,21 @@ def register():
             flash("Ce mail est déjà lié à un compte", 'error')
             return render_template('register.html')
 
-        mdp_hash = authentification.bcrypt.generate_password_hash(mdp).decode('utf-8')  
+        mdp_hash = hash_mdp(mdp)
         
         #Ajoute le compte dans la bdd
         db.execute('INSERT INTO Utilisateur (NomUtilisateur, PrenomUtilisateur, EmailUtilisateur, MdpUtilisateur, IdAlt) VALUES (?, ?, ?, ?, ?)', (nom, prenom, mail, mdp_hash, id_alt))
         db.commit()
         cur.close()
-        flash('Compte créé hehe', 'success')
+        flash('Compte créé', 'success')
         return redirect(url_for('authentification.login'))
 
     return render_template('register.html')
 
 
 @authentification.route('/logout')
-
 def logout():
     logout_user()
     session.pop('_flashes', None)  #efface les anciens messages flash
     flash("Déconnexion réussie", 'success')
     return redirect(url_for('authentification.login'))
-
-
-
-

@@ -1,11 +1,8 @@
-from flask import Blueprint 
-from flask import Flask, render_template, request, redirect, url_for, session, flash
-import requests
-from blueprints.db import get_db
-from blueprints.api.client import ApiUpload, ApiExport
-from flask import send_file, jsonify
+from flask import Blueprint, Response, abort, flash, redirect, render_template, request, url_for
 from datetime import datetime
-from flask_login import login_required, current_user
+from flask_login import login_required
+from blueprints.api.client import ApiExport, ApiUpload
+from blueprints.db import get_db
 
 
 client = Blueprint('client', __name__, template_folder='templates')
@@ -16,28 +13,6 @@ client = Blueprint('client', __name__, template_folder='templates')
 def GestionClients():
     return render_template('GestionClients.html')
 
-@client.route('/HistoriqueClient/<int:client_id>', methods=['GET'])
-@login_required
-def HistoriqueClient(client_id):
-    db = get_db()
-    curseur = db.cursor()
-    
-    # Récupère les infos du client
-    curseur.execute("SELECT IdClient, NomClient, EmailClient, SecteurClient FROM Client WHERE IdClient = ?", (client_id,))
-    clients_list = curseur.fetchall()
-    
-    # Récupère les interactions textuelles du client
-    curseur.execute("""
-        SELECT DateInteraction, DateDeCreation, DerniereModification, Description, TypeInteraction, IdInteraction FROM Interactions
-        WHERE IdClient = ?
-        ORDER BY DateInteraction DESC
-    """, (client_id,))
-    interactions_list = curseur.fetchall()
-    
-    db.commit()
-    curseur.close()
-    return render_template('/historique_client.html', client=clients_list[0], interactions=interactions_list)
-
 @client.route('/file_upload', methods=['GET', 'POST'])
 @login_required
 def file_upload():
@@ -45,8 +20,7 @@ def file_upload():
 
     if not file:
         if request.method == 'POST':
-            data = jsonify({"success": False, "message": "Aucun fichier fourni"}), 400
-            flash(data[0].get_json().get("message", "Erreur"), "error")
+            flash("Aucun fichier fourni", "error")
     else:
         data = ApiUpload(file)[0].get_json()
 
@@ -60,9 +34,12 @@ def file_upload():
 @client.route('/file_import', methods=['GET'])  
 @login_required
 def file_import():
-    ApiExport()
     date = datetime.today().strftime('%Y-%m-%d')
-    return send_file('client.csv', as_attachment=True, download_name=f"Clients_{date}.csv", mimetype='text/csv')
+    return Response(
+        ApiExport(),
+        mimetype='text/csv',
+        headers={'Content-Disposition': f'attachment; filename=Clients_{date}.csv'},
+    )
 
 @client.route('/historique/<int:IdClient>') # Affiche l'historique des clients
 @login_required
@@ -72,7 +49,9 @@ def historique_client(IdClient):
     
     # Récupère les infos du client
     curseur.execute("SELECT IdClient, NomClient, EmailClient, SecteurClient FROM Client WHERE IdClient = ?", (IdClient,))
-    clients_list = curseur.fetchall()
+    client_info = curseur.fetchone()
+    if client_info is None:
+        abort(404)
     
     # Récupère les interactions textuelles du client
     curseur.execute("""
@@ -82,9 +61,8 @@ def historique_client(IdClient):
     """, (IdClient,))
     interactions_list = curseur.fetchall()
     
-    db.commit()
     curseur.close()
-    return render_template('/historique_client.html', client=clients_list[0], interactions=interactions_list)
+    return render_template('historique_client.html', client=client_info, interactions=interactions_list)
 
 @client.route('/ajout_interaction/<int:IdClient>', methods=['POST']) # Formulaire d'ajout d'une interaction associée à un client spécifique
 @login_required
@@ -125,8 +103,6 @@ def modification_interaction(IdInteraction):
         WHERE IdInteraction = ?
     """, (IdInteraction,))
     interaction = curseur.fetchone()
-    
-    db.commit()
     curseur.close()
     
     return render_template('modification_interaction.html', interaction=interaction)

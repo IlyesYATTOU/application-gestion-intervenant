@@ -1,8 +1,5 @@
 from flask import Blueprint, jsonify, request
-from blueprints import api
 from blueprints.db import get_db
-from flask_login import login_required
-from flask_limiter import Limiter
 
 MissionApi = Blueprint("MissionApi", __name__,url_prefix="/api/mission")
 
@@ -57,30 +54,6 @@ def ApiRecuperationInfoSurMission(IdMission):
         c.close()
 
     return jsonify(mission_info), 200
-#FAIRE TRES ATTENTION LE FETCHALL RENVOIE PLUSIEURS FOIS LES MEME INFO QUAND IL Y A PLUSIEURS COMPETENCES
-#DONC IL FAUT FAIRE ATTENTION A CETTE API
-
-#Voici un exemple de l'output
-#[
-#    [
-#        "Développement Application Mobile",
-#        "Créer une application de suivi de projet sous React Native.",
-#        "2026-03-01",
-#        35,
-#        6,
-#        "8",
-#        "React Native"
-#    ],
-#    [
-#        "Développement Application Mobile",
-#        "Créer une application de suivi de projet sous React Native.",
-#        "2026-03-01",
-#        35,
-#        8,
-#        "7",
-#        "JavaScript"
-#    ]
-#]
 
 @MissionApi.route('/get', methods=['GET'])
 def ApiRecuperationListeMission():
@@ -136,9 +109,7 @@ def ApiRecuperationListeMission():
 
 
 @MissionApi.route('/create', methods=['POST'])
-
 def ApiCreationMission():
-
     donnees = request.get_json()
     if not donnees:
         return jsonify({'erreur': 'JSON manquant ou invalide'}), 400
@@ -166,9 +137,8 @@ def ApiCreationMission():
         for comp in donnees.get('Competences', []):
 
             Nom = comp.get('Nom')
-            Note = comp.get('Note', 0)
+            Note = comp.get('Note') or 0
 
-            #
             curseur.execute(
                 "SELECT IdCompetence FROM Competences WHERE Nom = ?",
                 (Nom,)
@@ -210,7 +180,7 @@ def ApiSuppressionMission(IdMission):
     try:
         db = get_db()
         curseur = db.cursor()
-    #je decide de pas supprimer les competences liees car elles peuvent etre utiles
+        #je decide de pas supprimer les competences liees car elles peuvent etre utiles
 
         curseur.execute(
             "DELETE FROM Mission WHERE IdMission = ?",
@@ -259,7 +229,7 @@ def ApiModificationMission(IdMission):
         # Ajouter les nouvelles compétences
         for comp in donnees.get('Competences', []):
             Nom = comp.get('Nom')
-            Note = comp.get('Note', 0)
+            Note = comp.get('Note') or 0
 
             curseur.execute(
                 "SELECT IdCompetence FROM Competences WHERE Nom = ?",

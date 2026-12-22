@@ -309,7 +309,6 @@
 
         confirmerChoixClientBtn.addEventListener('click', async (event) => {
             const clientId = clientSelect.value;
-            console.log(clientId)
             event.preventDefault();
             try {
                 const reponse = await fetch(`/api/client/delete/${clientId}`, {
@@ -384,7 +383,6 @@
                 SecteurClient: formData.get('SecteurClient')
             };
             try {
-                console.log("Données envoyées :", data);
                 const reponse = await fetch(`/api/client/modifier/${clientId}`, {
                     method: 'PUT',
                     headers: {
@@ -436,7 +434,7 @@
             const clientId = clientSelectHistorique.value;
             event.preventDefault();
             try {
-                window.location.href = `/HistoriqueClient/${clientId}`;
+                window.location.href = `/historique/${clientId}`;
             } catch (err) {
                 console.error(err);
                 alert(`Erreur: ${err.message}`);

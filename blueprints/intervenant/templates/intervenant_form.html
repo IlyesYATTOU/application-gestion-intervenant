@@ -113,17 +113,6 @@
 
                 </div>
 
-                <!-- Messages flash -->
-                <div id="flash-message">
-                    {% with messages = get_flashed_messages() %}
-                        {% if messages %}
-                            {% for message in messages %}
-                                <p class="bg-green-600 text-white px-4 py-2 rounded-lg mb-4">{{ message }}</p>
-                            {% endfor %}
-                        {% endif %}
-                    {% endwith %}
-                </div>
-
                 <!-- Boutons -->
                 <div class="flex gap-3 pt-4">
                     <button type="submit" class="bg-[#1d4c9c] hover:bg-[#2e4394ff] text-white font-bold py-2 px-6 rounded-lg transition">
@@ -177,10 +166,6 @@
 
     function removePeriode(button) {
         button.parentElement.remove();
-    }
-
-    function submitCompetence() {
-        document.querySelector("input[name='new_competence']").form.submit();
     }
     </script>
     {% endblock %}

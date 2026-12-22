@@ -42,7 +42,6 @@
         'success': 'bg-green-200 text-green-800 text-center font-bold ',
         'error': 'bg-red-200 text-red-800 text-center font-bold ',
       }[category] if category in ['success','error']%}
-<!--style de ilyes 'items-center fixed top-20 left-1/2 -translate-x-1/2 text-white bg-green-600 p-4 rounded-lg text-xl shadow-lg z-1000' -->
             <div class="alert alert-{{ category }} {{ cls }}">
                 <span>{{ message }}</span>
                 <button type="button" class="absolute right-2 text-gray-600" aria-label="Fermer" onclick="this.parentElement.remove()">

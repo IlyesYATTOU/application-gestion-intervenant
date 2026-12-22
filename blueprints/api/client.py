@@ -1,9 +1,7 @@
 from flask import Blueprint, request, jsonify
 from blueprints.db import get_db
 import csv
-from io import TextIOWrapper
-from flask_login import login_required
-from flask_limiter import Limiter
+from io import StringIO, TextIOWrapper
 
 
 ClientApi = Blueprint("ClientApi", __name__,url_prefix="/api/client")
@@ -109,14 +107,13 @@ def ApiRecuperationDetailClient(IdClient):
         curseur.close()
     return jsonify(data), 200
 
-@ClientApi.route('/api/upload', methods=['POST'])
 def ApiUpload(file):
 
     try:
         file.stream.seek(0)
         wrapper = TextIOWrapper(file.stream, encoding="utf-8", newline="")
         csv.Sniffer().sniff(wrapper.read(2048))
-        # IMPORTANT
+        # Revenir au début du fichier après la détection du format
         file.stream.seek(0)
         message = ApiInsertCSV(file.stream)
         return message
@@ -134,9 +131,9 @@ def ApiInsertCSV(file):
         reader.fieldnames = [h.strip().lstrip("\ufeff").lower() for h in reader.fieldnames] 
         if set(reader.fieldnames) != set(headers):
             raise ValueError(f"Entêtes invalides : {reader.fieldnames}")
-        c.execute("SELECT EmailClient,NomClient FROM Client")
-        existing_name= [row[1].lower() for row in c.fetchall() if row[1]]
-        for line_num, row in enumerate(reader, start=2):
+        c.execute("SELECT NomClient FROM Client")
+        existing_name= [row[0].lower() for row in c.fetchall() if row[0]]
+        for row in reader:
             nom = row["nomclient"].strip()
             email = row["emailclient"].strip()
             secteur = row["secteurclient"].strip()
@@ -145,7 +142,7 @@ def ApiInsertCSV(file):
             if nom.lower() in existing_name:
                 continue
             c.execute("INSERT INTO Client (NomClient, EmailClient, SecteurClient) VALUES (?, ?, ?)",(nom, email, secteur))
-            existing_name.append(nom)
+            existing_name.append(nom.lower())
         db.commit()
         c.close()
         return jsonify({"success": True, "message": "Import réussi"}), 201
@@ -154,13 +151,14 @@ def ApiInsertCSV(file):
         return jsonify({"error":True,"message": str(e)}), 400
     
 def ApiExport():
+    """Renvoie le CSV de tous les clients."""
     db = get_db()
     c = db.cursor()
     c.execute("SELECT NomClient, EmailClient, SecteurClient FROM Client")
     rows = c.fetchall()
-    with open('client.csv','w',newline='', encoding="utf-8") as f:
-        writer=csv.writer(f, delimiter=';')
-        writer.writerow([i[0] for i in c.description])
-        writer.writerows(rows)
+    sortie = StringIO(newline='')
+    writer = csv.writer(sortie, delimiter=';')
+    writer.writerow([i[0] for i in c.description])
+    writer.writerows(rows)
     c.close()
-    return jsonify({'success':True}),201
+    return sortie.getvalue()

@@ -82,10 +82,6 @@
             try {
                 const reponse = await fetch('/api/Intervenants/get');
                 const intervenants = await reponse.json();
-                console.log(intervenantSelect);
-                console.log(ChoisirIntervenantPopupSupp);
-                console.log(intervenants)
-
                 intervenantSelect.innerHTML = '';
                 intervenants.forEach(intervenant => {
                     const option = document.createElement('option');
@@ -117,7 +113,7 @@
                 }
                 ChoisirIntervenantPopupSupp.classList.remove('active');
                 ChoisirIntervenantPopupSupp.classList.add('hidden');
-                reload(); // Recharge la page pour mettre à jour la liste des intervenants
+                window.location.reload(); // Recharge la page pour mettre à jour la liste des intervenants
 
 
 

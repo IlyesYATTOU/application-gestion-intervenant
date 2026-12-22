@@ -5,17 +5,16 @@ from wtforms import StringField, SelectField, DateField, SubmitField, SelectMult
 from wtforms.widgets import ListWidget, CheckboxInput
 from wtforms.validators import DataRequired, ValidationError
 import requests
-from flask_login import login_required, current_user
+from flask_login import login_required
 
 
-projet = Blueprint('projet', __name__, template_folder='templates', static_folder='static')
+projet = Blueprint('projet', __name__, template_folder='templates')
 
 def at_least_one(form, field):
     if not field.data:
         raise ValidationError("Veuillez sélectionner au moins un intervenant.")
 
 class ProjetForm(FlaskForm):
-    nomCommanditaire = StringField("Nom du commanditaire")
     nomP = StringField("Nom du projet", validators=[DataRequired()])
     Status = SelectField("Donner le statut du projet", choices = [ ('0',"En cours"),  ('1',"Terminé")] ,validators=[DataRequired()])
     start_date = DateField('Date de début', format='%Y-%m-%d', validators=[DataRequired()])
@@ -60,30 +59,18 @@ def CreationDeProjet():
         (str(i[0]), str(i[1])+' '+str(i[2]))
         for i in requests.get(url_for("api.ApiRecuperationListeIntervenants", _external=True)).json()
     ]
-    print(form.IdIntervenant.choices)
     if form.validate_on_submit():
-        if form.IdIntervenant.data:
-            donnees = { 'nom': form.nomP.data, 
-                        'status' : int(form.Status.data), 
-                        'start_date': form.start_date.data.strftime('%Y-%m-%d'), 
-                        'client_id': int(form.IdClient.data),
-                        'intervenants': form.IdIntervenant.data
-                        }
-            
-
-            requests.post(url_for("api.ApiCreationProjet", _external=True), json = donnees)
+        donnees = { 'nom': form.nomP.data, 
+                    'status' : int(form.Status.data), 
+                    'start_date': form.start_date.data.strftime('%Y-%m-%d'), 
+                    'client_id': int(form.IdClient.data),
+                    'intervenants': form.IdIntervenant.data
+                  }
+        reponse = requests.post(url_for("api.ApiCreationProjet", _external=True), json = donnees)
+        if reponse.status_code == 201:
             flash('Projet créé !', 'success')
         else:
-            donnees = { 'nom': form.nomP.data, 
-                        'status' : int(form.Status.data), 
-                        'start_date': form.start_date.data.strftime('%Y-%m-%d'), 
-                        'client_id': int(form.IdClient.data),
-                        'intervenants': None
-                        }
-            
-
-            requests.post(url_for("api.ApiCreationProjet", _external=True), json = donnees)
-            flash('Projet créé !', 'success')
+            flash('Erreur lors de la création du projet (nom déjà utilisé ?)', 'error')
     else:
         flash('Erreur lors de la création du projet', 'error')
         
@@ -122,7 +109,6 @@ class ModifierForm(FlaskForm):
     )
     submit = SubmitField("Modifier le projet")
 
-#Classe qui correspond au formulaire de creation de projet
 @projet.route('/projet/modifier/<int:IdProjet>', methods=['GET', 'POST'])
 @login_required
 def ModificationProjet(IdProjet):
@@ -144,8 +130,11 @@ def ModificationProjet(IdProjet):
                     'client_id': int(Modifierform.IdClient.data),
                     'intervenants': Modifierform.IdIntervenant.data
                   }
-        requests.put(url_for("api.ApiModificationProjet", IdProjet=IdProjet, _external=True), json = donnees)
-        flash('Projet modifié !', 'success')
+        reponse = requests.put(url_for("api.ApiModificationProjet", IdProjet=IdProjet, _external=True), json = donnees)
+        if reponse.status_code == 200:
+            flash('Projet modifié !', 'success')
+        else:
+            flash('Erreur lors de la modification du projet (nom déjà utilisé ?)', 'error')
         return redirect(url_for('projet.ListeProjets'))
 
     if isinstance(InfoProjet, list) and len(InfoProjet) >= 6:

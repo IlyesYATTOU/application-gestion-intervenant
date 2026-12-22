@@ -1,11 +1,20 @@
 import csv
-from io import TextIOWrapper
+from io import StringIO, TextIOWrapper
 from flask import Blueprint, jsonify, request
 from blueprints.db import get_db
 from datetime import datetime
-from flask_limiter import Limiter
 
 api = Blueprint('api', __name__, template_folder='templates', url_prefix='/api')
+
+
+def statut_vers_avancement(status, avancement):
+    """Convertit le statut du formulaire en avancement : 0 à faire, 1 terminé, entre les deux en cours."""
+    if status == '1':
+        return 1.0
+    if status == 'en_cours':
+        return int(avancement) / 100.0 if avancement else 0.5
+    return 0.0
+
 
 @api.route('/projet/intervenant', methods=['POST'])
 def ApiAjoutIntervenantProjet():
@@ -29,7 +38,6 @@ def ApiCreationProjet():
     data = request.get_json() #recupere les donne en json 
 
     nom = data.get('nom')
-    nom_commanditaire = data.get('nomCommanditaire')
     status = int(data.get('status'))
     start  = data.get('start_date')
     client_id = data.get('client_id')
@@ -171,7 +179,6 @@ def ApiRecuperationClients():
               FROM Client
               """)
     data = c.fetchall()
-    db.commit()
     c.close()
     return jsonify(data), 200
 
@@ -188,10 +195,8 @@ def ApiRecuperationListeIntervenants():
 
 @api.route('/clients', methods=['GET'])
 def ApiRecuperationClientProjetAvancement():
-
-
     db = get_db()
-    c = db.cursor() #cf web 
+    c = db.cursor()
     c.execute("""SELECT
             c.NomClient,
             COALESCE(p.NomProjet, 'Pas de projet'),
@@ -205,14 +210,9 @@ def ApiRecuperationClientProjetAvancement():
               """)
 
     data = c.fetchall() #recupere les lignes de la commande sql dans c 
-    db.commit() #commmit ca enregistre les changements dans la bdd (useless ici mais je prends l'habitude)
+    db.commit()
     c.close()
-    return jsonify(data), 200  #200 c ok (jsonify fait ce que tu penses) (je dois remettre le 200 quand j'aurais deja fait marche sans) 
-
-    #btw ici ca me retourne une liste de liste du genre : 
-    #[ 
-    #    ['nom' 'prenom' 'commanditaire'],
-    #]
+    return jsonify(data), 200
 
 
 @api.route('/projets', methods=['GET'])
@@ -333,19 +333,8 @@ def ApiModifierJalon(id_jalon):
     status = data.get('status')
     date = data.get('date')
     
-    if status == '0':
-        status_jalons = 0.0
-    elif status == '1':
-        status_jalons = 1.0
-    elif status == 'en_cours':
-        avancement_pct = data.get('avancement')
-        if avancement_pct:
-            status_jalons = int(avancement_pct) / 100.0
-        else:
-            status_jalons = 0.5
-    else:
-        status_jalons = 0.0
-    
+    status_jalons = statut_vers_avancement(status, data.get('avancement'))
+
     try:
         db = get_db()
         c = db.cursor()
@@ -396,19 +385,8 @@ def ApiCreerJalon(id_projet):
     date = data.get('date')
     status = data.get('status')
     
-    if status == '0':
-        status_jalons = 0.0
-    elif status == '1':
-        status_jalons = 1.0
-    elif status == 'en_cours':
-        avancement_pct = data.get('avancement')
-        if avancement_pct:
-            status_jalons = int(avancement_pct) / 100.0
-        else:
-            status_jalons = 0.5
-    else:
-        status_jalons = 0.0
-    
+    status_jalons = statut_vers_avancement(status, data.get('avancement'))
+
     try:
         db = get_db()
         c = db.cursor()
@@ -718,12 +696,12 @@ def get_dispo(IdIntervenant):
 def add_dispo():
 
     data = request.get_json()
+    if not data:
+        return jsonify({'erreur': 'JSON requis'}), 400
+
     debut = data.get('debut')
     fin = data.get('fin')
     intervenant_id = data.get('intervenant_id')
-    
-    if not data:
-        return jsonify({'erreur': 'JSON requis'}), 400
     
     db = get_db()
     c = db.cursor()
@@ -787,13 +765,12 @@ def ModifProfilUser(IdUtilisateur):
         return ({'erreur bdd': str(e)}, 400)
 
 
-@api.route('/api/uploadmission', methods=['POST'])
 def ApiUploadMission(file):
     try:
         file.stream.seek(0)
         wrapper = TextIOWrapper(file.stream, encoding="utf-8", newline="")
         csv.Sniffer().sniff(wrapper.read(2048))
-        # IMPORTANT
+        # Revenir au début du fichier après la détection du format
         file.stream.seek(0)
         message = ApiInsertCSVMission(file.stream)
         return message
@@ -813,7 +790,7 @@ def ApiInsertCSVMission(file):
             raise ValueError(f"Entêtes invalides : {reader.fieldnames}")
         c.execute("SELECT TitreMission FROM Mission")
         existing_name = {row[0].lower() for row in c.fetchall() if row[0]}
-        for line_num, row in enumerate(reader, start=2):
+        for row in reader:
             nom = row["titremission"].strip()
             desc = row["descriptionmission"].strip()
             charge = row["chargehoraire"].strip()
@@ -834,7 +811,7 @@ def ApiInsertCSVMission(file):
                 idclient = c.lastrowid
             c.execute('''INSERT INTO Mission (TitreMission, DescriptionMission, ChargeHoraire, Deadline, IdClient, DriveMission) 
                       VALUES (?, ?, ?, ?, ?, ?)''',(nom, desc, charge, deadline,idclient,lien))
-            existing_name.add(nom)
+            existing_name.add(nom.lower())
         db.commit()
         c.close()
         return jsonify({"success": True, "message": "Import réussi"}), 201
@@ -843,15 +820,16 @@ def ApiInsertCSVMission(file):
         return jsonify({"error":True,"message": str(e)}), 400
     
 def ApiExportMission():
+    """Renvoie le CSV des missions dont l'échéance est passée."""
     db = get_db()
     c = db.cursor()
     date = datetime.today().strftime('%Y-%m-%d')
     c.execute('''SELECT M.TitreMission, M.DescriptionMission, M.ChargeHoraire, M.Deadline, DATE(M.DateDeCreation) || CHAR(10) || TIME(M.DateDeCreation) AS DateDeCreation, C.NomClient, M.DriveMission 
               FROM Mission AS M LEFT JOIN Client AS C ON M.IdClient=C.IdClient WHERE M.Deadline < ?''',(date,))
     rows = c.fetchall()
-    with open('mission.csv','w',newline='', encoding="utf-8-sig") as f:
-        writer=csv.writer(f, delimiter=';')
-        writer.writerow([i[0] for i in c.description])
-        writer.writerows(rows)
+    sortie = StringIO(newline='')
+    writer = csv.writer(sortie, delimiter=';')
+    writer.writerow([i[0] for i in c.description])
+    writer.writerows(rows)
     c.close()
-    return jsonify({'success':True}),201
+    return sortie.getvalue()
