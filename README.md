@@ -4,6 +4,24 @@ Application web Flask qui aide l'association TNS à suivre ses clients, ses miss
 
 Projet PPII réalisé à TELECOM Nancy (semestre 5, 2025-2026).
 
+## Aperçu
+
+![Page d'accueil avec les outils et les projets en cours](captures/accueil.png)
+
+**Matching** : l'équipe proposée pour une mission, avec les compétences couvertes.
+
+![Équipe de deux intervenants proposée pour la mission « Site vitrine »](captures/matching.png)
+
+**Kanban** : les jalons d'un projet.
+
+![Tableau Kanban d'un projet avec ses jalons à faire, en cours et terminés](captures/kanban.png)
+
+**Intervenants** : disponibilités et compétences notées.
+
+![Liste des intervenants](captures/intervenants.png)
+
+Les clients, intervenants et projets de ces captures sont fictifs.
+
 ## Fonctionnalités
 
 - **Clients** : ajout, modification, import et historique des interactions
@@ -94,6 +112,7 @@ tests/               Tests de l'API et de l'application
 BaseDeDonnees/       Schéma SQL et sa documentation
 gestion_de_projet/   Comptes rendus de réunion et diagramme de Gantt
 Documentations.md    Guide d'utilisation
+captures/            Images de ce README
 ```
 
 ## Limites
