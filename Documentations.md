@@ -91,11 +91,10 @@ Le calcul des points s’effectue pour une mission donnée (par exemple : **Miss
 ### Calcul des points par compétence
 
 - Chaque mission définit une **note minimale requise** pour chaque compétence.
-- Pour une compétence donnée (par exemple : **Compétence Y**), si la note minimale requise est **7/10** :
-  - Un intervenant gagne **1 point pour chaque point au-dessus de la note minimale**.
-  - Exemple :
-    - L’intervenant **Z** possède la compétence **Y** avec une note de **9/10**.
-    - Il obtient donc **2 points** pour cette compétence (9 − 7 = 2).
+- Pour chaque compétence, l'application retient la **meilleure note du groupe**. Elle doit être au moins égale à la note requise.
+- Le score du groupe est la **somme de ces meilleures notes**, multipliée par un coefficient qui dépend de la taille du groupe : 1 pour une personne, puis 0,95, 0,8, 0,7 et 0,6 pour deux à cinq personnes.
+- Exemple : pour une mission demandant Python 7/10 et SQL 5/10, un groupe de deux dont les meilleures notes sont 8 et 9 obtient (8 + 9) × 0,95 = 16,15.
+- Un intervenant n'apparaît que dans la meilleure proposition où il figure.
 
 ### Conditions de disqualification
 
@@ -240,7 +239,7 @@ Vous pouvez alors remplir toutes les informations nécessaires pour créer un in
 
 Si l'intervenant possède plusieurs compétences, vous pouvez les ajouter une par une en utilisant le bouton **"Ajouter une compétence"**.
 
-Si la compétence n'existe pas encore dans la base de données, vous pouvez la créer en cliquant sur le bouton **"Ajouter une nouvelle compétence"**.
+Si la compétence n'existe pas encore dans la base de données, retirez la ligne avec le bouton **"✕"**, enregistrez l'intervenant, puis créez la compétence depuis sa page personnelle.
 
 Après validation, l'intervenant est ajouté à la base de données et apparaît immédiatement dans le tableau.
 
@@ -326,7 +325,7 @@ En cliquant sur **"Profil"**, l'utilisateur accède à sa page personnelle où i
 
 --- 
 
-## 217. Notes supplémentaires
+## 8. Notes supplémentaires
 
 - Tous les formulaires disposent de validations pour s'assurer que les champs obligatoires sont remplis.  
 - L'avancement d'un projet est calculé automatiquement et affiché en pourcentage. 

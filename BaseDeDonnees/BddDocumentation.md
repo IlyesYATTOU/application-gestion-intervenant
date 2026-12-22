@@ -218,7 +218,7 @@ DateDeCreation => Date et heure de creation de l'enregistrement
 DerniereModification => Date et heure de la derniere modification de l'enregistrement
 ```
 
-### Interaction
+### Interactions
 | Champ | Type | Contraintes | Description |
 |-------|------|-------------|------------|
 | IdInteraction | INTEGER | PK, AUTOINCREMENT | Identifiant unique |
@@ -236,4 +236,17 @@ TypeInteraction => Chaine de caractere contenant le type d'interaction avec le c
 Description => Chaine de caractere contenant les details de l'interaction avec le client
 DateDeCreation => Date et heure de creation de l'enregistrement
 DerniereModification => Date et heure de la derniere modification de l'enregistrement
+```
+
+### Kanban
+| Champ | Type | Contraintes | Description |
+|-------|------|-------------|------------|
+| IdJalons | INTEGER | PK, AUTOINCREMENT | Identifiant unique |
+| NomJalons | TEXT | | Nom du jalon |
+| StatusJalons | REAL | | Avancement entre 0 et 1 |
+| DatePrevue | DATE | | Date prévue |
+| IdProjet | INTEGER | FK → Projet | Projet associé |
+
+```
+StatusJalons => 0 : a faire, 1 : termine, entre les deux : en cours
 ```
